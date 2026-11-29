@@ -5,6 +5,7 @@ changes how the platform works or how we work.** Each entry gives the date, the 
 
 | Date | Decision | Why / notes | Where |
 | --- | --- | --- | --- |
+| 29 Nov 2026 | **Ad library organised by campaign**: Campaigns page first, then Overview, Ads, Copy & specs, Files, Edit copy, and optional Placements inside each campaign; animated campaign previews; archive instead of delete | Room for many campaigns; easy to find your way | [04](04-portals-guide.md#ad-campaigns-adsoveryondrdevcom) |
 | 28 Nov 2026 | **Three more portals planned: Asset Library, Deck Builder, Brand Guidelines**, shown on the home page as Coming soon | Built over the coming days and weeks | [04](04-portals-guide.md), [11](11-status-and-roadmap.md) |
 | 28 Nov 2026 | **Directory fed from the sheet through the owner's Google connection** for now (4×/day scheduled task); a service account is an optional later upgrade | Works immediately, no Google Cloud setup | [05](05-people-directory.md) |
 | 27 Nov 2026 | **Handbook = the single source of truth**, kept continually up to date; master in GitHub, reading copy in Drive | New people and agents must get up to speed from one place | This handbook |

@@ -54,13 +54,26 @@ Roles and permissions are listed in the Drive sheet *Marketing request portal: r
 
 ## Ad Campaigns (ads.overyondrdev.com)
 
-![Ad Campaigns: the display ad library](images/ads-library.png)
+Everything is organised by **campaign** (owner decision, 29 Nov 2026). Harvard Study 2026 is the first.
 
-- Browse every display ad by size and type; **Download kit** for a set; open an ad to review it.
-- **Editors** change copy; the ad re-renders in the browser and must stay under 150 KB.
-- **Campaigns** group ads with an owner (picked from the directory). **People** (admins): give someone access with a
-  role.
+![Ad Campaigns: the Campaigns page (example data)](images/ads-library.png)
+
+- **Campaigns page** (the start page): one card per campaign, with an animated preview ad (a still for people who
+  turn motion off), status, dates and review progress. **Continue where you left off** returns to your last campaign.
+  Editors create campaigns with **New campaign**. Archived campaigns sit behind *Show archived*.
+- **Inside a campaign**: the trail *All campaigns › name ▾* switches campaign in one click. The tabs are:
+  - **Overview**: progress (click a number to filter the ads), dates, owner, links and recent activity.
+  - **Ads**: browse, review and **Download kit**.
+  - **Copy & specs.**
+  - **Files**: supporting images and PDFs.
+  - **Edit copy** (editors): the ad re-renders in the browser and must stay under 150 KB.
+  - **Placements** (optional): where and when ads run.
+- **Editors** create, edit and **archive** campaigns, with the owner picked from the directory. Archive replaces
+  delete: nothing is ever deleted, and archived campaigns are read-only.
+- **People** (admins) is in the header: give someone access with a role.
 - Ad claims are attributed to the Harvard CEPR study; never invent statistics.
+
+![Inside a campaign: Overview](images/ads-campaign-overview.png)
 
 ## Christmas Card Request (cards.overyondrdev.com), seasonal
 
