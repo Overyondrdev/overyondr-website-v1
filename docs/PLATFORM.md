@@ -15,6 +15,7 @@ All in Cloudflare account `3fac6c19097c5692e17198cffa818085`. Every site is a Wo
 | --- | --- | --- | --- |
 | `overyondrdev.com`, `www`, `v1` | `overyondr-website-v1` | this repo (`src/`) | **Workers Builds** on merge to `main` (PR + **build** check required) |
 | `v2` | `overyondr-website-v2` (the redesign; own sign-in check) | repo `Overyondrdev/overyondr-website-v2` (moved out of `v2/` here) | Workers Builds from that repo |
+| `assets` | `yondr-asset-library` (Asset Library: DAM; D1, private R2, Images binding) | repo `Overyondrdev/asset-library` | `npm run deploy` (bundled; see its README) |
 | `ads` | `yondr-ad-portal` | repo `Overyondrdev/digital-ads-portal` (moved out of `ad-portal/` here) | see that repo's README |
 | `cards` | `yondr-christmas-cards` | repo `Overyondrdev/christmass-cards` (moved out of `apps/christmas-cards/` here) | Workers Builds from that repo |
 | `auth` | `yondr-auth` (the sign-in) | this repo, `auth/` | `npx wrangler -c wrangler.jsonc deploy` in `auth/` |
