@@ -14,6 +14,7 @@ Everything runs on **Cloudflare** (one account, `3fac6c19097c5692e17198cffa81808
 | `v2.overyondrdev.com` | Website V2: the redesign (future overyondr.com) | `overyondr-website-v2` | `overyondr-website-v2` | Workers Builds on merge |
 | `auth.overyondrdev.com` | Yondr Google sign-in + people directory + picker | `yondr-auth` | `overyondr-website-v1` (`auth/`) | `npm run deploy` in `auth/` |
 | `requests.overyondrdev.com` | Marketing Requests | `yondr-marketing-requests` | `marketing-request-portal` | `npm run deploy` (migrations first) |
+| `assets.overyondrdev.com` | Asset Library: approved logos, typography, photography; download in any size/format | `yondr-asset-library` | `asset-library` | `npm run deploy` |
 | `ads.overyondrdev.com` | Ad Campaigns (display ad library) | `yondr-ad-portal` | `digital-ads-portal` | Workers Builds on merge |
 | `cards.overyondrdev.com` | Christmas Card Request (seasonal) | `yondr-christmas-cards` | `christmass-cards` | Workers Builds on merge |
 | `feedback.overyondrdev.com` | Feedback tool: widget, API, admin dashboard | `yondr-feedback` | `yondr-feedback` | `npm run deploy` |
@@ -30,6 +31,7 @@ Workers. Don't put V2 code in V1 or the other way round.
 | D1 `yondr-ops`, R2 `yondr-ops-backups` | Ops | Checks, incidents, alerts, issues, audit log, auto-fix log, keys calendar; nightly backups | Staff emails |
 | D1 `yondr-ops-restore-drill` | Ops | Scratch copy for the monthly restore test, emptied afterwards | Briefly |
 | D1 `yondr-marketing-requests-db`, R2 `yondr-marketing-requests-files` | Marketing Requests | Requests, briefs, approvals, files | Staff |
+| D1 `yondr-asset-library`, R2 `yondr-asset-library` (private) | Asset Library | Assets, versions, cached renditions, collections, rights, downloads, requests, roles | Photos may show people (consent notes) |
 | D1 `yondr-ad-portal-db`, R2 `yondr-ad-portal-assets` | Ad Campaigns | Ads, campaigns, roles, reviews | Staff |
 | D1 `yondr-christmas-cards` | Christmas cards | **Client names and addresses** (kept; per-rep lists) | **Yes: client data** |
 | KV `yondr-directory` | Sign-in (`yondr-auth`) | People directory: name, email, title only | Staff |

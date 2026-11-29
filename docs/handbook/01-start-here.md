@@ -14,7 +14,8 @@ place to evaluate the new website and has grown into a full internal portal.
    - **overyondrdev.com**: the Dev Portal home. Pick a portal.
    - **Website Review** (`overyondrdev.com/website`): **V1** = today's overyondr.com rebuilt off Squarespace;
      **V2** = the redesign that will become overyondr.com. Leave feedback on any page.
-   - **Marketing Requests** (`requests.`), **Ad Campaigns** (`ads.`), **Christmas Card Request** (`cards.`, seasonal).
+   - **Marketing Requests** (`requests.`), **Ad Campaigns** (`ads.`), **Asset Library** (`assets.`: approved logos,
+     fonts and photos in any size), **Christmas Card Request** (`cards.`, seasonal).
    - For admins: the **Feedback dashboard** (`feedback.`) and **Yondr Ops** (`ops.`): monitoring, alerts, backups,
      issues, auto-fix, people and permissions.
 3. **We never pay Cloudflare per person.** Sign-in is done by our own Workers; Cloudflare Access is set to **Bypass**

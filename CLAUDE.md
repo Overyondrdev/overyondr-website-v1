@@ -18,7 +18,7 @@ Every merge to `main` is built by Cloudflare Workers Builds and live about a min
 
 | Host | Serves |
 | --- | --- |
-| `overyondrdev.com`, `www.` | The **Yondr Dev Portal**: home `/` lists every portal (Website Review, Marketing Requests, Ad Campaigns, Christmas Card Request; `src/pages/portal.astro`); `/website` is Website Review with the V1 / V2 choice (`src/pages/portal-website.astro`). Add a portal = one entry in `portals` there + its host in `auth/src/pages.js` `SITES` |
+| `overyondrdev.com`, `www.` | The **Yondr Dev Portal**: home `/` lists every portal (Website Review, Marketing Requests, Ad Campaigns, Asset Library, Christmas Card Request; `src/pages/portal.astro`); `/website` is Website Review with the V1 / V2 choice (`src/pages/portal-website.astro`). Add a portal = one entry in `portals` there + its host in `auth/src/pages.js` `SITES` |
 | `v1.overyondrdev.com` | The migrated V1 site |
 | `v2.overyondrdev.com` | **Not this repo.** V2 (the Loba redesign) is its own Worker `overyondr-website-v2`, repo [Overyondrdev/overyondr-website-v2](https://github.com/Overyondrdev/overyondr-website-v2). Don't add V2 code here |
 | `cards.overyondrdev.com` | Christmas card list app: its own repo, [Overyondrdev/christmass-cards](https://github.com/Overyondrdev/christmass-cards) |

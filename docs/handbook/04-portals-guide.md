@@ -16,9 +16,9 @@ _Screenshots below use example data._
 ![Dev Portal home](images/portal-home.png)
 
 - A greeting with your first name, then the portals: **Website Review**, **Marketing Requests**, **Ad Campaigns**,
-  **Christmas Card Request** (marked *Seasonal*).
-- Below them, **Coming soon**: **Asset Library**, **Deck Builder** and **Brand Guidelines** (shown, not clickable yet).
-- Keys **1–4** jump straight in; your **last visited** portal is marked.
+  **Asset Library**, **Christmas Card Request** (marked *Seasonal*).
+- Below them, **Coming soon**: **Deck Builder** and **Brand Guidelines** (shown, not clickable yet).
+- Keys **1–5** jump straight in; your **last visited** portal is marked.
 - Admins also see **Feedback dashboard** and **Yondr Ops** links.
 - On phones the portals stack and the header stays one row.
 
@@ -74,6 +74,30 @@ Everything is organised by **campaign** (owner decision, 29 Nov 2026). Harvard S
 - Ad claims are attributed to the Harvard CEPR study; never invent statistics.
 
 ![Inside a campaign: Overview](images/ads-campaign-overview.png)
+
+## Asset Library (assets.overyondrdev.com)
+
+Yondr's digital asset management system: the one place for approved **logos, typography and photography**, with
+icons, templates, video, product shots and documents coming.
+
+- **Find**: search names, tags, colours and collections; filter by type, background, orientation and format.
+- **Choose the right asset**: every asset page previews it on brand backgrounds and explains **when to use it and when
+  not to**, which backgrounds it suits, colour codes, credits and **usage rights** (photos can carry an expiry date and a
+  consent note, e.g. "Contains students"), related assets, and a link to the brand guidelines.
+- **Download it right**:
+  - presets (web, social, story, LinkedIn, slide, email, print);
+  - or type the exact width × height, a percentage, or a print size in inches or mm;
+  - pick fit, crop or pad, the format (SVG, PNG, JPG, WebP) and the background, and see the resulting size first;
+  - or **download the original** (TIFF, EPS, AI, PDF).
+- **Typography**: live type tester, font ZIPs with the OFL licence, web snippet.
+- **Roles**: everyone can browse published assets; **Contributors** upload; **Brand admins** review, approve, archive
+  and see **Insights**. Assets move Draft → In review → Published → Archived, with version history. Nothing is ever
+  deleted.
+- **Bulk import** (Contributor+): drag whole folders in, and the folder names become collections. Then review and
+  approve in bulk.
+- **Resizing cost guard**: resizes use Cloudflare Images (free up to 5,000 new sizes a month). Each size is made once
+  and reused. Admins are warned at 80 %, and new sizes pause at the monthly cap until an Owner raises it.
+- **Can't find it?** sends a request to the Brand admins.
 
 ## Christmas Card Request (cards.overyondrdev.com), seasonal
 

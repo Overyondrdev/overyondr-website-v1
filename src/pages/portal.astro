@@ -27,7 +27,14 @@ const portals = [
     icon: '<path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
   },
   {
-    key: '4', id: 'cards', href: 'https://cards.overyondrdev.com/', host: 'cards.overyondrdev.com',
+    key: '4', id: 'assets', href: 'https://assets.overyondrdev.com/', host: 'assets.overyondrdev.com',
+    name: 'Asset Library', kicker: 'Logos, fonts & photos',
+    blurb: 'Find the right approved logo, font or photo, see how to use it, and download it in the size and format you need.',
+    cta: 'Find an asset',
+    icon: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m21 15-4.5-4.5L8 19"/>',
+  },
+  {
+    key: '5', id: 'cards', href: 'https://cards.overyondrdev.com/', host: 'cards.overyondrdev.com',
     name: 'Christmas Card Request', kicker: 'Client gifting', seasonal: true,
     blurb: 'Add the clients who should receive a Yondr Christmas card this year.',
     cta: 'Add card recipients',
@@ -38,11 +45,6 @@ const arrow = '<path d="M5 12h14M13 6l6 6-6 6"/>';
 
 // Announced but not built yet: shown as muted cards, not links. When one launches, move it into `portals` above.
 const comingSoon = [
-  {
-    id: 'assets', name: 'Asset Library',
-    blurb: 'Find approved photos, logos, videos and files, ready to download and share.',
-    icon: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m21 15-4.5-4.5L8 19"/>',
-  },
   {
     id: 'decks', name: 'Deck Builder',
     blurb: 'Build on-brand presentations from approved slides in minutes.',
@@ -130,6 +132,8 @@ const comingSoon = [
     .admin a { text-decoration: none; font-weight: 600; color: var(--yondr-forest); border: 1px solid var(--yondr-stone); padding: 7px 14px; border-radius: 999px; transition: border-color .2s, background .2s; }
     .admin a:hover { border-color: var(--yondr-forest); background: var(--yondr-mist); }
 
+    /* An odd last tile spans the row on desktop so the grid never ends with a gap. */
+    .grid > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
     @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
     @media (max-width: 420px) {
       .tile { grid-template-columns: 1fr; gap: 14px; }
