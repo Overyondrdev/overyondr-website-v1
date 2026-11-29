@@ -93,7 +93,8 @@ Handbook**) are generated from it:
 5. Point the index doc's chapter link at the new doc (edit the link in place; the index's own id and URL never
    change).
 
-The hub session does this after any handbook change and checks it daily. Don't edit the Drive copies by hand.
+The hub session does this **once a day at most, in one batch** (owner, 29 Nov 2026: as few Google approvals as
+possible), after any handbook change, and checks it daily. Don't edit the Drive copies by hand.
 
 ## Approve extra auto-fix spend (owner)
 
