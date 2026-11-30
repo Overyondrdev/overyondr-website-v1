@@ -1,7 +1,7 @@
 {
   "_about": "Reading copy of this handbook in Google Drive (folder OverYondrDev \u2192 Handbook). Published from this folder by the hub session; see 09-runbooks.md \u2192 Publish the handbook to Drive. Update the ids here whenever a chapter is re-published as a new doc.",
   "folder": "1NdAt18BaFihdzd33n6xJNhvMIj8MAp1J",
-  "published": "2026-11-29",
+  "published": "2026-11-30",
   "docs": {
     "index": "1ZO8c4A3CrGgG1yoOfHXsPKf-UWk-LJuSRu7GCXDO7qY",
     "01-start-here.md": "1FgImuWATzyh2nFay2uBliTZ0BNspPk4Jx8LOv7v4yOk",
@@ -12,9 +12,9 @@
     "06-operations.md": "1zQO8GV0OuWazFsLzjhv6XOY4odGWmRbDwFOj-pnZWtk",
     "07-auto-fix.md": "1o4lYRshlAkMh7s-o-fZ1f3UgW5ZYrep08Csfyx77BT0",
     "08-how-we-work.md": "1QFldbb5uGPi1l1LEiVHb5s5s1FYZFIa1rVFuWzqz-FY",
-    "09-runbooks.md": "1v4CW04Qr50Zt-05qzHZajo0rRXy_JRHBpti5CBD69HM",
-    "10-decisions-log.md": "1MKq_zHtBjUZxzM3hSEM_hOGsmIx4kqoVlq__C4lkEtA",
-    "11-status-and-roadmap.md": "1nVrdtPW53vFEXXQNJNQNlbsCOeOZw8EyL1R7leuneuU",
+    "09-runbooks.md": "1Qpo2UR5Dmf-BiPU665SznKl2T-LBzNG1MwCTLgM_IDw",
+    "10-decisions-log.md": "1fFKOMgRXD5HG4BBVXDLEmh5TfNutyA2P_eBZpEL5zNQ",
+    "11-status-and-roadmap.md": "1lLoKUHccna7DYH8U9XoAIIscIjOWfm6KpW-uLot5Ris",
     "12-glossary.md": "1WLrHWhOV7AN0FSMAlpwuLNChkUvaEaso81Kkw8BH1hc"
   }
 }
