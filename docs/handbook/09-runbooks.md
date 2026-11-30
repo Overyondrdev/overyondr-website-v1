@@ -34,6 +34,17 @@ Nothing to do: everyone with an @overyondr.com Google account can sign in. To gi
 10. Update this handbook ([Platform map](02-platform-map.md), [Portals guide](04-portals-guide.md)) and
     `docs/OPERATIONS.md` §1.
 
+## Check Cloudflare seats (owner)
+
+We never use Cloudflare Access seats ([why](03-sign-in-and-access.md)). To check, or to clear any that appear:
+1. Cloudflare dashboard → **Zero Trust** → **Team & Resources → Users** (older layout: **My Team → Users**).
+2. The seat count must read **0 used**. If it doesn't, sort by **Seat usage**, tick everyone with a seat →
+   **Update status → Remove seat**. Removing a seat signs no one out of our sites and deletes nothing.
+3. Find out why a seat was used: **Zero Trust → Logs → Access** shows the host. Every overyondrdev.com Access rule must
+   be **Bypass**; Ops raises a high alert when one isn't.
+
+Agents can't do this: the Cloudflare connection used by sessions has no access to Zero Trust users.
+
 ## Add a person field
 
 Use the picker: script tag + `data-people` + CSP. See [People directory](05-people-directory.md#adding-the-picker-to-a-field-developers-and-agents).
