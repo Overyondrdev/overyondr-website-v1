@@ -40,9 +40,9 @@ _Updated 30 November 2026. The daily status report is the live view; this page i
 
 - **V2 launch-quality checks** (accessibility, page speed, SEO) currently fail in CI (non-blocking). They must pass
   before V2 can replace overyondr.com.
-- **Christmas cards**: move email to Resend; per-rep lists; remove the old email-code sign-in and Access fallbacks
-  (risk R8).
-- **Clean-up**: 18 fully merged branches across 7 repositories need deleting. Cloud sessions can't delete branches, so the
+- **Christmas cards**: per-rep lists, and any card emails through Resend (after IT's reply). The old email-code sign-in
+  and Access fallback were removed on 30 Nov 2026 (R8 closed).
+- **Clean-up**: about 20 fully merged branches across the repositories need deleting. Cloud sessions can't delete branches, so the
   hub session does it through the owner's desktop app (Remote Control) once that is connected.
 
 ## Later
