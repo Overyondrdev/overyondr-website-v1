@@ -48,8 +48,8 @@ The Google client is an **Internal** OAuth app in Google Cloud project `overyond
 secrets on `yondr-auth` (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`), with `SESSION_PRIVATE_JWK` (the signing key).
 Details and key rotation: `auth/README.md`. Estate inventory, session rules and risks: `docs/OPERATIONS.md`. How the switch from Access was done: `auth/CUTOVER.md`.
 
-The sites still also accept a Cloudflare Access token (left over from the switch). It's harmless (still
-`@overyondr.com` only) and can be removed once nobody needs it.
+No site accepts a Cloudflare Access token any more: the Yondr session is the only way in (the last fallbacks were
+removed in November 2026, risk R8).
 
 ### Adding a new site (checklist)
 1. Put it on its own subdomain as a Worker with `workers_dev: false` and `preview_urls: false`.
@@ -89,7 +89,9 @@ The sites still also accept a Cloudflare Access token (left over from the switch
   checks (`GATE`, `site_exposed` alert).
 - Target state: Zero Trust → Overview shows **0 of 1** seats used. If it creeps up, someone is reaching a host that is
   still behind Access: find it (Zero Trust → Logs → Access) and add it to the Bypass app (after it checks the session).
-  "Remove inactive users from seats" is set to 1 month.
+  "Remove inactive users from seats" is set to 1 month. The seats left over from the old Access sign-in codes were
+  removed by the owner on 30 Nov 2026 (Zero Trust → Team & Resources → Users → select → Update status → Remove seat;
+  see the handbook's Runbooks).
 
 ## 4. Deploying: what we learned
 
