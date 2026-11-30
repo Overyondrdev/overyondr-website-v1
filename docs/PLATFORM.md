@@ -162,5 +162,7 @@ How to add it to a field:
 5. Keep server-side validation as it is (work emails only where the field requires it). The picker helps people
    type; it doesn't replace checks.
 
-Don't add `<datalist>`s or custom staff dropdowns for people fields; replace any you find.
+Don't add `<datalist>`s or custom staff dropdowns for people fields; replace any you find. Exception (owner, 30 Nov
+2026): a **filter** over existing records may be a dropdown of the people who appear in that data (e.g. Christmas
+cards' "Added by" filter), since it lists only those few people, with counts.
 
