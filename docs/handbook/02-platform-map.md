@@ -17,7 +17,7 @@ Everything runs on **Cloudflare** (one account, `3fac6c19097c5692e17198cffa81808
 | `assets.overyondrdev.com` | Asset Library: approved logos, typography, photography; download in any size/format | `yondr-asset-library` | `asset-library` | `npm run deploy` |
 | `ads.overyondrdev.com` | Ad Campaigns (display ad library) | `yondr-ad-portal` | `digital-ads-portal` | Workers Builds on merge |
 | `cards.overyondrdev.com` | Christmas Card Request (seasonal) | `yondr-christmas-cards` | `christmass-cards` | Workers Builds on merge |
-| `feedback.overyondrdev.com` | Feedback tool: widget, API, admin dashboard | `yondr-feedback` | `yondr-feedback` | `npm run deploy` |
+| `feedback.overyondrdev.com` | Feedback tool: widget (on the website and Marketing Requests), API, admin dashboard | `yondr-feedback` | `yondr-feedback` | `npm run deploy` |
 | `ops.overyondrdev.com` | Yondr Ops: monitoring, alerts, backups, issues, auto-fix | `yondr-ops` | `yondr-ops` | `npm run deploy` |
 
 **V1 and V2 are completely separate** (owner decision): different designers, different repositories, different
