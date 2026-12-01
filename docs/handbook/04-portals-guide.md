@@ -49,6 +49,11 @@ Adding a portal: [Runbooks](09-runbooks.md#add-a-new-site-or-portal).
 
 ![Adding a person with the directory picker](images/requests-add-person-picker.png)
 
+- **Give feedback** (tab at the edge of every screen) about the portal itself: pick *Something's broken*, *Hard to
+  use*, *Wording or help*, *Idea or improvement*, *Question*, *Love it* or *Other*, and *Which part of the portal?*
+  (filled in from the screen you're on). Add a screenshot or point at the spot if it helps. Only the screen is
+  recorded (e.g. "Request MR-311"), never a request's title or contents; please keep client details out of bug reports.
+
 Roles and permissions are listed in the Drive sheet *Marketing request portal: roles and permissions*. Help: the
 **Help & how it works** link in the app.
 
@@ -113,7 +118,8 @@ icons, templates, video, product shots and documents coming.
 
 ![Feedback: People & access](images/feedback-people.png)
 
-- **Inbox** and **Board** of everything people sent from the website pages, with screenshots and the exact page spot.
+- **Inbox** and **Board** of everything people sent from the website pages and Marketing Requests, with screenshots and
+  the exact page spot. Pick the project *Marketing requests* to filter by **part of the portal** too.
 - **Themes & summary** groups similar feedback. **Errors** shows browser errors the pages reported.
 - Assign an **Owner** (anyone in the directory), set status and priority, and mark bugs objective or subjective
   ([Auto-fix](07-auto-fix.md)).
