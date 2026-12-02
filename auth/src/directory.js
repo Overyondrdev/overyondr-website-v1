@@ -112,14 +112,23 @@ async function readSheet(env, fetchFn) {
 
 export const domainsOf = (env) => String(env.ALLOWED_EMAIL_DOMAINS || 'overyondr.com').split(',').map((d) => d.trim().toLowerCase()).filter(Boolean);
 
+// Sources (directory:meta.source = who fed the stored list last; last_attempt_source = who tried last):
+//   'owner-connector'  scripts/import-directory.mjs, run by a scheduled Claude task through the owner's Google connection
+//   'service-account'  this Worker, with DIRECTORY_SA_KEY
+export const SOURCE_SA = 'service-account';
+export const SOURCE_CONNECTOR = 'owner-connector';
+
 /** Read the sheet and store the directory. Never throws: the outcome is written to KV_META (no personal data). */
 export async function syncDirectory(env, { fetchFn = fetch, now = new Date().toISOString() } = {}) {
   const meta = (await env.DIRECTORY.get(KV_META, 'json')) || {};
   // Until the service account key is set, the owner's Google Sheets connection imports the sheet instead
-  // (scripts/import-directory.mjs, run by a scheduled Claude task). Leave that data and status alone.
-  if (!env.DIRECTORY_SA_KEY && meta.source === 'owner-connector') return meta;
+  // (scripts/import-directory.mjs, run by a scheduled Claude task). Leave that data and status alone. As soon as
+  // DIRECTORY_SA_KEY exists, the service account takes over at the next run (no KV edit needed); if it fails, the
+  // stored list stays as it is and the status says why.
+  if (!env.DIRECTORY_SA_KEY && meta.source === SOURCE_CONNECTOR) return meta;
   meta.last_attempt = now;
-  meta.source = 'service-account';
+  meta.last_attempt_source = SOURCE_SA;
+  if (!meta.source) meta.source = SOURCE_SA;
   try {
     if (!env.DIRECTORY_SA_KEY || !env.DIRECTORY_SHEET_ID) throw new Error('Not set up: DIRECTORY_SA_KEY or DIRECTORY_SHEET_ID is missing.');
     const { people: fresh, skipped } = parseRows(await readSheet(env, fetchFn), domainsOf(env));
@@ -130,6 +139,8 @@ export async function syncDirectory(env, { fetchFn = fetch, now = new Date().toI
       Object.assign(meta, { ok: false, error: `Not applied: ${m.removed.length} of ${stored.people.filter((p) => p.active !== false).length} people would have been removed at once (limit ${MAX_REMOVED_SHARE * 100} %). Check the sheet's filters and sorting.`, guard: true });
     } else {
       await env.DIRECTORY.put(KV_DATA, JSON.stringify({ updated: now, people: m.people }));
+      if (meta.source !== SOURCE_SA || !meta.source_since) Object.assign(meta, { previous_source: meta.source !== SOURCE_SA ? meta.source : meta.previous_source || null, source_since: now });
+      meta.source = SOURCE_SA;
       const history = [{ at: now, added: m.added.length, removed: m.removed.length, changed: m.changed.length }, ...(meta.history || [])].slice(0, 30);
       Object.assign(meta, { ok: true, error: null, guard: false, last_ok: now, active: fresh.length, inactive: m.people.length - fresh.length, skipped_rows: skipped, last_change: m.added.length + m.removed.length + m.changed.length ? { at: now, added: m.added, removed: m.removed, changed: m.changed } : meta.last_change || null, history });
     }

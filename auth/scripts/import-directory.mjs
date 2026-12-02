@@ -8,9 +8,10 @@
 // rows.tsv: the sheet's First, Last Name, E-Mail and Title columns, tab-separated, header first (other columns are
 // ignored if present). current.json: the KV value of `directory:v1` and `directory:meta` as
 // {"data": <directory:v1 or null>, "meta": <directory:meta or null>}. Output: a Cloudflare KV bulk-write body. Nothing
-// is written if the guard trips or no valid rows are found (exit code 2, reason on stderr).
+// is written if the guard trips or no valid rows are found (exit code 2, reason on stderr), or once the service account
+// has taken over (exit code 3).
 import fs from 'node:fs';
-import { parseRows, merge, KV_DATA, KV_META, MAX_REMOVED_SHARE } from '../src/directory.js';
+import { parseRows, merge, KV_DATA, KV_META, MAX_REMOVED_SHARE, SOURCE_CONNECTOR, SOURCE_SA } from '../src/directory.js';
 
 const [rowsFile, currentFile] = process.argv.slice(2);
 if (!rowsFile || !currentFile) {
@@ -26,6 +27,12 @@ const fail = (msg) => {
   console.error(msg);
   process.exit(2);
 };
+// Once the service account feeds the directory (DIRECTORY_SA_KEY set, last sync OK), this import is no longer needed:
+// refuse (exit 3) so the scheduled task can't overwrite its status; switch the task off.
+if (meta.source === SOURCE_SA && meta.ok === true) {
+  console.error(`Not needed: the service account has fed the directory since ${meta.source_since || meta.last_ok}. Switch off the scheduled refresh task.`);
+  process.exit(3);
+}
 const { people, skipped } = parseRows(rows, ['overyondr.com']);
 if (!people.length) fail('No rows with a valid @overyondr.com email; nothing changed.');
 const m = merge(prev, people, now);
@@ -33,7 +40,7 @@ if (m.guard) fail(`Not applied: ${m.removed.length} people would be removed at o
 const changed = m.added.length + m.removed.length + m.changed.length;
 const history = [{ at: now, added: m.added.length, removed: m.removed.length, changed: m.changed.length }, ...(meta.history || [])].slice(0, 30);
 const nextMeta = {
-  ...meta, source: 'owner-connector', ok: true, error: null, guard: false, last_attempt: now, last_ok: now,
+  ...meta, source: SOURCE_CONNECTOR, last_attempt_source: SOURCE_CONNECTOR, source_since: meta.source === SOURCE_CONNECTOR && meta.source_since ? meta.source_since : now, ok: true, error: null, guard: false, last_attempt: now, last_ok: now,
   active: people.length, inactive: m.people.length - people.length, skipped_rows: skipped, history,
   last_change: changed ? { at: now, added: m.added, removed: m.removed, changed: m.changed } : meta.last_change || null,
 };

@@ -1,6 +1,6 @@
 # 11 · Status and roadmap
 
-_Updated 30 November 2026. The daily status report is the live view; this page is the summary._
+_Updated 2 December 2026. The daily status report is the live view; this page is the summary._
 
 ## Live and working
 
@@ -17,8 +17,9 @@ _Updated 30 November 2026. The daily status report is the live view; this page i
   - nightly backups and the monthly restore drill;
   - issues, deploys and rollback, keys calendar, access review;
   - auto-fix built but **off**.
-- **People directory**: live with 103 people from the Team Contact List, refreshed 4 times a day through the owner's
-  Google connection.
+- **People directory**: live with 106 people from the Team Contact List, refreshed 4 times a day through the owner's
+  Google connection until the service account is set up (needs the owner, row 6); the switch-over is automatic.
+- **Offsite backup copy** (2 Dec 2026): built and deployed; waits for the owner's setup (row 7).
 - **Security hygiene**: code scanning, Dependabot, pinned CI actions, a secret scan in CI, security headers.
 
 ## Needs the owner
@@ -30,6 +31,8 @@ _Updated 30 November 2026. The daily status report is the live view; this page i
 | 3 | Then: auto-fix end-to-end test, and decide whether to switch it on | Auto-fix | [07](07-auto-fix.md) |
 | 4 | Import the Asset Library photography (drag the four Drive folders into the importer) and give feedback | Photos are too big to move through the Drive connection | Asset Library → Import |
 | 5 | Decide: Marketing Requests Assign/Reassign as short team dropdowns (recommended) or a team-only picker | People directory rule | Hub session |
+| 6 | Set up the directory service account `yondr-directory-reader` (Google Cloud + share the sheet + one Cloudflare secret), then switch off the Claude refresh task | Directory refresh without a chat session | [05 → Setup](05-people-directory.md#setup-the-service-account-owner-browser-only) |
+| 7 | Second Cloudflare account: enable R2, create bucket `yondr-backups-offsite` and a bucket-scoped R2 token; generate the encryption key in Ops (keep a copy outside Cloudflare); add three secrets to `yondr-ops` | Backups survive losing the main account | `yondr-ops` README "Offsite copy → Setting it up" |
 
 ## In progress / next
 

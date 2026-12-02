@@ -69,28 +69,59 @@ Until the service account below is set up, a **scheduled Claude task** ("overyon
 connector and loads them with `scripts/import-directory.mjs` (same rules: no phones or locations, bad rows skipped,
 20 % guard, leavers inactive), writing KV `yondr-directory` through the Cloudflare API. `directory:meta.source` is
 `owner-connector`; while it is and `DIRECTORY_SA_KEY` is unset, the Worker's own cron leaves the data alone. Adding the
-key below switches to the service account automatically at the next scheduled run (then disable the Claude task).
+key below switches to the service account automatically at the next scheduled run, no KV edit needed: on success
+`directory:meta.source` becomes `service-account` (with `source_since` and `previous_source`), and from then on the
+import script refuses to run (exit code 3), so the Claude task can't overwrite it; switch the task off. If the service
+account fails, the stored list is left alone, `source` stays `owner-connector`, `last_attempt_source` is
+`service-account` and `error` says why (Ops shows it). `/api/people/status` also returns `source` and `source_since`.
 
-### Setup of the service account (optional, owner, browser only)
-1. **Google Cloud** (console.cloud.google.com, project of the Yondr sign-in): *APIs & Services → Library →* **Google
-   Sheets API → Enable**.
-2. *IAM & Admin → Service accounts → Create service account*: name `yondr-directory-reader`, no roles, Done.
-3. Open it → *Keys → Add key → Create new key → JSON*. A file downloads: it is the key. Don't email or paste it in chat.
-4. In the sheet: **Share** → paste the service account's email (`yondr-directory-reader@….iam.gserviceaccount.com`)
-   → **Viewer**, untick *Notify*. Nothing else is shared with it.
-5. **Cloudflare** → Workers & Pages → `yondr-auth` → Settings → Variables and Secrets → **Add** → type **Secret**, name
-   `DIRECTORY_SA_KEY`, value = the whole content of the JSON file → Deploy. Then delete the downloaded file.
-6. Open any page with a person field, or wait for the next scheduled run: the status at
-   `https://auth.overyondrdev.com/api/people/status` shows `ok: true` and the number of people.
+### Setup of the service account (owner, browser only)
 
-If step 3 says key creation is disabled, the Workspace's Google Cloud policy blocks service account keys: an admin
-allows it for this project (*IAM & Admin → Organization policies →* "Disable service account key creation" → override
-for this project only).
+Same rules as the import: only the First, Last Name, E-Mail and Title columns; never phones or locations; values
+trimmed; rows without a valid @overyondr.com email skipped and listed; the 20 % guard; leavers kept inactive. The
+sheet has one tab (`Sheet1`); the Worker reads `A1:Z2000` of the first tab (var `DIRECTORY_RANGE` to change it).
+
+1. **Google Cloud** — open console.cloud.google.com signed in with your Yondr account. In the project picker at the
+   top, choose **`overyondrdev-sign-in`** (the project of the Yondr sign-in).
+2. *☰ → APIs & Services → Library* → search **Google Sheets API** → open it → **Enable**.
+3. *☰ → IAM & Admin → Service accounts* → **+ Create service account** → name `yondr-directory-reader` (the ID fills
+   in) → **Create and continue** → leave *Grant this service account access to project* **empty (no roles)** →
+   **Continue** → **Done**.
+4. Click `yondr-directory-reader` → tab **Keys** → **Add key → Create new key → JSON → Create**. A `.json` file
+   downloads: it *is* the key. Don't email it, upload it or paste it in a chat.
+   - If Google says **"Service account key creation is disabled"**, the organization policy
+     `iam.disableServiceAccountKeyCreation` (on newer organizations `iam.managed.disableServiceAccountKeyCreation`)
+     blocks it. An organization admin (**Allie**, who needs the *Organization Policy Administrator* role) does this,
+     with project `overyondrdev-sign-in` selected: *☰ → IAM & Admin → Organization policies* → filter *Disable service
+     account key creation* → open it → **Manage policy** → *Applies to:* **Override parent's policy** → add a rule,
+     *Enforcement:* **Off** → **Set policy**. Only this project is affected. Wait a minute, then repeat step 4.
+5. Still on `yondr-directory-reader`, tab **Details**: copy its **Email** (`yondr-directory-reader@<project-id>.iam.gserviceaccount.com`).
+6. Open the **Yondr Team Contact List** (docs.google.com/spreadsheets/d/1ZH-_cFxZ2dlYUC37wVrs8cZDcEu95oh6Eop7LlWSCkU)
+   → **Share** → paste that email → role **Viewer** → untick **Notify people** → **Share** (if Google warns that the
+   address is outside your organization, choose *Share anyway*; nothing else is shared with it).
+7. **Cloudflare** (dash.cloudflare.com, the main account `3fac6c19…8085`) → **Workers & Pages** → `yondr-auth` →
+   **Settings → Variables and Secrets → + Add** → Type **Secret**, Variable name **`DIRECTORY_SA_KEY`**, Value: open the
+   `.json` file in TextEdit or Notepad, select all, copy, paste → **Deploy**. Then delete the downloaded file (and empty
+   the bin).
+8. **Check** after the next scheduled run (01:23, 07:23, 13:23 or 19:23 UTC): Ops → Overview → *People directory*
+   says **"via the service account"** with the people count, and https://auth.overyondrdev.com/api/people/status (signed
+   in) shows `"ok": true, "source": "service-account"`. No KV edit is needed: the Worker takes over by itself as soon as
+   the secret exists.
+9. Switch off the scheduled Claude task **"overyondrdev.com people directory refresh"** (claude.ai → Scheduled tasks).
+   Until you do, it stops itself: its import refuses to run once the service account has synced successfully.
+10. Ops → **Keys**: set an expiry reminder for `DIRECTORY_SA_KEY` (Google keys don't expire by default; rotate yearly:
+    create a new JSON key, replace the secret, delete the old key under *Keys*).
+
+If the service account fails (for example the sheet isn't shared yet), the directory keeps the last list, Ops shows
+the error, and the Claude task (if still on) keeps the list fresh meanwhile.
 
 ## Develop
 
 ```sh
 cd auth
 npm run check        # syntax + unit tests (Node's test runner, no dependencies)
-npx wrangler -c wrangler.jsonc deploy
+npx wrangler -c wrangler.jsonc deploy   # from a cloud session: CLOUDFLARE_API_TOKEN=dummy CLOUDFLARE_ACCOUNT_ID=3fac6c19097c5692e17198cffa818085
 ```
+
+A deploy doesn't touch the directory: the data and `directory:meta` live in KV, and without `DIRECTORY_SA_KEY` the
+cron leaves owner-connector data alone.
