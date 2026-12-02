@@ -835,7 +835,33 @@
     });
   }
 
+  /* ---- Video blocks: Squarespace stores the player as escaped markup in .sqs-video-wrapper[data-html] and its
+     video-component script turned it into the iframe. Without that script the block was an empty box. We parse the
+     markup (DOMParser runs no scripts), accept only a Vimeo/YouTube player iframe, and build a fresh iframe from a
+     short list of attributes, so nothing else from data-html reaches the page. loading="lazy" defers the player. */
+  function videoBlocks() {
+    var HOSTS = { 'player.vimeo.com': /^\/video\/\d+$/, 'www.youtube.com': /^\/embed\/[\w-]+$/,
+      'youtube.com': /^\/embed\/[\w-]+$/, 'www.youtube-nocookie.com': /^\/embed\/[\w-]+$/ };
+    var COPY = ['title', 'allow', 'referrerpolicy', 'width', 'height', 'frameborder'];
+    $$('.sqs-video-wrapper[data-html]').forEach(function (wrap) {
+      if ($('iframe', wrap)) return;
+      var src = new DOMParser().parseFromString(wrap.getAttribute('data-html'), 'text/html').querySelector('iframe');
+      var url;
+      try { url = new URL(src.getAttribute('src'), location.href); } catch (e) { return; }
+      var path = HOSTS[url.hostname];
+      if (url.protocol !== 'https:' || !path || !path.test(url.pathname)) return;
+      var frame = document.createElement('iframe');
+      frame.src = url.href;
+      COPY.forEach(function (a) { if (src.hasAttribute(a)) frame.setAttribute(a, src.getAttribute(a)); });
+      if (!frame.title) frame.title = 'Video';
+      frame.setAttribute('allowfullscreen', '');
+      frame.setAttribute('loading', 'lazy');
+      wrap.appendChild(frame);
+      wrap.removeAttribute('data-config-loading');
+    });
+  }
+
   function run(fn) { try { fn(); } catch (e) { if (window.console) console.warn('site.js', fn.name, e); } }
   [footerPlacement, headerHeight, centredHeaderNav, desktopFolders, mobileMenu, accordions, marquees, logoStrips,
-    listItemLinks, slideshows, galleryReels, fullscreenSlideshows, legacyGalleries, galleryStrips, lazyImages, textHighlights, blogLists, lightbox, scrollAnimations, linkTargets, contactRouting, siteSearch, cookieBanner].forEach(run);
+    listItemLinks, slideshows, galleryReels, fullscreenSlideshows, legacyGalleries, galleryStrips, lazyImages, textHighlights, blogLists, videoBlocks, lightbox, scrollAnimations, linkTargets, contactRouting, siteSearch, cookieBanner].forEach(run);
 })();
