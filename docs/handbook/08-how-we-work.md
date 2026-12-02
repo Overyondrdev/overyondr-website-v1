@@ -71,7 +71,7 @@ it to the hub session's daily check.
 
    | Repository | Checks |
    | --- | --- |
-   | website V1 | `npm run build` |
+   | website V1 | `npm run build`, `check:links` |
    | V2 | `npm run build`, `check:links`, `format` |
    | feedback, ops | `check`, `test`, `deploy:dry` |
    | requests | `check` |

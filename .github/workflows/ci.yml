@@ -27,9 +27,9 @@ jobs:
       - run: npm ci
       - run: node scripts/secret-scan.mjs # no API keys, tokens or private keys in tracked files
       - run: npm run build          # V1 into dist/; fails on any Squarespace CDN reference (V2 lives in its own repo)
-      # Internal broken-link check. Fails until every nav page is migrated; made blocking at parity sign-off.
+      # Broken-link check through the real Worker (wrangler dev: redirects, query-string pages, trailing slashes).
+      # Blocking: only real breaks fail it (scripts/check-links.mjs).
       - run: npm run check:links
-        continue-on-error: true
 
   # Yondr Google sign-in (auth.overyondrdev.com): its own Worker in auth/. Unit tests for sessions and Google tokens.
   auth:
