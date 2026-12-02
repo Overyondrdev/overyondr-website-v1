@@ -1,0 +1,20 @@
+---
+// Auto-fix test page: served only at https://overyondrdev.com/autofix-test (Dev Portal host, behind the Yondr sign-in)
+// by the Worker (src/worker/index.js). Never on v1.overyondrdev.com or overyondr.com (/portal* is blocked there).
+// It holds one deliberately broken link so the owner can run auto-fix end to end: report it with the feedback tool,
+// auto-fix corrects the link in this file, Ops verifies the deploy. Remove the page once auto-fix is trusted.
+import Portal from '../layouts/Portal.astro';
+---
+<Portal title="Auto-fix test · Yondr Dev Portal" section="website" description="A test page for the Yondr auto-fix process.">
+  <style>
+    .test { max-width: 60ch; }
+    .test h1 { font: 500 clamp(2rem, 4vw, 3rem)/1.1 var(--yondr-font-display); margin: 0 0 16px; }
+    .test p { font-size: 18px; line-height: 1.5; }
+    .test a { color: inherit; font-weight: 700; }
+  </style>
+  <section class="test">
+    <h1>Auto-fix test page</h1>
+    <p>This page exists only to test automatic bug fixing. It is not part of any website.</p>
+    <p>Read the V1 site's <a href="https://v1.overyondrdev.com/abuot">About page</a>.</p>
+  </section>
+</Portal>
