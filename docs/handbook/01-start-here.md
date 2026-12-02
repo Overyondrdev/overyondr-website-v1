@@ -46,6 +46,8 @@ place to evaluate the new website and has grown into a full internal portal.
 - **Ask the owner first** for: the overyondr.com cutover, DNS changes, moving domains, deleting data, turning auto-fix
   on, extra auto-fix spend, and sign-in or secret changes. Everything else: merge when ready.
 - **Every person field uses the directory picker** (name/email autofill). → [People directory](05-people-directory.md)
+- **One look across every portal**: tokens, header, buttons, filters, dialogs and toasts follow
+  [Yondr UI](13-design-system.md).
 - **Docs move with code**: change behaviour → update this handbook in the same pull request.
 
 ## Who's who (roles, not names)

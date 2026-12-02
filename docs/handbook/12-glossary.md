@@ -30,4 +30,5 @@
 | **V1 / V2** | V1 = today's overyondr.com rebuilt off Squarespace; V2 = the redesign that will replace it |
 | **Worker** | A small program running on Cloudflare; every site and tool here is one |
 | **Workers Builds** | Cloudflare's build-and-deploy on merge, connected to GitHub |
+| **Yondr UI** | The shared design tokens and component rules every portal follows ([13](13-design-system.md)) |
 | **Workers AI** | Cloudflare's AI models, used by Ops to classify bugs and by Feedback for summaries |

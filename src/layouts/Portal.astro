@@ -35,6 +35,8 @@ const website = section === 'website';
         --yondr-font-text: 'Inter Tight', Arial, sans-serif;
         --yondr-radius: 16px;
         --ease: cubic-bezier(.2, .7, .2, 1);
+        /* Yondr UI (docs/handbook/13-design-system.md): one set for every portal. */
+        --yondr-danger: #A3311F; --yondr-danger-bg: #FBE4DF; --yondr-control-h: 40px;
       }
       *, *::before, *::after { box-sizing: border-box; }
       html, body { margin: 0; }
@@ -44,7 +46,7 @@ const website = section === 'website';
         -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
       }
       a { color: inherit; }
-      :focus-visible { outline: 3px solid var(--yondr-forest); outline-offset: 4px; border-radius: 6px; }
+      :focus-visible { outline: 3px solid var(--yondr-forest); outline-offset: 2px; border-radius: 6px; }
       .dark :focus-visible { outline-color: var(--yondr-lichen); }
       .wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
       .skip { position: absolute; left: -9999px; top: 8px; background: var(--yondr-forest); color: var(--yondr-offwhite); padding: 8px 14px; border-radius: 8px; font-weight: 700; z-index: 10; }
@@ -53,21 +55,24 @@ const website = section === 'website';
       .dark .eyebrow { color: var(--yondr-lichen); }
 
       /* Top bar */
-      /* Sticky top bar: stays in reach on long pages; tightens and gains a hairline once the page scrolls. */
-      html { scroll-padding-top: 96px; }
-      .top { position: sticky; top: 0; z-index: 50; padding: 24px 0; background: var(--yondr-paper);
-             border-bottom: 1px solid transparent; transition: padding .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease); }
-      .top.scrolled { padding: 12px 0; border-bottom-color: var(--yondr-stone); box-shadow: 0 8px 24px -20px rgb(28 48 11 / .35); }
+      /* Sticky top bar (Yondr UI header: same height, hairline and controls in every portal); gains a soft shadow once the page scrolls. */
+      html { scroll-padding-top: 88px; }
+      .top { position: sticky; top: 0; z-index: 50; padding: 16px 0; background: var(--yondr-paper);
+             border-bottom: 1px solid var(--yondr-mist); transition: box-shadow .25s var(--ease); }
+      .top.scrolled { box-shadow: 0 6px 16px -14px rgb(28 48 11 / .35); }
       .top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
-      .brand { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; }
+      /* The logo goes to the Dev Portal home (all portals); the label goes to this page's home. */
+      .brand { display: inline-flex; align-items: center; gap: 14px; }
+      .brand a { text-decoration: none; }
       .brand img { width: 104px; height: auto; display: block; }
-      .brand span { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--yondr-moss); padding-left: 14px; border-left: 1px solid var(--yondr-stone); }
+      .brand-app { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--yondr-moss); padding-left: 14px; border-left: 1px solid var(--yondr-stone); white-space: nowrap; }
+      .brand-app:hover { color: var(--yondr-forest); text-decoration: underline; text-underline-offset: 4px; }
       .who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 14px; color: var(--yondr-moss); min-width: 0; }
       .who .signed { display: inline-flex; align-items: baseline; min-width: 0; max-width: 100%; white-space: nowrap; }
       .who .label { flex-shrink: 0; }
       /* inline-block so max-width applies: long addresses end in an ellipsis (full address in the title) */
       .who .email { display: inline-block; vertical-align: bottom; margin-left: .25em; color: var(--yondr-ink); font-weight: 600; max-width: 26ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .who a, .who button { font: inherit; cursor: pointer; background: transparent; color: var(--yondr-forest); font-weight: 600; text-decoration: none; border: 1px solid var(--yondr-stone); padding: 7px 14px; border-radius: 999px; transition: border-color .2s, background .2s; white-space: nowrap; }
+      .who a, .who button { display: inline-flex; align-items: center; min-height: var(--yondr-control-h); font: inherit; cursor: pointer; background: transparent; color: var(--yondr-forest); font-weight: 600; text-decoration: none; border: 1.5px solid var(--yondr-stone); padding: 0 14px; border-radius: 999px; transition: border-color .2s, background .2s; white-space: nowrap; }
       .who a:hover, .who button:hover { border-color: var(--yondr-forest); background: var(--yondr-mist); }
       .who .back { display: inline-flex; align-items: center; gap: 6px; }
       .who .give { display: inline-flex; align-items: center; gap: 8px; background: var(--yondr-forest); border-color: var(--yondr-forest); color: var(--yondr-offwhite); font-weight: 700; }
@@ -91,26 +96,25 @@ const website = section === 'website';
       .rise { animation: rise .7s var(--ease) both; animation-delay: calc(var(--i, 0) * .1s); }
 
       @media (max-width: 640px) {
-        .top { padding: 14px 0; }
-        .top.scrolled { padding: 10px 0; }
-        html { scroll-padding-top: 72px; }
-        .brand span { display: none; }
+        .top { padding: 8px 0; }
+        html { scroll-padding-top: 68px; }
+        .brand { gap: 10px; }
+        .brand-app { font-size: 11px; padding-left: 10px; }
+        .brand-app[data-hide-sm] { display: none; } /* Website review: its four top-bar buttons need the room */
         .who .signed { display: none; }
-        .who a, .who button { padding: 6px 12px; font-size: 13px; }
+        .who a, .who button { padding: 0 12px; font-size: 13px; }
         /* One compact row on phones so the sticky bar stays short: icon-only Back and Feedback, no tour button. */
         .top .wrap { flex-wrap: nowrap; }
-        .brand img { width: 84px; }
+        .brand img { width: 88px; }
         .who { flex-wrap: nowrap; gap: 6px; }
         .who .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-        .who .back, .who .give { padding: 6px 10px; }
+        .who .back, .who .give { padding: 0 10px; }
         .who .tour { display: none; }
       }
       /* When the top bar wraps (tablet widths), give "Signed in as" its own line so no button is left alone on a row. */
       @media (min-width: 641px) and (max-width: 1100px) { .who .signed { flex-basis: 100%; } }
-      /* Touch screens: 44px targets for the top-bar pills and footer links. */
+      /* Touch screens: roomier footer links (top-bar pills are already 40px). */
       @media (pointer: coarse) {
-        .who a, .who button { min-height: 44px; display: inline-flex; align-items: center; }
-        .who a[hidden] { display: none; }
         .site-foot a { display: inline-flex; align-items: center; min-height: 44px; }
       }
       @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
@@ -121,10 +125,10 @@ const website = section === 'website';
     <a class="skip" href="#main">Skip to content</a>
     <header class="top">
       <div class="wrap">
-        <a class="brand" href="https://overyondrdev.com/" aria-label="Yondr Dev Portal — home">
-          <img src="/brand/yondr-dark-green.svg" alt="Yondr" width="104" height="25" />
-          <span>{website ? 'Website review' : 'Dev Portal'}</span>
-        </a>
+        <div class="brand">
+          <a class="brand-logo" href="https://overyondrdev.com/" aria-label="Yondr Dev Portal — all portals"><img src="/brand/yondr-dark-green.svg" alt="" width="104" height="25" /></a>
+          <a class="brand-app" href={website ? '/website' : '/'} data-hide-sm={website ? '' : undefined}>{website ? 'Website review' : 'Dev Portal'}</a>
+        </div>
         <div class="who" data-who data-anon>
           <span class="signed"><span class="label">Signed in as</span><span class="email" data-user-email></span></span>
           {website && <a href="https://overyondrdev.com/" class="back" aria-label="All portals"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">All portals</span></a>}
