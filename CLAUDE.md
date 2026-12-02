@@ -95,4 +95,5 @@ Never force-push `main`. Never commit `dist/`, `node_modules/`, `.migrate/`, `.e
 - `npm run dev` — Astro dev server (pages only; the Worker routing isn't applied)
 - `npm run build` — build into `dist/` plus the Squarespace-reference check
 - `npx wrangler dev` — run the real Worker + assets locally (after `npm run build`)
-- `npm run check:links` — broken-link check on `dist/`
+- `npm run check:links` — broken-link check through the real Worker (`scripts/check-links.mjs`, after `npm run build`;
+  internal links only, blocking in CI)

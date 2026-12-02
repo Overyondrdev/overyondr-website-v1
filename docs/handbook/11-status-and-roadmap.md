@@ -20,7 +20,9 @@ _Updated 2 December 2026. The daily status report is the live view; this page is
 - **People directory**: live with 106 people from the Team Contact List, refreshed 4 times a day through the owner's
   Google connection until the service account is set up (needs the owner, row 6); the switch-over is automatic.
 - **Offsite backup copy** (2 Dec 2026): built and deployed; waits for the owner's setup (row 7).
-- **Security hygiene**: code scanning, Dependabot, pinned CI actions, a secret scan in CI, security headers.
+- **Security hygiene**: code scanning, Dependabot (npm + GitHub Actions, every repository), CI actions pinned to commit
+  SHAs, a secret scan in CI, security headers, `npm audit` clean everywhere, and a blocking broken-link check on V1
+  and V2 (December 2026 tidy-up: R11, R14, R15 closed).
 
 ## Needs the owner
 
@@ -59,6 +61,7 @@ _Updated 2 December 2026. The daily status report is the live view; this page is
   - a rollback plan;
   - DNS approval.
 - **V2 forms → HubSpot** (parked, R7).
-- Enforce the content security policy on V1 after the cutover review (R18).
+- Enforce the content security policy on V1 (R18): reviewed in December with no violations on any page type, but the
+  HubSpot and Elfsight embeds' own loads still need a check in a real browser before it is switched on.
 
 Risks are tracked in `docs/OPERATIONS.md` §3 (risk register). The weekly hygiene report reviews them.

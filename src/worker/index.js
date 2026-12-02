@@ -104,8 +104,12 @@ async function route(request, env) {
 // - Permissions-Policy leaves display-capture at its default ('self'): the feedback widget runs in the page and
 //   takes screenshots with getDisplayMedia.
 // - CSP is report-only (violations show in the browser console; no report endpoint) on V1 and the portal: V1 is the
-//   Squarespace page HTML with inline scripts/styles and HubSpot, Vimeo, YouTube, Elfsight and Shopify embeds, and an
-//   enforced policy could silently break one. Enforce after the cutover review (docs/OPERATIONS.md, risk register).
+//   Squarespace page HTML with inline scripts/styles and HubSpot, Vimeo, Elfsight and Shopify embeds, and an
+//   enforced policy could silently break one. Reviewed Dec 2026 (docs/OPERATIONS.md R18): a crawl of every page type
+//   through the Worker found no violations, but the embeds' own follow-up loads (HubSpot form code, Elfsight apps)
+//   could not be exercised, so it stays report-only until they have been checked in a real browser. Vimeo and
+//   YouTube are iframes or links only, so they are in frame-src, not script-src. The inline HubSpot
+//   hbspt.forms.create() calls and the portal's inline scripts need 'unsafe-inline' in script-src.
 const SECURITY_HEADERS = {
   'Strict-Transport-Security': 'max-age=31536000',
   'X-Content-Type-Options': 'nosniff',
@@ -117,8 +121,7 @@ const CSP_REPORT_ONLY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://feedback.overyondrdev.com https://js.hsforms.net https://*.hsforms.net " +
     'https://*.hsforms.com https://*.hubspot.com https://*.hs-scripts.com https://*.hscollectedforms.net ' +
-    'https://static.elfsight.com https://*.elfsight.com https://*.elfsightcdn.com https://player.vimeo.com ' +
-    'https://www.youtube.com',
+    'https://static.elfsight.com https://*.elfsight.com https://*.elfsightcdn.com',
   "style-src 'self' 'unsafe-inline' https://feedback.overyondrdev.com https://*.elfsight.com https://*.elfsightcdn.com",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https://feedback.overyondrdev.com https://*.elfsightcdn.com",
