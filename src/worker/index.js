@@ -76,6 +76,7 @@ async function route(request, env) {
     if (url.pathname === '/') return portalPage(env, request, '/portal');
     if (url.pathname === '/website') return portalPage(env, request, '/portal-website');
     if (url.pathname === '/website/') return Response.redirect(new URL('/website', url), 301);
+    if (url.pathname === '/autofix-test') return portalPage(env, request, '/portal-autofix-test'); // auto-fix test page (Dev Portal only)
     if (url.pathname === '/admin' || url.pathname === '/admin/') return Response.redirect(FEEDBACK + '/admin', 301);
     if (SHARED_ASSET.test(url.pathname)) return env.ASSETS.fetch(request);
     return Response.redirect(new URL('/', url), 302);
