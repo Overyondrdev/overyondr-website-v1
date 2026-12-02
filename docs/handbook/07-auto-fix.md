@@ -1,8 +1,8 @@
 # 07 · Auto-fix
 
 Auto-fix lets Yondr Ops fix **objective bugs** reported through the feedback tool automatically: a Claude agent
-writes the fix, it goes through a pull request with every check, deploys, is verified, and is **reverted
-automatically** if anything breaks. **It is off until the owner switches it on** (Ops → Settings).
+writes the fix, it goes through a pull request with every check, **waits for the owner's approval in Ops**, deploys,
+is verified, and is **reverted automatically** if anything breaks. **It is off until the owner switches it on** (Ops → Settings).
 
 ## The owner's rules
 
@@ -12,9 +12,11 @@ automatically** if anything breaks. **It is off until the owner switches it on**
 - **Subjective issues never auto-fix**, even when marked critical: looks, wording, tone, preference. They go to a
   person. **Unsure counts as subjective.**
 - **Objective critical bugs** are fixed immediately; other objective bugs are queued (at most 3 an hour).
+- **The owner approves every fix before it goes live** (2 Dec 2026), in Ops, not in GitHub. Ordinary pull requests
+  need no approval.
 - **Every step is logged** (Ops → Auto-fixes) and every fix has a **Revert** button.
-- **You're told:** `autofix_started`, `autofix_merged`, `autofix_failed` and `autofix_reverted` alerts, plus the daily
-  report.
+- **You're told:** `autofix_started`, `autofix_awaiting_approval` (owners; reminder every 24 h), `autofix_merged`,
+  `autofix_failed` and `autofix_reverted` alerts, plus the daily report.
 
 ## How a fix happens
 
@@ -28,9 +30,18 @@ automatically** if anything breaks. **It is off until the owner switches it on**
    - **no sign-in code, Worker routing, Wrangler config, CI, migrations, dependencies, `_headers` or `_redirects`**;
    - **at most 10 files and 200 lines**.
 
-   If it passes, the step opens the PR. `autofix-guard.yml` checks again and turns on auto-merge, which waits for the
-   required checks.
-5. After the merge, Ops watches the deploy and the site checks **for 15 minutes**. Failure → automatic revert PR.
+   If it passes, the step opens the PR. `autofix-guard.yml` checks again and tells Ops the fix is **waiting for
+   approval**. It never turns on auto-merge itself.
+5. **The owner approves it in Ops.** Owners get an `autofix_awaiting_approval` alert (critical bugs straight away, the
+   others outside quiet hours; a reminder every 24 hours) and the Overview says "1 fix waiting for your approval".
+   Ops → Auto-fixes → the fix shows the bug as reported (text, page, screenshots, feedback item), the change (files,
+   +/- lines, a link to the PR's Files tab), the checks and the page:
+   - **Approve and publish** (owners only, confirmed, audited): Ops turns on auto-merge for exactly the commit shown;
+     GitHub merges once the required checks pass.
+   - **Reject** (owners only, confirmed, audited): Ops closes the PR with a short note; the bug goes to a person (an
+     Ops issue).
+   A waiting fix is never timed out or reverted. A new push to it needs a new approval.
+6. After the merge, Ops watches the deploy and the site checks **for 15 minutes**. Failure → automatic revert PR.
    Otherwise → *verified*.
 
 Only the ops GitHub account (org variable `AUTOFIX_ACTORS`) can start a fix. A dedicated robot account
@@ -63,7 +74,8 @@ Prerequisites:
 - `ANTHROPIC_API_KEY` (org secret);
 - `OPS_INGEST_TOKEN`;
 - the `AUTOFIX_ACTORS` variable;
-- labels, *Allow auto-merge*, and **build** as a required check on `main`.
+- labels, *Allow auto-merge*, **build** as a required check on `main`, and **0 required approvals** (the owner approves
+  fixes in Ops instead).
 
 Then:
 1. Ops → Settings → **Auto-fix engine → on**.

@@ -1,9 +1,12 @@
 # Auto-fix guard: the mechanical guardrails for automatic-fix pull requests (label `autofix`), checked again on every
 # push to them. Fails if the change touches a forbidden path, has more than MAX_FILES files / MAX_LINES changed lines,
-# or adds binaries/symlinks/submodules. On success it turns on auto-merge (squash): GitHub then merges only once the
-# required checks (CI "build") pass. On failure it turns auto-merge off and tells Yondr Ops.
+# or adds binaries/symlinks/submodules. It never turns auto-merge ON: an automatic fix goes live only after an owner
+# approves it in Yondr Ops (owner's decision, 2 Dec 2026). On success it makes sure auto-merge is OFF (a new push needs
+# a new approval) and reports "awaiting_approval" to Ops, which alerts the owners. When an owner clicks "Approve and
+# publish", Ops turns on auto-merge (squash); GitHub then merges only once the required checks (CI "build") pass.
+# On failure it turns auto-merge off and tells Yondr Ops (checks_failed).
 # Nothing from the pull request is run: its files are only checked out to be compared with git.
-# Setup, and why AUTOFIX_PR_TOKEN (not GITHUB_TOKEN) enables auto-merge: Overyondrdev/yondr-ops README "Auto-fix".
+# Setup: Overyondrdev/yondr-ops README "Auto-fix".
 name: Auto-fix guard
 
 on:
@@ -42,7 +45,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Check paths, size and file types; then auto-merge
+      - name: Check paths, size and file types; then wait for the owner's approval in Ops
         env:
           PR_TOKEN: ${{ secrets.AUTOFIX_PR_TOKEN }}
           OPS_TOKEN: ${{ secrets.OPS_INGEST_TOKEN }}
@@ -90,9 +93,8 @@ jobs:
             report checks_failed "$msg. Auto-merge is off; a person decides."
             exit 1
           fi
-          if [ -z "$PR_TOKEN" ]; then echo "::error::AUTOFIX_PR_TOKEN is not set: can't turn on auto-merge."; report checks_failed "Guard passed, but AUTOFIX_PR_TOKEN is not set, so auto-merge is off."; exit 1; fi
-          # AUTOFIX_PR_TOKEN, not GITHUB_TOKEN: a merge done for GITHUB_TOKEN starts no workflows (no CI on main, no
-          # autofix-report), so ops would only learn about it from its own 5-minute backstop.
-          GH_TOKEN="$PR_TOKEN" gh pr merge "$PR" --repo "$REPO" --auto --squash \
-            || { report checks_failed "Guard passed, but auto-merge couldn't be turned on (is 'Allow auto-merge' on, and are the checks required?)."; exit 1; }
-          echo "Guard passed ($files files, $lines lines). Auto-merge (squash) is on: it merges once the required checks pass."
+          # Never auto-merge here: the owner approves each fix in Ops ("Approve and publish"), which turns auto-merge on.
+          # Turn it off in case it is on (e.g. a push after an approval: the new commit needs a new approval).
+          [ -n "$PR_TOKEN" ] && GH_TOKEN="$PR_TOKEN" gh pr merge "$PR" --repo "$REPO" --disable-auto 2>/dev/null || true
+          report awaiting_approval "Guard passed ($files files, $lines changed lines). Waiting for an owner to approve it in Ops (Auto-fixes → Approve and publish); nothing merges before that."
+          echo "Guard passed ($files files, $lines lines). Auto-merge stays off: the fix waits for an owner's approval in Yondr Ops ($OPS_URL/#autofix/$ops_id)."

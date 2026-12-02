@@ -188,11 +188,23 @@ V1 and V2 must not be confused: V2 is on its way to becoming the public main web
   `.github/workflows/autofix.yml` (in this repo and `overyondr-website-v2`; other repos are added later and until then
   their bugs go to a person) lets Claude edit files and run the build only; a separate step checks the change
   mechanically (no sign-in/`auth/`/`src/worker/`, Wrangler, CI, migrations, dependencies, `_headers`/`_redirects`;
-  ≤ 10 files, ≤ 200 lines) and opens the PR; `autofix-guard.yml` checks again and turns on auto-merge, which waits
-  for the required checks. After the merge Ops watches the Workers Builds deploy and the site checks for 15 minutes:
+  ≤ 10 files, ≤ 200 lines) and opens the PR; `autofix-guard.yml` checks again and reports the fix to Ops as **waiting
+  for approval** (it never turns on auto-merge). After the owner's **Approve and publish** in Ops, Ops turns on
+  auto-merge, which waits for the required checks. After the merge Ops watches the Workers Builds deploy and the site checks for 15 minutes:
   failure → automatic revert PR; otherwise "verified". Only the ops account (variable `AUTOFIX_ACTORS`) can start a fix;
   issues and PRs are public, so personal details are removed first (see "Public issues, private people" above) and
   staff should keep bug reports free of confidential details. Required before switching on: the owner setup list in that README (tokens, org secrets and
-  variable, labels, *Allow auto-merge*, `build` as a required check on `main`).
+  variable, labels, *Allow auto-merge*, `build` as a required check on `main`, **0 required approvals**).
+- **Owner approves each fix (owner, 2 Dec 2026):** no automatic fix goes live without the owner's approval, and the
+  owner approves it **in Yondr Ops**, not in GitHub. Ordinary pull requests (sessions' docs, content and code) need **no
+  approval**: the `main` rulesets require **0 approvals** (checks still required). When a fix passes its guard, Ops
+  sends `autofix_awaiting_approval` to the owners (owners always; quiet hours apply unless the bug is critical; a
+  reminder every 24 hours while it waits; listed on the Overview, the Auto-fixes tab and the daily digest). Ops →
+  Auto-fixes → the fix shows the bug as reported (text, page, screenshot links, feedback item), the change (files,
+  +/- lines, link to the PR's Files tab), the checks and the page. **Approve and publish** (owners only, confirmed,
+  audited) turns on auto-merge with the ops account's token, pinned to the commit shown; the fix then continues as
+  before (merge → deploy → verification → automatic revert if needed). **Reject** (owners only, confirmed, audited)
+  closes the PR with a short note and hands the bug to a person (an Ops issue). A waiting fix is never timed out or
+  reverted, and a new push to it needs a new approval. Nothing else in the rules above changes.
 - **Christmas cards:** addresses are associated with each rep and curated into per-rep lists for ongoing
   communications (work in the cards repo).

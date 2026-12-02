@@ -13,7 +13,8 @@
 #  - publish: never runs Claude or repository code. Fresh checkout, checks the patch mechanically (forbidden paths,
 #    at most MAX_FILES files / MAX_LINES lines, no binaries/symlinks), then commits, pushes `autofix/ops-<id>` and
 #    opens the pull request with AUTOFIX_PR_TOKEN (a token that triggers CI, unlike GITHUB_TOKEN).
-#  - autofix-guard.yml re-checks the pull request and turns on auto-merge; the required checks must pass first.
+#  - autofix-guard.yml re-checks the pull request and reports it to ops as waiting for approval (it never turns on
+#    auto-merge). An owner approves it in Yondr Ops, which turns on auto-merge; the required checks must pass first.
 #    autofix-report.yml tells ops when it merged (ops then watches the deploy and reverts automatically if needed).
 #  - spending: the fix job reads what the Claude run cost (`total_cost_usd` of the final "result" entry in the action's
 #    `execution_file` output) and publish reports it to ops with every outcome (cost_usd / cost_unknown / run_id). Ops
@@ -286,7 +287,7 @@ jobs:
             echo "## Guardrails (checked mechanically)"; echo
             echo "- $files file(s), $lines changed line(s) (limits: $MAX_FILES files, $MAX_LINES lines)"
             echo "- No sign-in, deploy, CI, dependency or other protected path touched; no binaries or symlinks"
-            echo "- \`autofix-guard\` checks again and turns on auto-merge; it merges only when the required checks pass"
+            echo "- \`autofix-guard\` checks again; then the fix waits for an owner to approve it in Yondr Ops ($OPS_URL/#autofix/$OPS_ID), which turns on auto-merge. Nothing merges before that, and only when the required checks pass"
             echo "- After the merge Ops watches the deploy and the site for 15 minutes and reverts automatically if anything breaks: $OPS_URL/#autofix/$OPS_ID"
             echo
             echo "Workflow run: $RUN_URL"
