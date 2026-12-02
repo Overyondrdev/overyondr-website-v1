@@ -53,14 +53,15 @@ _Updated 2 December 2026. The daily status report is the live view; this page is
 
 ## Later
 
-- **overyondr.com cutover** to the signed-off site. Needs:
+- **overyondr.com cutover** to the signed-off site: **on hold by the owner (2 Dec 2026)**; no planning until they say. Needs:
   - owner sign-off;
   - V1/V2 parity or V2 readiness;
   - analytics re-added;
   - redirects verified;
   - a rollback plan;
   - DNS approval.
-- **V2 forms → HubSpot** (parked, R7).
+- **V2 forms:** Yondr no longer uses HubSpot (owner, 2 Dec 2026), so they won't be wired to it. Where V2's forms send
+  their data is decided before the cutover (R7).
 - Enforce the content security policy on V1 (R18): reviewed in December with no violations on any page type, but the
   HubSpot and Elfsight embeds' own loads still need a check in a real browser before it is switched on.
 
