@@ -38,7 +38,8 @@ the docs.
     - keyboard operable, with visible focus and labels;
     - `prefers-reduced-motion` respected;
     - no horizontal scroll at 375 px;
-    - Yondr Brand Guidelines (Fraunces + Inter Tight, Dark Green / Lichen / Off-White).
+    - Yondr Brand Guidelines (Fraunces + Inter Tight, Dark Green / Lichen / Off-White), with the exact values and
+      components in [Yondr UI](13-design-system.md): every portal's header, buttons, filters, dialogs and toasts match.
 11. **Ask before adding a dependency.**
 12. **Never invent statistics, quotes or legal facts** in content. Attribute claims to a real source.
 

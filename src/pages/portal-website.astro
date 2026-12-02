@@ -64,8 +64,7 @@ const versions = [
 
     <div class="cards">
       {versions.map((v, i) => (
-        <a class="card rise" style={`--i:${i + 2}`} href={v.href} data-version={v.variant} data-key={v.key}
-           aria-label={`Open Yondr Website ${v.name}: ${v.tag}`}>
+        <a class="card rise" style={`--i:${i + 2}`} href={v.href} data-version={v.variant} data-key={v.key}>
           <div class="media" aria-hidden="true">
             <img src={`/brand/${v.variant}-preview.webp`} alt="" width="1200" height="650" />
           </div>
