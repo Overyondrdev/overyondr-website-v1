@@ -17,7 +17,7 @@
 | Cloudflare Access: every site in a Bypass rule; **no seat-costing Access rule anywhere**; seats in use | hourly / daily | `config_drift` (seat rule = high), `access_seats_used` |
 | Inventory: Workers, D1, KV, R2 match the expected list | hourly | config drift |
 | Cloudflare usage (requests, D1 rows, Workers AI) vs plan | hourly | `usage_limit` |
-| People directory synced in the last 13 hours | hourly | `config_drift` |
+| People directory synced in the last 13 hours (and by which source: service account or the owner's connection) | hourly | `config_drift` |
 | Backups ran; monthly restore drill passed | daily | `backup_failed`, `restore_drill_failed` |
 | Keys expiring in 30 / 14 / 0 days | daily | `key_expiring` |
 
@@ -47,6 +47,13 @@ Ops alerts **on change** (and again when resolved). Critical problems re-alert h
   backed up to the private R2 bucket `yondr-ops-backups`. Kept: **30 daily + 12 monthly** (the Christmas card addresses, which are personal data, have a shorter retention setting). A weekly digest confirms backups are running.
 - **Monthly restore drill**: the latest backup is restored into the scratch database `yondr-ops-restore-drill` and
   checked (tables and row counts). Personal data is wiped from the scratch copy straight after. A failure alerts owners.
+- **Offsite copy** (owner approved 2 Dec 2026): every **Sunday** the latest good backup of each database is
+  **encrypted** (AES-256-GCM) and copied to R2 bucket `yondr-backups-offsite` in the owner's **second Cloudflare
+  account**, so losing the main account doesn't lose the backups too. Kept: **8 weekly + 12 monthly**. Ops → Backups
+  and Overview show *"Offsite copy: <date>, N files, OK"*; Monday's weekly digest includes it; a failure alerts owners
+  (`offsite_backup_failed`). The owner keeps the encryption key **outside Cloudflare** (password manager): without it the
+  offsite copy can't be read. Until the owner's setup is done it says *"Offsite copy not set up"*. Setup and restore:
+  `yondr-ops` README "Offsite copy".
 - Downloads of backups with personal data (Christmas card addresses) are **owners only**.
 - Restoring for real: [Runbooks → Restore a database](09-runbooks.md#restore-a-database-from-backup).
 
@@ -54,8 +61,8 @@ Ops alerts **on change** (and again when resolved). Critical problems re-alert h
 
 - **Keys**: where every key/token lives, who owns it and when it expires. **Never the key itself.** Reminders at 30,
   14 and 0 days. Current entries include the GitHub token (expires 27 Nov 2027), the Cloudflare API tokens, the Resend
-  keys, the Claude API key, the ingest token, the Google sign-in secret, the session signing key and the directory
-  service account key.
+  keys, the Claude API key, the ingest token, the Google sign-in secret, the session signing key, the directory
+  service account key, and the offsite backup token and encryption key.
 - **Quarterly access review**: on the first weekday of January, April, July and October, Ops opens an issue listing who has admin or elevated roles in every tool and when they were last seen (90+ days unseen are flagged), for an owner to confirm.
 
 ## The daily report and the weekly hygiene report

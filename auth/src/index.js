@@ -284,7 +284,7 @@ async function people(request, env, url, ctx) {
     const m = (await env.DIRECTORY.get(KV_META, 'json')) || {};
     return json(request, {
       ok: m.ok ?? null, error: m.error || null, last_ok: m.last_ok || null, last_attempt: m.last_attempt || null, active: m.active ?? 0, inactive: m.inactive ?? 0,
-      skipped_rows: m.skipped_rows || [], history: m.history || [],
+      skipped_rows: m.skipped_rows || [], history: m.history || [], source: m.source || null, source_since: m.source_since || null,
     });
   }
   return json(request, { error: 'Not found' }, 404);

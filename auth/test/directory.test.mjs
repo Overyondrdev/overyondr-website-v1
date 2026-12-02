@@ -116,3 +116,81 @@ test('import script: same rules, writes a KV bulk body, guard refuses mass remov
   assert.equal(r.status, 2);
   assert.match(String(r.stderr), /Not applied/);
 });
+
+// ---- Switch-over from the owner's connector to the service account (DIRECTORY_SA_KEY), same rules as the import.
+async function testSa() {
+  const kp = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
+  const der = Buffer.from(await crypto.subtle.exportKey('pkcs8', kp.privateKey)).toString('base64');
+  return JSON.stringify({ client_email: 'reader@example.iam.gserviceaccount.com', private_key: `-----BEGIN PRIVATE KEY-----\n${der}\n-----END PRIVATE KEY-----\n` }); // generated at test time, not a real key. secret-scan: allow
+}
+const sheetFetch = (values, { sheetStatus = 200 } = {}) => async (url) => (String(url).includes('oauth2')
+  ? new Response(JSON.stringify({ access_token: 'tok' }), { status: 200 })
+  : new Response(JSON.stringify(sheetStatus === 200 ? { values } : { error: { code: sheetStatus } }), { status: sheetStatus }));
+const team = (n) => Array.from({ length: n }, (_, i) => row(`P${i}`, 'X', ` P${i}@Overyondr.com `, ` Title  ${i} `));
+
+test('switch-over: once DIRECTORY_SA_KEY is set, the service account takes over from owner-connector data', async () => {
+  const env = { DIRECTORY: kv(), DIRECTORY_SA_KEY: await testSa(), DIRECTORY_SHEET_ID: 'sheet123' };
+  const before = merge([], parseRows([header, ...team(20)]).people, 't0').people;
+  await env.DIRECTORY.put(KV_DATA, JSON.stringify({ updated: 't0', people: before }));
+  await env.DIRECTORY.put('directory:meta', JSON.stringify({ source: 'owner-connector', ok: true, active: 20, last_ok: 't0', history: [] }));
+  const m = await syncDirectory(env, { fetchFn: sheetFetch([header, ...team(20), row('New', 'Person', 'new@overyondr.com'), row('Out', 'Side', 'x@gmail.com')]), now: 't1' });
+  assert.equal(m.ok, true);
+  assert.equal(m.source, 'service-account');
+  assert.equal(m.previous_source, 'owner-connector');
+  assert.equal(m.source_since, 't1');
+  assert.equal(m.last_attempt_source, 'service-account');
+  assert.equal(m.active, 21);
+  assert.deepEqual(m.skipped_rows, [23]);
+  assert.deepEqual(m.last_change.added, ['new@overyondr.com']);
+  const stored = JSON.parse(env.DIRECTORY.m.get(KV_DATA));
+  const p0 = stored.people.find((p) => p.email === 'p0@overyondr.com');
+  assert.deepEqual(Object.keys(p0).sort(), ['active', 'email', 'first', 'last', 'name', 'since', 'title']); // no phone/city
+  assert.equal(p0.title, 'Title 0'); // trimmed, spaces collapsed
+  assert.equal(p0.since, 't0'); // existing people keep their record
+  assert.ok(!JSON.stringify(stored).includes('555') && !JSON.stringify(stored).includes('Somewhere'));
+  // Next run: still the service account; source_since unchanged.
+  const m2 = await syncDirectory(env, { fetchFn: sheetFetch([header, ...team(20), row('New', 'Person', 'new@overyondr.com')]), now: 't2' });
+  assert.equal(m2.source_since, 't1');
+});
+
+test('switch-over: a failing service account leaves the owner-connector data alone and says why', async () => {
+  const env = { DIRECTORY: kv(), DIRECTORY_SA_KEY: await testSa(), DIRECTORY_SHEET_ID: 'sheet123' };
+  await env.DIRECTORY.put(KV_DATA, JSON.stringify({ updated: 't0', people: merge([], parseRows([header, ...team(12)]).people, 't0').people }));
+  await env.DIRECTORY.put('directory:meta', JSON.stringify({ source: 'owner-connector', ok: true, active: 12, last_ok: 't0' }));
+  const dataBefore = env.DIRECTORY.m.get(KV_DATA);
+  const m = await syncDirectory(env, { fetchFn: sheetFetch(null, { sheetStatus: 403 }), now: 't1' });
+  assert.equal(m.ok, false);
+  assert.match(m.error, /shared with the service account as Viewer/);
+  assert.equal(m.source, 'owner-connector'); // who fed the stored list
+  assert.equal(m.last_attempt_source, 'service-account');
+  assert.equal(m.last_ok, 't0');
+  assert.equal(env.DIRECTORY.m.get(KV_DATA), dataBefore);
+});
+
+test('service account: the 20 % guard holds back a mass removal (not applied)', async () => {
+  const env = { DIRECTORY: kv(), DIRECTORY_SA_KEY: await testSa(), DIRECTORY_SHEET_ID: 'sheet123' };
+  await env.DIRECTORY.put(KV_DATA, JSON.stringify({ updated: 't0', people: merge([], parseRows([header, ...team(20)]).people, 't0').people }));
+  await env.DIRECTORY.put('directory:meta', JSON.stringify({ source: 'owner-connector', ok: true, active: 20, last_ok: 't0' }));
+  const dataBefore = env.DIRECTORY.m.get(KV_DATA);
+  const m = await syncDirectory(env, { fetchFn: sheetFetch([header, ...team(10)]), now: 't1' });
+  assert.equal(m.guard, true);
+  assert.match(m.error, /Not applied: 10 of 20 people/);
+  assert.equal(env.DIRECTORY.m.get(KV_DATA), dataBefore);
+});
+
+test('import script: refuses once the service account feeds the directory (exit 3); runs while it is failing', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dir-'));
+  fs.writeFileSync(path.join(dir, 'a.tsv'), ['First\tLast Name\tE-Mail\tTitle', 'Sam\tLee\tsam@overyondr.com\tT'].join('\n'));
+  fs.writeFileSync(path.join(dir, 'sa.json'), JSON.stringify({ data: null, meta: { source: 'service-account', ok: true, source_since: 't1' } }));
+  const r = spawnSync('node', ['scripts/import-directory.mjs', path.join(dir, 'a.tsv'), path.join(dir, 'sa.json')]);
+  assert.equal(r.status, 3);
+  assert.match(String(r.stderr), /Switch off the scheduled refresh task/);
+  fs.writeFileSync(path.join(dir, 'fail.json'), JSON.stringify({ data: null, meta: { source: 'owner-connector', ok: false, last_attempt_source: 'service-account' } }));
+  const ok = spawnSync('node', ['scripts/import-directory.mjs', path.join(dir, 'a.tsv'), path.join(dir, 'fail.json')]);
+  assert.equal(ok.status, 0, String(ok.stderr));
+  assert.equal(JSON.parse(JSON.parse(String(ok.stdout))[1].value).last_attempt_source, 'owner-connector');
+});

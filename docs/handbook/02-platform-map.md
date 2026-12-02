@@ -29,6 +29,7 @@ Workers. Don't put V2 code in V1 or the other way round.
 | --- | --- | --- | --- |
 | D1 `yondr-feedback`, KV `yondr-feedback-screenshots` | Feedback | Feedback items, comments, admins list, screenshots | Staff names/emails |
 | D1 `yondr-ops`, R2 `yondr-ops-backups` | Ops | Checks, incidents, alerts, issues, audit log, auto-fix log, keys calendar; nightly backups | Staff emails |
+| R2 `yondr-backups-offsite` (**second** Cloudflare account `daaee4f6…348c`) | Ops | Weekly **encrypted** copies of the latest backups (8 weekly + 12 monthly), in case the main account is lost | Yes, encrypted (incl. card addresses) |
 | D1 `yondr-ops-restore-drill` | Ops | Scratch copy for the monthly restore test, emptied afterwards | Briefly |
 | D1 `yondr-marketing-requests-db`, R2 `yondr-marketing-requests-files` | Marketing Requests | Requests, briefs, approvals, files | Staff |
 | D1 `yondr-asset-library`, R2 `yondr-asset-library` (private) | Asset Library | Assets, versions, cached renditions, collections, rights, downloads, requests, roles | Photos may show people (consent notes) |
@@ -58,7 +59,7 @@ any non-dev host, and analytics tags are re-added only at cutover.
 | --- | --- | --- |
 | Site checks (sign-in gate, health, Cloudflare usage) | Ops | every 5 minutes |
 | Auto-fix watch (PRs, deploys, verification, automatic revert) | Ops | every 5 minutes |
-| Backups, restore drill (monthly), key reminders, access review, retention | Ops | 03:17 UTC daily |
+| Backups, offsite copy (Sundays), restore drill (monthly), key reminders, access review, retention | Ops | 03:17 UTC daily |
 | People directory sync from the Team Contact List | `yondr-auth` | 01:23, 07:23, 13:23, 19:23 UTC |
 | Daily status report to the owner | Claude scheduled task | 07:47 New York, daily |
 | Weekly hygiene report (branches, dependencies, docs drift) | Claude scheduled task | Mondays 10:23 New York |
