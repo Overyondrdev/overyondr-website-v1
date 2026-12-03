@@ -17,9 +17,10 @@ Everything runs on **Cloudflare** (one account, `3fac6c19097c5692e17198cffa81808
 | `staging-requests.overyondrdev.com` | Marketing Requests **staging twin**: fictional data, red STAGING ribbon, no email ([08](08-how-we-work.md#every-change-goes-to-staging-first)) | `yondr-marketing-requests-staging` | `marketing-request-portal` | `npm run deploy:staging` |
 | `assets.overyondrdev.com` | Asset Library: approved logos, typography, photography; download in any size/format | `yondr-asset-library` | `asset-library` | `npm run deploy` |
 | `ads.overyondrdev.com` | Ad Campaigns (display ad library) | `yondr-ad-portal` | `digital-ads-portal` | Workers Builds on merge |
+| `staging-ads.overyondrdev.com` | Ad Campaigns **staging twin**: fictional people, sample campaigns, red STAGING ribbon, Slack kept in an Outbox | `yondr-ad-portal-staging` | `digital-ads-portal` | `npm run deploy:staging` |
 | `cards.overyondrdev.com` | Christmas Card Request (seasonal) | `yondr-christmas-cards` | `christmass-cards` | Workers Builds on merge |
 | `staging-cards.overyondrdev.com` | Christmas cards **staging twin**: fictional people and clients, red STAGING ribbon, open/closed/retired switch | `yondr-christmas-cards-staging` | `christmass-cards` | `npm run deploy:staging` |
-| `feedback.overyondrdev.com` | Feedback tool: widget (on the website, Marketing Requests and Christmas cards staff pages), API, admin dashboard | `yondr-feedback` | `yondr-feedback` | `npm run deploy` |
+| `feedback.overyondrdev.com` | Feedback tool: widget (on the website, Marketing Requests, Ad Campaigns and Christmas cards staff pages), API, admin dashboard | `yondr-feedback` | `yondr-feedback` | `npm run deploy` |
 | `ops.overyondrdev.com` | Yondr Ops: monitoring, alerts, backups, issues, auto-fix | `yondr-ops` | `yondr-ops` | `npm run deploy` |
 
 **V1 and V2 are completely separate** (owner decision): different designers, different repositories, different
@@ -36,7 +37,8 @@ Workers. Don't put V2 code in V1 or the other way round.
 | D1 `yondr-marketing-requests-db`, R2 `yondr-marketing-requests-files` | Marketing Requests | Requests, briefs, approvals, files | Staff |
 | D1 `yondr-marketing-requests-staging`, R2 `yondr-marketing-requests-staging-files` | Marketing Requests staging | Fictional people and requests, the staging Outbox; emptied by every test run; not backed up | No (fictional only) |
 | D1 `yondr-asset-library`, R2 `yondr-asset-library` (private) | Asset Library | Assets, versions, cached renditions, collections, rights, downloads, requests, roles | Photos may show people (consent notes) |
-| D1 `yondr-ad-portal-db`, R2 `yondr-ad-portal-assets` | Ad Campaigns | Ads, campaigns, roles, reviews | Staff |
+| D1 `yondr-ad-portal-db`, R2 `yondr-ad-portal-assets` | Ad Campaigns | Ads, campaigns, roles, reviews, process settings; deleted items kept (`removed_at`) | Staff |
+| D1 `yondr-ad-portal-db-staging`, R2 `yondr-ad-portal-assets-staging` | Ad Campaigns staging | Fictional people, sample campaigns and ads, the staging Outbox; emptied by every test run; not backed up | No (fictional only) |
 | D1 `yondr-christmas-cards` | Christmas cards | **Client names and addresses** (kept; per-rep lists) | **Yes: client data** |
 | D1 `yondr-christmas-cards-staging` | Christmas cards staging | Fictional people and clients; emptied by every test run; not backed up | No (fictional only) |
 | KV `yondr-directory` | Sign-in (`yondr-auth`) | People directory: name, email, title only | Staff |
@@ -67,6 +69,7 @@ any non-dev host, and analytics tags are re-added only at cutover.
 | People directory sync from the Team Contact List | `yondr-auth` | 01:23, 07:23, 13:23, 19:23 UTC |
 | End-to-end tests on staging (Marketing Requests) | GitHub Actions `e2e-staging.yml` | after each staging deploy, 06:17 UTC weekdays, on demand |
 | End-to-end tests on staging (Christmas cards) | GitHub Actions `e2e-staging.yml` in `christmass-cards` | after each staging deploy, 06:43 UTC weekdays, on demand |
+| End-to-end tests on staging (Ad Campaigns) | GitHub Actions `e2e-staging.yml` in `digital-ads-portal` | after each staging deploy, 06:37 UTC weekdays, on demand |
 | Daily status report to the owner | Claude scheduled task | 07:47 New York, daily |
 | Weekly hygiene report (branches, dependencies, docs drift) | Claude scheduled task | Mondays 10:23 New York |
 

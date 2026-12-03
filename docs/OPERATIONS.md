@@ -40,6 +40,7 @@ All seven are **public** on GitHub, by decision (GitHub free plan). Treat every 
 | `yondr-christmas-cards` | `cards` | D1 `yondr-christmas-cards` (client addresses: **personal data**), email binding | Workers Builds from `christmass-cards` |
 | `yondr-marketing-requests` | `requests` | D1 `yondr-marketing-requests-db`, R2 `yondr-marketing-requests-files`, Resend email | `wrangler deploy` |
 | `yondr-marketing-requests-staging` | `staging-requests` (**staging twin**, `PLATFORM.md` §9) | D1 `yondr-marketing-requests-staging`, R2 `yondr-marketing-requests-staging-files`: **fictional data only**, reset by the end-to-end tests; no email (Outbox), no crons; secrets `STAGING_TEST_PRIVATE_JWK`, `OWNER_EMAILS` | `npm run deploy:staging` in `marketing-request-portal` |
+| `yondr-ad-portal-staging` | `staging-ads` (**staging twin**, `PLATFORM.md` §9) | D1 `yondr-ad-portal-db-staging`, R2 `yondr-ad-portal-assets-staging`: **fictional data only**, reset by the end-to-end tests; no Slack (Outbox), no crons; secrets `STAGING_TEST_PRIVATE_JWK`, `OWNER_EMAILS` | `npm run deploy:staging` in `digital-ads-portal` |
 | `yondr-christmas-cards-staging` | `staging-cards` (**staging twin**, `PLATFORM.md` §9) | D1 `yondr-christmas-cards-staging`: **fictional data only**, reset by the end-to-end tests; the app sends no email; secrets `STAGING_TEST_PRIVATE_JWK`, `STAGING_OWNER_EMAILS` | `npm run deploy:staging` in `christmass-cards` |
 
 Also: R2 bucket `yondr-brand-public` (brand files). `overyondr.com` itself is still on Squarespace.
