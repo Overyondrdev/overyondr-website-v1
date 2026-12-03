@@ -1,6 +1,6 @@
 # Christmas Card Request: process map
 
-`cards.overyondrdev.com` · repo `Overyondrdev/christmass-cards` · checked against `main` after the Gmail drafts change (christmass-cards PR #17, 3 Dec 2026). Staging twin:
+`cards.overyondrdev.com` · repo `Overyondrdev/christmass-cards` · checked against `main` after the Gmail drafts change and the streamlined send page (christmass-cards PRs #17, #18, 3 Dec 2026). Staging twin:
 `staging-cards.overyondrdev.com` (fictional data; README "Staging").
 Seasonal and live: avoid anything that signs people out or loses data.
 
@@ -41,13 +41,13 @@ Recipients (clients) are customers, not users. They never sign in.
 6. **Close.** Registration closes when the closing time passes, or when an admin ticks *Close the list*. Staff can no
    longer add, change or delete (API 403); their home page becomes the closed page with **Send the digital card**.
    Admins keep full access.
-7. **Send the digital card** (staff), from their own Gmail: **pick a client** (own list; fills first name and email) →
-   **Save as Gmail draft** (the full card as a draft in their own Gmail; needs `GOOGLE_GMAIL_CLIENT_ID`) or **Open
-   Gmail** (a pre-filled new message: To, subject, plain-text message with the card link; works without setup) →
-   send from Gmail. **Send to many**: tick clients and/or paste addresses → one personalised draft each (≤ 200 per run,
-   ~2/s) or one BCC draft. Admins do the same for any filtered admin list (*Send the card to these*). Also *Copy
-   card*, *Copy link*, GIF/MP4 downloads. The Google token (gmail.compose) stays in the browser; the app stores and
-   sends nothing. The public card at `/holiday` needs no sign-in and holds no data.
+7. **Send the digital card** (staff), from their own Gmail, on the closed page: tabs **One client** (pick a client or
+   type an email → live preview, *Edit message* → one primary button **Create Gmail draft**, or **Open in Gmail**
+   when drafts aren't set up) and **Many clients** (tick clients with an email and/or paste addresses → **Create N
+   drafts**, one personalised draft each, ≤ 200 per run, ~2/s; BCC under *More options*; not set up: *Copy addresses*
+   + *Copy card*). Admins do the same for any filtered admin list (*Send the card to these*). *More options*: Copy
+   card, Copy link, downloads. The Google token (gmail.compose) stays in the browser; the app stores and sends nothing.
+   The public card at `/holiday` needs no sign-in and holds no data.
 8. **Retire.** After the holidays an admin ticks *Retire the digital card*: `/holiday` answers "this card has ended"
    (410) and the staff home just says the list is closed. Admin, exports and data keep working. Unticking brings the
    card back. Data is never deleted (Ops backs it up nightly).
@@ -132,5 +132,6 @@ Changes need a same-origin request (the Worker blocks cross-origin `Origin` head
   closed.
 - **Gmail drafts need a one-time Google setup** (owner): Gmail API enabled, `gmail.compose` on the consent screen
   and a Web OAuth client in project `overyondrdev-sign-in` (origins cards. and staging-cards.overyondrdev.com), then
-  `GOOGLE_GMAIL_CLIENT_ID` in `wrangler.jsonc`. Until then only *Open Gmail* (plain text + card link) and *Copy card*.
+  `GOOGLE_GMAIL_CLIENT_ID` in `wrangler.jsonc`. Until then staff get *Open in Gmail* (plain text + card link) and
+  *Copy card*; admins see the status in Settings.
 - **The admin list is separate** from the Feedback/Ops admin list and from every other portal's roles.
