@@ -28,7 +28,8 @@ Ops alerts **on change** (and again when resolved). Critical problems re-alert h
 - Admins add people on **Alerts** and choose per person: alert types, **email** (Resend) and/or **Slack**, minimum
   severity and quiet hours.
 - **Owners always get** `site_down`, `site_exposed`, rollback, restore-drill failures, expiring keys, critical issues
-  and auto-fix budget alerts. Critical alerts ignore quiet hours.
+  and auto-fix budget alerts, and the Monday **weekly digest** (backups and ideas; their quiet hours apply). Critical
+  alerts ignore quiet hours.
 - Owners may add an **outside address** (e.g. a personal Gmail for testing, while work mail filters are sorted out).
 - Every alert is logged (**Alerts → log**). **Send test alert** checks delivery.
 
@@ -73,6 +74,18 @@ Ops alerts **on change** (and again when resolved). Critical problems re-alert h
 - **Weekly hygiene report** (Mondays): old branches, dependency updates, CI health, docs drift, idle sessions, risk
   register.
 - Ops also emails a **daily digest** to subscribed admins (alerts, issues, directory joiners/leavers).
+
+## Usage and ideas (Ops)
+
+- **Usage** (Ops → Usage): where work waits in each portal, so we know which process to improve. Marketing Requests
+  time in each stage (median, 90 %, oldest waiting) and by request type; Ad Campaigns reviews pending and time to first
+  review; Asset Library awaiting approval and time to publish, uploads and downloads; Feedback time to first answer and
+  to done; Christmas cards % verified (hidden when the card is retired). Read-only from each tool's database, a
+  snapshot every night (owners can refresh). **Counts and durations only**: no names, emails, titles or client data.
+- **Ideas** (Ops → Ideas, and in Monday's weekly digest): every Monday, the feedback items of type *idea* from the last
+  week are grouped into themes per portal by Workers AI, each with a suggested change and rough effort (S/M/L). Only
+  the idea text, portal and page go to the AI, with emails and staff names removed. An owner can choose **Approve —
+  build it** on a theme: that opens an Ops issue (source *idea*) for the hub to pick up and build. History is kept.
 
 ## Email
 
