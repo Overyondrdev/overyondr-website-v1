@@ -58,7 +58,7 @@ see all requests and set the status (open → in progress → done / declined), 
 answers it and the Marketing Requests ref (`MR-…`) if it went there. The requester sees their own requests and the
 response in the app. When something has to be **made**, the dialog and each open request link to a new Marketing Request
 of the closest type (photo/product → Photography, video → Video, icon → Graphic design, else → Brand files or templates;
-the title is in the address, which Marketing Requests doesn't read yet). There is no automatic forwarding: Marketing
+the title is in the address, and Marketing Requests starts the draft with it). There is no automatic forwarding: Marketing
 Requests has no server-to-server API.
 
 ## Who is told, and what needs action
@@ -126,7 +126,7 @@ Every change is also in the audit log.
 - **Review is optional by default.** A Brand admin can publish straight from Draft unless the owner turns on
   *Require review before publishing*.
 - **Requests aren't forwarded automatically to Marketing Requests**: people follow a link and start a new request
-  there; Marketing Requests doesn't fill in the title from the link yet, and a Brand admin notes the `MR-…` ref by hand.
+  there (the draft starts with the library request's title), and a Brand admin notes the `MR-…` ref by hand.
 - **The rights-expiry check has no cron**: it runs on the first API request of each UTC day, so on a day nobody opens
   the library the reminder comes the next time someone does.
 - Ops' auto-fix maps the feedback project `assets` to this repository, but the repository has no auto-fix workflows,
