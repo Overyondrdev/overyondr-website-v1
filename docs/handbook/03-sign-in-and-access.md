@@ -55,6 +55,10 @@ Sign-in only proves you're Yondr staff. Each tool has its own roles:
 
 Owner lists are secrets or database rows, never committed files.
 
+**Staging twins** (e.g. `staging-requests.overyondrdev.com`) also accept a **test sign-in** for fictional test people,
+so the automatic tests (and owners trying another role) can act as any role. It works only on staging and production
+can't accept it: `docs/PLATFORM.md` §9.
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |

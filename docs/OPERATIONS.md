@@ -39,13 +39,15 @@ All seven are **public** on GitHub, by decision (GitHub free plan). Treat every 
 | `yondr-ad-portal` | `ads` | D1 `yondr-ad-portal-db`, R2 `yondr-ad-portal-assets` | Workers Builds from `digital-ads-portal` |
 | `yondr-christmas-cards` | `cards` | D1 `yondr-christmas-cards` (client addresses: **personal data**), email binding | Workers Builds from `christmass-cards` |
 | `yondr-marketing-requests` | `requests` | D1 `yondr-marketing-requests-db`, R2 `yondr-marketing-requests-files`, Resend email | `wrangler deploy` |
+| `yondr-marketing-requests-staging` | `staging-requests` (**staging twin**, `PLATFORM.md` §9) | D1 `yondr-marketing-requests-staging`, R2 `yondr-marketing-requests-staging-files`: **fictional data only**, reset by the end-to-end tests; no email (Outbox), no crons; secrets `STAGING_TEST_PRIVATE_JWK`, `OWNER_EMAILS` | `npm run deploy:staging` in `marketing-request-portal` |
 
 Also: R2 bucket `yondr-brand-public` (brand files). `overyondr.com` itself is still on Squarespace.
 
 ### Live checks that must always hold
 - Every `*.overyondrdev.com` host answers a signed-out visit with a redirect to `auth.overyondrdev.com/login`
   (`cards` uses its own `/auth` step, which starts the same Google sign-in).
-- `workers_dev: false` and `preview_urls: false` in every Wrangler config.
+- `workers_dev: false` and `preview_urls: false` in every Wrangler config (staging environments included).
+- No production Wrangler config sets `STAGING` or `STAGING_TEST_JWK` (each repo's `check` enforces it).
 - No Worker serves an `overyondr.com` route before cutover sign-off.
 - Zero Trust → Overview shows **0 of 1** Access seats used.
 

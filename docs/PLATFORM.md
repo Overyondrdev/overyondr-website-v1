@@ -20,6 +20,7 @@ All in Cloudflare account `3fac6c19097c5692e17198cffa818085`. Every site is a Wo
 | `cards` | `yondr-christmas-cards` | repo `Overyondrdev/christmass-cards` (moved out of `apps/christmas-cards/` here) | Workers Builds from that repo |
 | `auth` | `yondr-auth` (the sign-in) | this repo, `auth/` | `npx wrangler -c wrangler.jsonc deploy` in `auth/` |
 | `requests` | `yondr-marketing-requests` | repo `Overyondrdev/marketing-request-portal` | `npx wrangler deploy` (migrations first: `npm run deploy`) |
+| `staging-requests` | `yondr-marketing-requests-staging` (**staging twin**: fictional data, test sign-in, no email; §9) | same repo, `env.staging` | `npm run deploy:staging` |
 | `ops` | `yondr-ops` (monitoring, alerts, backups, auto-fix log; D1 `yondr-ops`, R2 `yondr-ops-backups`) | repo `Overyondrdev/yondr-ops` | `npm run deploy` (bundled; see its README) |
 | `feedback` | `yondr-feedback` (feedback tool: widget, API, admin; D1 `yondr-feedback`, KV, AI) | repo `Overyondrdev/yondr-feedback` | `npm run deploy` (bundled; see its README) |
 
@@ -140,6 +141,8 @@ revoked without touching the others. Don't add Cloudflare Email Service (`send_e
   code to the address; Google signs in real Workspace accounts only. To test other roles on the live sites, give a
   colleague the role (marketing portal: People & routing), or create dedicated test users in Google Workspace (each is a
   Workspace licence). The marketing portal's old `chad+…` test people can be switched off there (Active toggle).
+- **On a staging twin** (§9) you can act as fictional test people with any role, and the end-to-end tests do the same.
+  This is the way to test roles without real colleagues or Workspace licences.
 - Locally: `DEV_EMAIL` in `.dev.vars`, plus an `X-Dev-Email` header to act as someone else (marketing portal, ad library).
 - After any sign-in change, check in Incognito: a signed-out visit lands on the sign-in page for the right site; signed
   in, every site opens; a personal Gmail is refused; APIs answer 401 when signed out.
@@ -172,3 +175,64 @@ Don't add `<datalist>`s or custom staff dropdowns for people fields; replace any
 2026): a **filter** over existing records may be a dropdown of the people who appear in that data (e.g. Christmas
 cards' "Added by" filter), since it lists only those few people, with counts.
 
+## 9. Staging and test sign-in
+
+**Every change goes to staging first** (handbook [08](handbook/08-how-we-work.md#every-change-goes-to-staging-first)).
+A portal's **staging twin** is the same code deployed a second time, next to the live one, with nothing in common
+with it except the code. Pilot: Marketing Requests (December 2026). How to add one to another portal:
+[Runbooks](handbook/09-runbooks.md#add-staging-and-end-to-end-tests-to-a-portal).
+
+| | Live | Staging twin |
+| --- | --- | --- |
+| Host | `<name>.overyondrdev.com` | `staging-<name>.overyondrdev.com` |
+| Worker | `<worker>` | `<worker>-staging` (Wrangler environment `staging`, `wrangler deploy --env staging`) |
+| Data | its D1 and R2 | its **own** D1 and R2 (`…-staging`), **fictional people and data only**, reset by the tests |
+| Sign-in | Yondr Google sign-in | the same, **plus** the test sign-in below |
+| Email | Resend | **never sent**: kept in the staging **Outbox** page; no Resend key, no Slack, no crons |
+| Looks | normal | red **STAGING · test data** ribbon on every page, `[STAGING]` in the tab title |
+
+Everything staging-only sits behind one flag, `STAGING = "1"`, which only the `staging` environment in the Wrangler
+config sets. Same rules as any site: `workers_dev`/`preview_urls` false, the session check on every request, listed in
+the Access Bypass app and in Ops' `GATE` (signed-out visits must still go to the sign-in page).
+
+### The test sign-in (staging only)
+
+The end-to-end tests have to sign in as a requester, a manager, a marketing person and an admin. Real Google accounts
+can't be scripted, and `session.js` must stay byte-identical, so:
+
+1. **A second key pair, for staging only.** Its public key is the variable `STAGING_TEST_JWK` in the staging
+   environment; its private key is the staging Worker secret `STAGING_TEST_PRIVATE_JWK`. Its `kid` differs from the real
+   sign-in key's.
+2. **A test session is an ordinary session token** (same claims as a real one) in its own cookie,
+   `yondr_test_session`, set for the staging host only. The Worker checks it with the **unchanged** `session.js`
+   (`verifySession(token, { YONDR_AUTH_PUBLIC_JWK: env.STAGING_TEST_JWK, … })`), and only when `STAGING = "1"`. A small
+   wrapper outside `session.js` (`src/lib/staging.ts`) does this; a real `yondr_session` still works as usual.
+3. **Only the fictional test people** (`src/lib/test-people.js`, e.g. `sam.requester@overyondr.com`) are accepted.
+4. **Who gets a test session** (`POST /__staging/test-login`): the tests, with a **CI key** in the `X-Staging-Key`
+   header; or an owner signed in with their own Google account, from the **Staging tools** page (`/__staging/`, *Try
+   it as someone else*, 2 hours).
+5. **CI keys** are created by an owner on the Staging tools page (*Create a CI key*). The key is shown once; only its
+   SHA-256 fingerprint is stored (in the staging database). Owners can revoke keys there. The same key lets the tests
+   reset staging (`POST /__staging/reset`: empty the staging database and bucket, recreate the test people).
+
+**Why production can never accept a test session:**
+- production has no `STAGING` flag and no `STAGING_TEST_JWK`, so the test check never runs there; `npm run check`
+  (`scripts/check-staging.mjs`) **fails the build** if either ever appears in the production part of the config, and
+  unit tests cover it;
+- the live Worker only reads `yondr_session`, verified against the real sign-in key; a test token has another key and
+  `kid`, so it fails there too (the end-to-end tests check this against the live site every run);
+- every `/__staging/` path is a plain 404 in production;
+- the private key exists only as a staging Worker secret, and the test people have no Google accounts.
+
+**The one owner step per portal (browser only):** open `https://staging-<name>.overyondrdev.com/__staging/` signed in
+with your own account → **Create a CI key** → the page shows it once with a link to the repository's GitHub form →
+**Settings → Secrets and variables → Actions → New repository secret**, name `STAGING_TEST_SESSION_KEY`, paste, *Add
+secret*. Nothing is pasted into chat. Until then the end-to-end workflow is skipped with a notice.
+
+### End-to-end tests
+
+Playwright tests in the portal's repository (`e2e/`, `npm run e2e:staging`): they reset staging, then walk the main
+journeys through the real UI as each role, and check permissions (people can't see others' work, non-admins can't open
+admin pages, signed out = sign-in page / 401, the live site refuses a test session). The GitHub Actions workflow
+`e2e-staging.yml` runs them after every staging deploy (`npm run deploy:staging` sends a `staging-deployed` event),
+nightly on weekdays and on demand, with actions pinned by SHA and traces off, then re-seeds the sample data.

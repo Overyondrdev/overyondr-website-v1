@@ -10,6 +10,7 @@
 | **CSP** | Content Security Policy: a browser rule listing which sites a page may load scripts or data from |
 | **Custom domain** | A Worker's own address, e.g. `ads.overyondrdev.com` |
 | **Cutover** | The day overyondr.com switches from Squarespace to our own site. Owner sign-off only |
+| **E2E (end-to-end) tests** | Automatic tests that use a portal like a person would (sign in, click, submit) on its staging twin |
 | **D1** | Cloudflare's database (SQLite). Each tool has its own |
 | **Deploy** | Publishing a new version of a Worker. Workers Builds does it on merge; some repos use `npm run deploy` |
 | **Dev Portal** | overyondrdev.com: the home page with every portal |
@@ -27,6 +28,7 @@
 | **Service account** | A robot Google identity with no password, here read-only on one sheet |
 | **Session (`yondr_session`)** | The signed cookie that proves you're signed in, valid 12 hours on every site |
 | **`session.js`** | The small file every site uses to check the session; copies must stay identical |
+| **Staging twin** | A second copy of a portal (`staging-<name>.overyondrdev.com`) with fictional data, a red STAGING ribbon and no real email, where changes are tried before they go live ([08](08-how-we-work.md#every-change-goes-to-staging-first)) |
 | **V1 / V2** | V1 = today's overyondr.com rebuilt off Squarespace; V2 = the redesign that will replace it |
 | **Worker** | A small program running on Cloudflare; every site and tool here is one |
 | **Workers Builds** | Cloudflare's build-and-deploy on merge, connected to GitHub |

@@ -53,6 +53,40 @@ A pull request that changes behaviour updates, **in the same PR**:
 After merging, republish the handbook to Drive ([Runbooks](09-runbooks.md#publish-the-handbook-to-drive)), or leave
 it to the hub session's daily check.
 
+## Every change goes to staging first
+
+For every portal that has a **staging twin** ([Platform guide §9](../PLATFORM.md#9-staging-and-test-sign-in)), a
+change that people will notice goes through it before it reaches the live site:
+
+1. **Build**: branch, change, the repository's checks green (table below).
+2. **Deploy to staging**: `npm run deploy:staging` from the branch. Staging shows the new version with fictional data.
+3. **End-to-end tests green**: they start by themselves after the staging deploy (GitHub → Actions → *E2E (staging)*),
+   or run `npm run e2e:staging`. Fix the cause of any failure; never skip a test.
+4. **The portal's approver tries it on staging** (table below): the session sends the staging link and says exactly
+   what to try (which test person to act as, from **Staging tools → Try it as someone else**). Emails appear in the
+   staging **Outbox**, not in anyone's inbox.
+5. **Merge to `main`** once the approver says yes (and the PR is ready as above), **then it goes live** (Workers Builds
+   or `npm run deploy`). Check it live and say what you checked.
+
+What doesn't need the approver on staging: changes with no visible effect (docs, tests, dependency updates, internal
+refactors with green tests), and urgent fixes when the live site is broken (fix, then show the approver afterwards).
+Until a portal has its twin, it ships as before (checks, then live).
+
+### Approvers per portal
+
+The approver decides when a change on staging may go live. Today the owner approves for every portal; a portal can get
+its own approvers later (a row here, changed with the owner's agreement).
+
+| Portal | Staging twin | End-to-end tests | Approvers |
+| --- | --- | --- | --- |
+| Marketing Requests | `staging-requests.overyondrdev.com` | `e2e-staging.yml` (journey + permissions) | The owner |
+| Ad Campaigns | not yet | not yet | The owner |
+| Asset Library | not yet | not yet | The owner |
+| Christmas Card Request | not yet | not yet | The owner |
+| Feedback tool | not yet | not yet | The owner |
+| Yondr Ops | not yet | not yet | The owner |
+| Website (portal, V1, V2) | not yet | not yet | The owner |
+
 ## Claude sessions
 
 - **One session per area**: website/V1, V2, feedback, ops, sign-in, ad library, marketing requests, Christmas cards,
@@ -74,15 +108,16 @@ it to the hub session's daily check.
    | website V1 | `npm run build`, `check:links` |
    | V2 | `npm run build`, `check:links`, `format` |
    | feedback, ops | `check`, `test`, `deploy:dry` |
-   | requests | `check` |
+   | requests | `check`, then `deploy:staging` + `e2e:staging` |
    | ads | `check` |
    | cards | `verify` |
    | auth | `npm run check` |
 
 3. Look at it in a browser at desktop width and 375 px. Use example data only.
 4. Open the PR with the repository's template. Wait for the checks and fix root causes; never skip a test.
-5. Merge (squash). Deploy if the repository deploys by hand (`npm run deploy`). Check it live.
-6. Update the handbook if needed (same PR), and tell the owner in plain words what changed and what you checked.
+5. If the portal has a staging twin: deploy to staging, e2e green, the approver tries it ([above](#every-change-goes-to-staging-first)).
+6. Merge (squash). Deploy if the repository deploys by hand (`npm run deploy`). Check it live.
+7. Update the handbook if needed (same PR), and tell the owner in plain words what changed and what you checked.
 
 ## Talking to the owner
 
