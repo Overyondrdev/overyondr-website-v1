@@ -153,7 +153,10 @@ Bottom centre, fixed, max 480–520 px wide, forest background, off-white text, 
   copy it into their Playwright suites.
   Where it runs: Asset Library, ad library (viewer, editor and admin) and feedback tool (the admin, and the widget's
   tab, panel, toolbar and tour inside its Shadow DOM via `root: '#yondr-feedback'`) in their staging e2e suites
-  (`e2e/layout.spec.mjs`; ads and feedback use this repository's `scripts/layout.mjs` with `@playwright/test`); Dev Portal and sign-in pages
+  (`e2e/layout.spec.mjs`; ads and feedback use this repository's `scripts/layout.mjs` with `@playwright/test`); Marketing
+  Requests (requester and owner pages, every brief step) and Christmas Cards (open and closed seasons, admin, and the
+  public `/holiday` card at each stage) in their staging e2e suites (`e2e/layout.spec.mjs`, `e2e/08-layout.spec.mjs`),
+  with a fifth check, *spill*: nothing sticks out of its card or board column; Dev Portal and sign-in pages
   (overyondr-website-v1 `npm run check:layout`) and Ops (yondr-ops `npm run check:layout`, local dev): both a copy
   without `@playwright/test` driven by a global Playwright, so no new dependency, run by hand before a UI change.
 
