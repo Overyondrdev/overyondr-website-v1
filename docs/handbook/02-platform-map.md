@@ -18,7 +18,8 @@ Everything runs on **Cloudflare** (one account, `3fac6c19097c5692e17198cffa81808
 | `assets.overyondrdev.com` | Asset Library: approved logos, typography, photography; download in any size/format | `yondr-asset-library` | `asset-library` | `npm run deploy` |
 | `ads.overyondrdev.com` | Ad Campaigns (display ad library) | `yondr-ad-portal` | `digital-ads-portal` | Workers Builds on merge |
 | `cards.overyondrdev.com` | Christmas Card Request (seasonal) | `yondr-christmas-cards` | `christmass-cards` | Workers Builds on merge |
-| `feedback.overyondrdev.com` | Feedback tool: widget (on the website and Marketing Requests), API, admin dashboard | `yondr-feedback` | `yondr-feedback` | `npm run deploy` |
+| `staging-cards.overyondrdev.com` | Christmas cards **staging twin**: fictional people and clients, red STAGING ribbon, open/closed/retired switch | `yondr-christmas-cards-staging` | `christmass-cards` | `npm run deploy:staging` |
+| `feedback.overyondrdev.com` | Feedback tool: widget (on the website, Marketing Requests and Christmas cards staff pages), API, admin dashboard | `yondr-feedback` | `yondr-feedback` | `npm run deploy` |
 | `ops.overyondrdev.com` | Yondr Ops: monitoring, alerts, backups, issues, auto-fix | `yondr-ops` | `yondr-ops` | `npm run deploy` |
 
 **V1 and V2 are completely separate** (owner decision): different designers, different repositories, different
@@ -37,6 +38,7 @@ Workers. Don't put V2 code in V1 or the other way round.
 | D1 `yondr-asset-library`, R2 `yondr-asset-library` (private) | Asset Library | Assets, versions, cached renditions, collections, rights, downloads, requests, roles | Photos may show people (consent notes) |
 | D1 `yondr-ad-portal-db`, R2 `yondr-ad-portal-assets` | Ad Campaigns | Ads, campaigns, roles, reviews | Staff |
 | D1 `yondr-christmas-cards` | Christmas cards | **Client names and addresses** (kept; per-rep lists) | **Yes: client data** |
+| D1 `yondr-christmas-cards-staging` | Christmas cards staging | Fictional people and clients; emptied by every test run; not backed up | No (fictional only) |
 | KV `yondr-directory` | Sign-in (`yondr-auth`) | People directory: name, email, title only | Staff |
 | R2 `yondr-brand-public` | Brand | Public brand files | No |
 
@@ -64,6 +66,7 @@ any non-dev host, and analytics tags are re-added only at cutover.
 | Backups, offsite copy (Sundays), restore drill (monthly), key reminders, access review, retention | Ops | 03:17 UTC daily |
 | People directory sync from the Team Contact List | `yondr-auth` | 01:23, 07:23, 13:23, 19:23 UTC |
 | End-to-end tests on staging (Marketing Requests) | GitHub Actions `e2e-staging.yml` | after each staging deploy, 06:17 UTC weekdays, on demand |
+| End-to-end tests on staging (Christmas cards) | GitHub Actions `e2e-staging.yml` in `christmass-cards` | after each staging deploy, 06:43 UTC weekdays, on demand |
 | Daily status report to the owner | Claude scheduled task | 07:47 New York, daily |
 | Weekly hygiene report (branches, dependencies, docs drift) | Claude scheduled task | Mondays 10:23 New York |
 
