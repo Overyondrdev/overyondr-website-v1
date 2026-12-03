@@ -1,7 +1,7 @@
 # Ad Campaigns: process map
 
 `ads.overyondrdev.com` (staging twin `staging-ads.overyondrdev.com`) · repo `Overyondrdev/digital-ads-portal` · checked
-against `main` at `44f5977` (3 Dec 2026).
+against `main` after PR #15 (review flow and CSRF, 3 Dec 2026).
 
 ## Purpose and who uses it
 
@@ -19,21 +19,29 @@ names on screen changed.
 | Editor | Given by an admin | + create, edit, archive and restore campaigns; upload, re-render and replace ads; set ad status; review; supporting files; placements; copy history |
 | Admin | Given by an admin; owners (`OWNER_EMAILS` secret) are always admins | + People page (roles, **How reviews work**, **Deleted items** with Restore), delete any ad, supporting file or placement |
 
+Each campaign can also name a **reviewer** (`ad_sets.reviewer_email`, optional; must be an editor or admin): the person
+asked to review its ads. It's a routing choice, not a role: any editor can still approve.
+
 ## The process
 
-1. **Campaign.** An editor creates a campaign (status planned / active / ended). Its address (slug) is fixed at
-   creation. It can be **archived** (read-only) and restored.
+1. **Campaign.** An editor creates a campaign (status planned / active / ended) and may pick its **reviewer**. Its
+   address (slug) is fixed at creation. It can be **archived** (read-only) and restored.
 2. **Ads arrive** in one of two ways:
    - **Upload** (editor): a file per ad. The upload form may set the status; it defaults to **In review** (with the
      setting below on, it can't be Approved).
    - **Edit copy** (editor): change the shared copy for the whole campaign or one ad's own copy. The editor's browser
      re-renders every affected ad (the tab must stay open) and replaces each file; a replaced file always goes back to
      **In review**.
-   After a batch, the browser reports it and every editor and admin is told the ads need review.
+   After a batch, the browser reports it and the campaign's **reviewer** is asked to review (bell + email); with no
+   reviewer, or when the reviewer made the ads, every editor and admin is asked.
 3. **Comments and suggestions** (anyone). A viewer's "Suggest a change" is a comment of type *content*. Editors and
    the ad's uploader are told.
-4. **Review** (editors). In the review queue an editor sets each ad to **Approved** or **Needs changes**, singly or in
-   bulk. A thumbs-down vote also counts as asking for changes. Needs changes tells editors and the uploader.
+4. **Review** (editors). On the **review queue page** (`/review`: every ad in review across campaigns, oldest first;
+   the Campaigns page shows "N ads waiting for review") or a campaign's Review sheet, an editor sets each ad to
+   **Approved** or **Needs changes**, singly or in bulk. A thumbs-down vote also counts as asking for changes. The ad's
+   authors (uploader and whoever last re-rendered it) hear the outcome by bell and email; needs changes also tells
+   every editor's bell, as before. Ads waiting longer than **`reminder_days`** (default 3) trigger a **daily
+   reminder** to the reviewer (weekdays).
    **Setting "A different person must approve each ad"** (admins, People → How reviews work; **default off** =
    any editor may approve any ad): when on, nobody approves an ad they uploaded or last re-rendered/replaced, and
    uploads can't start as Approved (the API answers 403).
@@ -66,16 +74,19 @@ files and placement changes with a 409 until restored). Placement status: planne
 
 ## Who is told, and what needs action
 
-Notifications go to the in-app bell (refreshed every minute) and, if the `SLACK_WEBHOOK_URL` secret is set, to Slack
-(on staging, Slack messages go to the staging Outbox instead).
-**There is no email.** Nothing is marked as needing action.
+Notifications go to the in-app bell (refreshed every minute), by **email** for the review steps below (Resend, from
+`ads@overyondrdev.com`; off until the Worker's `RESEND_API_KEY` secret is set, and admins can switch it off), and, if
+`SLACK_WEBHOOK_URL` is set, to Slack (not approvals or reminders). On staging, emails and Slack messages go to the
+Outbox instead.
 
-| When | Who |
-| --- | --- |
-| Ads uploaded or re-rendered | Every editor and admin ("needs review") |
-| Comment or suggestion on an ad | Every editor and admin, plus the ad's uploader |
-| Ad set to Needs changes, or thumbs-down | Every editor and admin, plus the uploader |
-| Role changed | That person |
+| When | Who | How |
+| --- | --- | --- |
+| Ads uploaded or re-rendered | The campaign's reviewer; none, or the reviewer made them: every editor and admin | Bell + email (action needed) |
+| Ads waiting longer than `reminder_days` | Each campaign's reviewer (else every editor), once a day, weekdays 13:35 UTC | Bell + email (action needed) |
+| Ad approved | The ad's uploader and last re-renderer | Bell + email |
+| Ad set to Needs changes, or thumbs-down | The authors (bell + email); every editor and admin (bell, as before) | Bell + email |
+| Comment or suggestion on an ad | Every editor and admin, plus the ad's uploader | Bell |
+| Role changed | That person | Bell |
 
 ## Permissions (enforced by the Worker)
 
@@ -95,7 +106,9 @@ Every write goes through the `editor()` guard in `src/index.ts`; people manageme
 | Delete an ad (hidden, kept) | – | own uploads | any |
 | Placements: delete (hidden, kept) | – | own | any |
 | Deleted items: see and restore | – | – | yes |
-| How reviews work (setting) | – | – | yes |
+| How reviews work (settings) | – | – | yes |
+| Set a campaign's reviewer | – | yes | yes |
+| Review queue page (`/review`) | – | yes | yes |
 | Placements: create, edit, attach ads | – | yes | yes |
 | People: give or remove roles | – | – | yes (not own, not owners) |
 
@@ -105,9 +118,12 @@ Every write goes through the `editor()` guard in `src/index.ts`; people manageme
 | --- | --- |
 | Roles, owners, default role, People API | `src/roles.ts` |
 | Ad, campaign and placement statuses; every route and the `editor()` guard; archived = read-only (`writable()`); approved-only for viewers (`visibleAds()`, `fileAllowed()`); delete = `removed_at`, restore (`/api/archive`) | `src/index.ts` |
-| Process settings (`separate_reviewer`) and who counts as an ad's author (`isAuthor()`) | `src/settings.ts`, D1 `settings` |
+| Process settings (`separate_reviewer`, `email_notifications`, `reminder_days`) and who counts as an ad's author (`isAuthor()`, `authors()`) | `src/settings.ts`, D1 `settings` |
+| Review routing (campaign reviewer), outcomes, daily reminder, review queue API | `src/review.ts` (`requestReview`, `reviewOutcome`, `sendReminders`, `reviewQueue`), cron in `wrangler.toml` |
+| Email (Resend, staging Outbox, `email_log`) | `src/email.ts` |
+| CSRF (`X-Yondr-Ads: 1` + own Origin on every API change) | `csrfOk()` in `src/index.ts` |
 | Staging twin (test sign-in, reset, sample data, Outbox, ribbon) | `src/staging.ts`, `src/test-people.js` |
-| Who is notified | `src/notify.ts` (`editors()`), `notifyChanges()` / `logRerender()` / `addComment()` in `src/index.ts` |
+| Who is notified | `src/notify.ts` (`editors()`), `src/review.ts`, `addComment()` in `src/index.ts` |
 | Re-render in the browser, review queue UI | `public/editor.js`, `public/render.js`, `public/app.js` |
 | Ad template | `generator/ad.html` |
 | Database | `migrations/` (new file per change; applied before the new code goes live) |
@@ -129,8 +145,9 @@ Every write goes through the `editor()` guard in `src/index.ts`; people manageme
 
 - **Separation of duties is off by default.** The setting exists (People → How reviews work); until an admin turns it
   on, any editor can approve their own uploads or edits, or upload straight as Approved.
-- **No email and no "action needed".** Review requests go to the bell (and Slack if set) for every editor at once, with
-  no owner per ad or campaign.
+- **Email waits for the key.** Review emails and the reminder are built but nothing is sent until an owner sets
+  `RESEND_API_KEY` on `yondr-ad-portal` and IT adds `ads@overyondrdev.com` to the Gmail approved-senders exception.
+- **Reviewers are optional.** Until editors pick a reviewer per campaign, every editor is asked (and reminded daily).
 - **Re-rendering needs the editor's tab open** until it finishes, and doesn't work in Safari.
 - **No link to Marketing Requests.** A paid-ads request there is delivered by pasting an ad-library link; approval here
   and acceptance there are separate.
