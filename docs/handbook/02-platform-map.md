@@ -16,11 +16,12 @@ Everything runs on **Cloudflare** (one account, `3fac6c19097c5692e17198cffa81808
 | `requests.overyondrdev.com` | Marketing Requests | `yondr-marketing-requests` | `marketing-request-portal` | `npm run deploy` (migrations first) |
 | `staging-requests.overyondrdev.com` | Marketing Requests **staging twin**: fictional data, red STAGING ribbon, no email ([08](08-how-we-work.md#every-change-goes-to-staging-first)) | `yondr-marketing-requests-staging` | `marketing-request-portal` | `npm run deploy:staging` |
 | `assets.overyondrdev.com` | Asset Library: approved logos, typography, photography; download in any size/format | `yondr-asset-library` | `asset-library` | `npm run deploy` |
+| `staging-assets.overyondrdev.com` | Asset Library **staging twin**: fictional people, sample library, red STAGING ribbon, emails kept in an Outbox, Images cap 100/month | `yondr-asset-library-staging` | `asset-library` | `npm run deploy:staging` |
 | `ads.overyondrdev.com` | Ad Campaigns (display ad library) | `yondr-ad-portal` | `digital-ads-portal` | Workers Builds on merge |
 | `staging-ads.overyondrdev.com` | Ad Campaigns **staging twin**: fictional people, sample campaigns, red STAGING ribbon, Slack kept in an Outbox | `yondr-ad-portal-staging` | `digital-ads-portal` | `npm run deploy:staging` |
 | `cards.overyondrdev.com` | Christmas Card Request (seasonal) | `yondr-christmas-cards` | `christmass-cards` | Workers Builds on merge |
 | `staging-cards.overyondrdev.com` | Christmas cards **staging twin**: fictional people and clients, red STAGING ribbon, open/closed/retired switch | `yondr-christmas-cards-staging` | `christmass-cards` | `npm run deploy:staging` |
-| `feedback.overyondrdev.com` | Feedback tool: widget (on the website, Marketing Requests, Ad Campaigns and Christmas cards staff pages), API, admin dashboard | `yondr-feedback` | `yondr-feedback` | `npm run deploy` |
+| `feedback.overyondrdev.com` | Feedback tool: widget (on the website, Marketing Requests, Ad Campaigns, Asset Library and Christmas cards staff pages), API, admin dashboard | `yondr-feedback` | `yondr-feedback` | `npm run deploy` |
 | `ops.overyondrdev.com` | Yondr Ops: monitoring, alerts, backups, issues, auto-fix | `yondr-ops` | `yondr-ops` | `npm run deploy` |
 
 **V1 and V2 are completely separate** (owner decision): different designers, different repositories, different

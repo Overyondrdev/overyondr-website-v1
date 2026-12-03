@@ -96,6 +96,7 @@ Ops alerts **on change** (and again when resolved). Critical problems re-alert h
 | `alerts@overyondrdev.com` ("Yondr Ops") | Ops alerts and digests | No inbox |
 | `marketing@overyondrdev.com` ("Yondr Marketing") | Marketing Requests notifications | Replies go to the person who acted |
 | `ads@overyondrdev.com` ("Yondr Ad Library") | Ad library review emails and daily reminder | Off until the Worker's `RESEND_API_KEY` is set; replies go to the person who acted |
+| `assets@overyondrdev.com` ("Yondr Asset Library") | Asset Library notifications | Off until the Worker's `RESEND_API_KEY` is set; replies go to the person who acted |
 | `cards@overyondrdev.com` | Christmas cards | Moving from Cloudflare Email to Resend |
 
 DNS for email (don't change without the owner): Resend DKIM `resend._domainkey`, return-path CNAMEs `send` and

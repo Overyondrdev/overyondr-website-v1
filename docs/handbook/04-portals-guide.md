@@ -102,6 +102,13 @@ icons, templates, video, product shots and documents coming.
 - **Roles**: everyone can browse published assets; **Contributors** upload; **Brand admins** review, approve, archive
   and see **Insights**. Assets move Draft → In review → Published → Archived, with version history. Nothing is ever
   deleted.
+- **Notifications** by email (from `assets@overyondrdev.com`, once the owner adds the Resend key): Brand admins hear
+  about new submissions and requests; uploaders when their asset is published or returned (with the note); people who
+  asked when their request is answered; uploaders and Brand admins 14 days before an asset's rights end.
+- **Require review before publishing** (owner setting, off by default): every asset passes through In review.
+- **Can't find it?** asks the brand team; when something has to be made, it links to a new Marketing Request.
+- Feedback tab on every page. Staging twin: https://staging-assets.overyondrdev.com (fictional data;
+  [08](08-how-we-work.md#every-change-goes-to-staging-first)).
 - **Bulk import** (Contributor+): drag whole folders in, and the folder names become collections. Then review and
   approve in bulk.
 - **Resizing cost guard**: resizes use Cloudflare Images (free up to 5,000 new sizes a month). Each size is made once
