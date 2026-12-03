@@ -41,6 +41,9 @@ Ops alerts **on change** (and again when resolved). Critical problems re-alert h
 - **Deploys**: every Worker's recent deployments. A deploy that makes a site check fail is flagged. Owners can **roll
   back** to the previous version (confirmed, audited; uses a separate deploy token).
 - **Errors**: server errors per Worker and browser errors reported by the pages.
+- **Feedback and auto-fix stay in step** (Dec 2026): closing or deleting a feedback item cancels a queued fix (or tells
+  the owners about one under way); a verified, reverted or rejected fix updates the feedback item, and Ops' 5-minute
+  run also sends the feedback tool's waiting author emails ([Auto-fix](07-auto-fix.md)).
 
 ## Backups and the restore drill
 

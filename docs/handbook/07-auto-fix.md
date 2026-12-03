@@ -43,6 +43,15 @@ is verified, and is **reverted automatically** if anything breaks. **It is off u
    A waiting fix is never timed out or reverted. A new push to it needs a new approval.
 6. After the merge, Ops watches the deploy and the site checks **for 15 minutes**. Failure → automatic revert PR.
    Otherwise → *verified*.
+7. **The feedback item follows** (Dec 2026): *verified* → the item becomes **Done** with an automatic comment
+   "Fixed automatically — live since <date>"; *reverted* or *rejected* → back to **In review** with a comment. Ops does
+   this through the feedback tool's own API (never its database), once per event; the author gets the usual email.
+
+**When the feedback is closed first.** If an admin marks the item **Won't do** or **Done**, or deletes it, while a fix
+is still queued, Ops **cancels** it (nothing had started). If the fix is already under way (issue open, PR open,
+waiting for approval), Ops **only marks it** and tells the owners (`autofix_feedback_closed`): nothing is merged,
+closed or reverted automatically; the owner rejects it, and approving it anyway needs an extra confirmation. Reopening
+the item triages a cancelled fix again.
 
 Only the ops GitHub account (org variable `AUTOFIX_ACTORS`) can start a fix. A dedicated robot account
 (`yondr-ops-bot`) is planned, so it isn't tied to a person.

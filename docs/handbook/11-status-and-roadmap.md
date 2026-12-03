@@ -30,6 +30,11 @@ _Updated 2 December 2026. The daily status report is the live view; this page is
   tests (11/11 green; key: row 11); email notifications for review, publish/return, requests and rights ending within
   14 days (off until the Resend key is set: row 12); *Require review before publishing* is an owner setting (off; row
   13); "Can't find it?" links to Marketing Requests; feedback widget added (project `assets`).
+- **Feedback staging + Feedback ↔ Ops** (3 Dec 2026): staging twin `staging-feedback.overyondrdev.com` with e2e tests
+  (10/10 green; key: row 14); closing or deleting feedback cancels a queued auto-fix (owners told about one under way);
+  verified / reverted / rejected fixes update the feedback item; emails to authors (one per item per hour, opt-out;
+  off until the Resend key is set: row 15); *Staff can see everyone's feedback on a page* is an owner setting (off;
+  row 16).
 - **Security hygiene**: code scanning, Dependabot (npm + GitHub Actions, every repository), CI actions pinned to commit
   SHAs, a secret scan in CI, security headers, `npm audit` clean everywhere, and a blocking broken-link check on V1
   and V2 (December 2026 tidy-up: R11, R14, R15 closed).
@@ -51,6 +56,9 @@ _Updated 2 December 2026. The daily status report is the live view; this page is
 | 11 | The same for the Asset Library: https://staging-assets.overyondrdev.com/__staging/ → **Create a CI key** → repository secret `STAGING_TEST_SESSION_KEY` in `asset-library` | Automatic end-to-end tests on Asset Library staging | [Platform guide §9](../PLATFORM.md#9-staging-and-test-sign-in) |
 | 12 | Asset Library email: Resend → API key (Sending access, `overyondrdev.com`) → Cloudflare → Workers → `yondr-asset-library` → Settings → Variables and Secrets → Secret `RESEND_API_KEY` | Notifications are off until then | `asset-library` README "Notifications" |
 | 13 | Decide whether to turn on **Require review before publishing** (Asset Library → Settings & usage; off today) | Every asset reviewed before it is published | [14 → Asset Library](14-processes/asset-library.md) |
+| 14 | The same for the Feedback tool: https://staging-feedback.overyondrdev.com/__staging/ → **Create a CI key** → repository secret `STAGING_TEST_SESSION_KEY` in `yondr-feedback` | Automatic end-to-end tests on Feedback staging | [Platform guide §9](../PLATFORM.md#9-staging-and-test-sign-in) |
+| 15 | Feedback emails to authors: Resend → API key (Sending access, `overyondrdev.com`) → Cloudflare → Workers → `yondr-feedback` → Settings → Variables and Secrets → Secret `RESEND_API_KEY`. If emails don't arrive at work, IT adds `overyondrdev.com` to Gmail's approved senders ([Runbooks](09-runbooks.md#email-isnt-arriving)) | Authors are emailed about replies and status changes (sender feedback@overyondrdev.com) | `yondr-feedback` README "Emails to authors" |
+| 16 | Decide whether to turn on **Staff can see everyone's feedback on a page** (feedback admin → People & access → Settings; off today) | Fewer duplicates; staff +1 each other's feedback | [14 → Feedback](14-processes/feedback.md) |
 
 ## In progress / next
 
