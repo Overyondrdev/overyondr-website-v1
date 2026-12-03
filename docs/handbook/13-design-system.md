@@ -134,6 +134,24 @@ Bottom centre, fixed, max 480–520 px wide, forest background, off-white text, 
 - Tables: 14 px; header cells moss, 600 (12 px uppercase allowed); rows separated by 1 px mist; `scope` on headers.
 - Empty states: centred, 2 px dashed stone border, radius 16 px, Fraunces title (24 px), moss text, one action button.
 
+## Previews, text and the feedback tab
+
+- **Previews and text never overlap.** A card or tile with a preview (a logo, a type specimen, a photo, a thumbnail)
+  gives the preview its own area, fixed ratio, art scaled to fit (`object-fit: contain` with padding; `cover` for
+  photos), and puts the title and description below or beside it, never on top. Small status pills and icon buttons
+  with their own solid background may sit on a corner of a preview.
+- **Leave room for the feedback tab.** The feedback widget's tab is fixed to the right edge, vertically centred,
+  about 40 px wide (about 32 px at 480 px and below). Page content, section-head links ("See all", "All collections"),
+  toolbars and side drawers keep that strip clear: right padding of at least the tab's width wherever the content
+  reaches the edge (the Asset Library uses `--tab-room`: 52 px, 40 px on phones). Headers above the tab need nothing.
+- **No clipped text and no sideways scroll**: headings, labels and buttons either fit or end in an ellipsis with the
+  full text available (title or accessible name); wide tables scroll inside their own box (`position: relative` on the
+  scroll box keeps visually hidden headers inside it).
+- **Checked automatically**: the Asset Library's staging end-to-end tests run a layout check on the key pages at 375,
+  768 and 1280 px (`e2e/layout.mjs` in asset-library: no horizontal scroll, no text on a preview inside a card, no
+  clipped headings or labels, nothing important under the feedback tab). It has no app imports, so other portals can
+  copy it into their Playwright suites.
+
 ## Where each tool implements it
 
 | Tool (repository) | Stylesheet | Buttons | Inputs / filters | Header shell |
