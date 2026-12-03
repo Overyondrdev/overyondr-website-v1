@@ -106,5 +106,5 @@ State changes need `X-Yondr-Feedback: 1` and an allowed `Origin` (`*.overyondrde
 - **Status changes aren't sent to Ops.** Marking an item *Won't do* doesn't stop a queued auto-fix, and a verified
   auto-fix doesn't mark the item *Done*; someone has to update both.
 - **The assignee is free text** with no notification; Ops issues have real assignment.
-- **The widget isn't on Ad Campaigns, Asset Library or Christmas cards**, so feedback about them has no channel.
+- **The widget isn't on the Asset Library**, so feedback about it has no channel.
 - **Admins can hard-delete** any item (screenshots, comments and votes go too; the activity log keeps a short excerpt).

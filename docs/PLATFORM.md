@@ -17,6 +17,7 @@ All in Cloudflare account `3fac6c19097c5692e17198cffa818085`. Every site is a Wo
 | `v2` | `overyondr-website-v2` (the redesign; own sign-in check) | repo `Overyondrdev/overyondr-website-v2` (moved out of `v2/` here) | Workers Builds from that repo |
 | `assets` | `yondr-asset-library` (Asset Library: DAM; D1, private R2, Images binding) | repo `Overyondrdev/asset-library` | `npm run deploy` (bundled; see its README) |
 | `ads` | `yondr-ad-portal` | repo `Overyondrdev/digital-ads-portal` (moved out of `ad-portal/` here) | see that repo's README |
+| `staging-ads` | `yondr-ad-portal-staging` (**staging twin**: fictional data, test sign-in, Slack in an Outbox; §9) | same repo, `[env.staging]` in `wrangler.toml` | `npm run deploy:staging` |
 | `cards` | `yondr-christmas-cards` | repo `Overyondrdev/christmass-cards` (moved out of `apps/christmas-cards/` here) | Workers Builds from that repo |
 | `staging-cards` | `yondr-christmas-cards-staging` (staging twin, §9) | repo `Overyondrdev/christmass-cards` | `npm run deploy:staging` |
 | `auth` | `yondr-auth` (the sign-in) | this repo, `auth/` | `npx wrangler -c wrangler.jsonc deploy` in `auth/` |

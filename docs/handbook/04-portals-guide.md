@@ -75,7 +75,11 @@ Everything is organised by **campaign** (owner decision, 29 Nov 2026). Harvard S
   - **Placements** (optional): where and when ads run.
 - **Editors** create, edit and **archive** campaigns, with the owner picked from the directory. Archive replaces
   delete: nothing is ever deleted, and archived campaigns are read-only.
-- **People** (admins) is in the header: give someone access with a role.
+- **Viewers see approved ads only** (the server sends nothing else). Ads in review appear once an editor approves them.
+- **People** (admins) is in the header: give someone access with a role, set **How reviews work** (*a different
+  person must approve each ad*, off by default) and restore **Deleted items** (deleting an ad, file or placement only
+  hides it; nothing is erased).
+- Staging twin: https://staging-ads.overyondrdev.com (fictional data; [08](08-how-we-work.md#every-change-goes-to-staging-first)).
 - Ad claims are attributed to the Harvard CEPR study; never invent statistics.
 
 ![Inside a campaign: Overview](images/ads-campaign-overview.png)

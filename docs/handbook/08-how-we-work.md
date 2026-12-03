@@ -80,7 +80,7 @@ its own approvers later (a row here, changed with the owner's agreement).
 | Portal | Staging twin | End-to-end tests | Approvers |
 | --- | --- | --- | --- |
 | Marketing Requests | `staging-requests.overyondrdev.com` | `e2e-staging.yml` (journey + permissions) | The owner |
-| Ad Campaigns | not yet | not yet | The owner |
+| Ad Campaigns | `staging-ads.overyondrdev.com` | `e2e-staging.yml` (viewer, editors, review, setting, delete/restore, admin, permissions) | The owner |
 | Asset Library | not yet | not yet | The owner |
 | Christmas Card Request | `staging-cards.overyondrdev.com` | `e2e-staging.yml` (open, admin, closed, retired, public card, permissions) | The owner |
 | Feedback tool | not yet | not yet | The owner |
@@ -109,7 +109,7 @@ its own approvers later (a row here, changed with the owner's agreement).
    | V2 | `npm run build`, `check:links`, `format` |
    | feedback, ops | `check`, `test`, `deploy:dry` |
    | requests | `check`, then `deploy:staging` + `e2e:staging` |
-   | ads | `check` |
+   | ads | `check`, `test`, then `deploy:staging` + `e2e:staging` |
    | cards | `verify` |
    | auth | `npm run check` |
 

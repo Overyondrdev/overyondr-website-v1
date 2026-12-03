@@ -23,6 +23,9 @@ _Updated 2 December 2026. The daily status report is the live view; this page is
 - **Staging + end-to-end tests, pilot** (3 Dec 2026): Marketing Requests has a staging twin
   (`staging-requests.overyondrdev.com`, fictional data, test sign-in, emails in an Outbox) and Playwright tests of the
   main journey and permissions (9/9 green). The GitHub workflow runs once the owner adds its key (row 8).
+- **Ad Campaigns staging + server-side rules** (3 Dec 2026): staging twin `staging-ads.overyondrdev.com` with e2e tests
+  (12/12 green; key: row 9); viewers now only receive approved ads from the API; *a different person must approve*
+  is a setting (off; row 10); deleting an ad, file or placement archives it (admins restore); feedback widget added.
 - **Security hygiene**: code scanning, Dependabot (npm + GitHub Actions, every repository), CI actions pinned to commit
   SHAs, a secret scan in CI, security headers, `npm audit` clean everywhere, and a blocking broken-link check on V1
   and V2 (December 2026 tidy-up: R11, R14, R15 closed).
@@ -39,11 +42,13 @@ _Updated 2 December 2026. The daily status report is the live view; this page is
 | 6 | Set up the directory service account `yondr-directory-reader` (Google Cloud + share the sheet + one Cloudflare secret), then switch off the Claude refresh task | Directory refresh without a chat session | [05 → Setup](05-people-directory.md#setup-the-service-account-owner-browser-only) |
 | 7 | Second Cloudflare account: enable R2, create bucket `yondr-backups-offsite` and a bucket-scoped R2 token; generate the encryption key in Ops (keep a copy outside Cloudflare); add three secrets to `yondr-ops` | Backups survive losing the main account | `yondr-ops` README "Offsite copy → Setting it up" |
 | 8 | Create the staging CI key: https://staging-requests.overyondrdev.com/__staging/ → **Create a CI key** → paste it as the repository secret `STAGING_TEST_SESSION_KEY` (the page links to the GitHub form) | Automatic end-to-end tests on Marketing Requests staging | [Platform guide §9](../PLATFORM.md#9-staging-and-test-sign-in) |
+| 9 | The same for Ad Campaigns: https://staging-ads.overyondrdev.com/__staging/ → **Create a CI key** → repository secret `STAGING_TEST_SESSION_KEY` in `digital-ads-portal` | Automatic end-to-end tests on Ad Campaigns staging | [Platform guide §9](../PLATFORM.md#9-staging-and-test-sign-in) |
+| 10 | Decide whether to turn on **A different person must approve each ad** (Ad Campaigns → People → How reviews work; off today) | Separation of duties for ad approval | [14 → Ad Campaigns](14-processes/ad-campaigns.md) |
 
 ## In progress / next
 
-- **Staging twins for the other portals** (Ad Campaigns, Asset Library, Feedback, Ops, Website; Marketing Requests and
-  Christmas cards have theirs),
+- **Staging twins for the other portals** (Asset Library, Feedback, Ops, Website; Marketing Requests, Christmas cards
+  and Ad Campaigns have theirs),
   following [Runbooks → Add staging and end-to-end tests](09-runbooks.md#add-staging-and-end-to-end-tests-to-a-portal).
 - **Asset Library live** (29 Nov 2026): logos and typography loaded; the owner imports the approved photography by
   dragging the four Drive folders into the bulk importer.
