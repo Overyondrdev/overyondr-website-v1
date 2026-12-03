@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { columns, parseRows, merge, syncDirectory, activePeople, lookup, KV_DATA } from '../src/directory.js';
+import { columns, parseRows, merge, syncDirectory, activePeople, lookup, teams, KV_DATA } from '../src/directory.js';
 
 const header = ['First', 'Last Name', 'City', 'State', 'Country', 'Phone #', 'E-Mail', 'Title'];
 const row = (f, l, e, t = 'Manager') => [f, l, 'Somewhere', 'n/a', 'USA', '555 - 0100', e, t];
@@ -11,7 +11,7 @@ function kv() {
 }
 
 test('columns are found by header name', () => {
-  assert.deepEqual(columns(header), { first: 0, last: 1, email: 6, title: 7 });
+  assert.deepEqual(columns(header), { first: 0, last: 1, email: 6, title: 7, team: -1, manager: -1 });
   assert.equal(columns(['Name', 'Phone']), null);
 });
 
@@ -71,7 +71,8 @@ test('sync: reads the sheet with a service account token and stores active peopl
   assert.equal(m.active, 2);
   assert.ok(calls[1].includes('/spreadsheets/sheet123/values/'));
   const out = await activePeople(env);
-  assert.deepEqual(out.people.map((p) => Object.keys(p).sort()), [['email', 'name', 'title'], ['email', 'name', 'title']]);
+  assert.deepEqual(out.people.map((p) => Object.keys(p).sort()), [['email', 'manager', 'name', 'team', 'title'], ['email', 'manager', 'name', 'team', 'title']]);
+  assert.deepEqual([out.people[0].team, out.people[0].manager], ['', '']); // no Team column yet: empty, never missing
   assert.equal((await lookup(env, ['PAT@overyondr.com']))[0].name, 'Pat Kim');
 });
 
@@ -193,4 +194,86 @@ test('import script: refuses once the service account feeds the directory (exit 
   const ok = spawnSync('node', ['scripts/import-directory.mjs', path.join(dir, 'a.tsv'), path.join(dir, 'fail.json')]);
   assert.equal(ok.status, 0, String(ok.stderr));
   assert.equal(JSON.parse(JSON.parse(String(ok.stdout))[1].value).last_attempt_source, 'owner-connector');
+});
+
+// ---- Teams: optional "Team" / "Department" and "Manager" / "Manager E-Mail" columns.
+const theader = ['First', 'Last Name', 'City', 'Phone #', 'E-Mail', 'Title', 'department', 'Manager E-Mail'];
+const trow = (f, e, team, mgr = '') => [f, 'X', 'Somewhere', '555 - 0100', e, 'T', team, mgr];
+
+test('teams: Team/Department and Manager columns are found case-insensitively; missing = -1', () => {
+  assert.deepEqual(columns(theader), { first: 0, last: 1, email: 4, title: 5, team: 6, manager: 7 });
+  assert.equal(columns(['First', 'E-Mail', 'TEAM']).team, 2);
+  assert.equal(columns(['First', 'E-Mail', 'Manager']).manager, 2);
+  assert.equal(columns(['First', 'E-Mail', 'Title']).team, -1);
+});
+
+test('teams: stored per person when the column exists; manager only as a work email; still no phone or city', () => {
+  const { people } = parseRows([theader, trow('Sam', 'sam@overyondr.com', ' Design ', 'Pat@Overyondr.com'), trow('Pat', 'pat@overyondr.com', '', 'boss@gmail.com'), trow('Ana', 'ana@overyondr.com', 'Marketing', 'ana@overyondr.com')]);
+  const by = Object.fromEntries(people.map((p) => [p.first, p]));
+  assert.equal(by.Sam.team, 'Design');
+  assert.equal(by.Sam.manager, 'pat@overyondr.com');
+  assert.equal(by.Pat.team, '');
+  assert.equal(by.Pat.manager, ''); // outside address dropped
+  assert.equal(by.Ana.manager, ''); // own manager makes no sense
+  assert.ok(!JSON.stringify(people).includes('555') && !JSON.stringify(people).includes('Somewhere'));
+  // Without the columns: exactly the old record.
+  assert.deepEqual(Object.keys(parseRows([header, row('Sam', 'Lee', 'sam@overyondr.com')]).people[0]).sort(), ['email', 'first', 'last', 'name', 'title']);
+});
+
+test('teams: a team change counts as changed; meta counts people with a team; /teams lists teams with counts', async () => {
+  const sheet = (teamOf) => [theader, ...Array.from({ length: 12 }, (_, i) => trow(`P${i}`, `p${i}@overyondr.com`, teamOf(i)))];
+  const before = merge([], parseRows(sheet(() => '')).people, 't0').people;
+  const values = sheet((i) => (i < 5 ? 'Design' : i < 8 ? 'design' : i < 10 ? 'Marketing' : ''));
+  const m = merge(before, parseRows(values).people, 't1');
+  assert.equal(m.guard, undefined);
+  assert.equal(m.changed.length, 10);
+  const env = { DIRECTORY: kv(), DIRECTORY_SA_KEY: await testSa(), DIRECTORY_SHEET_ID: 'sheet123' };
+  await env.DIRECTORY.put(KV_DATA, JSON.stringify({ updated: 't0', people: before }));
+  const meta = await syncDirectory(env, { fetchFn: sheetFetch(values), now: 't1' });
+  assert.equal(meta.ok, true);
+  assert.equal(meta.with_team, 10);
+  assert.equal(meta.teams, 2);
+  const t = await teams(env);
+  assert.deepEqual(t.teams, [{ name: 'Design', count: 8 }, { name: 'Marketing', count: 2 }]);
+  assert.equal(t.without_team, 2);
+  assert.equal((await activePeople(env)).people.find((p) => p.email === 'p0@overyondr.com').team, 'Design');
+  assert.equal((await lookup(env, ['p0@overyondr.com']))[0].team, 'Design');
+  // The column is removed again: teams disappear (no stale data), nobody is removed.
+  const back = await syncDirectory(env, { fetchFn: sheetFetch([header, ...Array.from({ length: 12 }, (_, i) => row(`P${i}`, 'X', `p${i}@overyondr.com`, 'T'))]), now: 't2' });
+  assert.equal(back.ok, true);
+  assert.equal(back.with_team, 0);
+  assert.equal((await teams(env)).teams.length, 0);
+});
+
+test('API: /api/people/teams needs a session like every directory endpoint', async () => {
+  const worker = (await import('../src/index.js')).default;
+  const r = await worker.fetch(new Request('https://auth.overyondrdev.com/api/people/teams'), { DIRECTORY: kv(), SITE_DOMAIN: 'overyondrdev.com' }, { waitUntil() {} });
+  assert.equal(r.status, 401);
+});
+
+test('picker: shows title and team, filters by data-people-team, ignores the filter while nobody has a team', async () => {
+  const vm = await import('node:vm');
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../src/people-picker.client.js', import.meta.url), 'utf8');
+  const run = (list) => {
+    const store = { 'yondr-people-cache-v2': JSON.stringify({ at: Date.now(), people: list }) };
+    const storage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+    const document = { readyState: 'complete', adoptedStyleSheets: [], documentElement: {}, querySelectorAll: () => [], head: { appendChild() {} } };
+    const window = {};
+    vm.runInNewContext(src, { window, document, sessionStorage: storage, localStorage: storage, CSSStyleSheet: class { replaceSync() {} }, MutationObserver: class { observe() {} }, fetch: async () => { throw new Error('no network'); }, Promise, JSON, Date, Event: class {}, CustomEvent: class {} });
+    return window.YondrPeople;
+  };
+  const list = [
+    { name: 'Sam Lee', email: 'sam@overyondr.com', title: 'Designer', team: 'Design', manager: '' },
+    { name: 'Sara Kim', email: 'sara@overyondr.com', title: 'Marketing Manager', team: 'Marketing', manager: '' },
+  ];
+  const P = run(list);
+  const emails = (r) => JSON.parse(JSON.stringify(r.map((p) => p.email)));
+  assert.deepEqual(emails(await P.search('sa')).sort(), ['sam@overyondr.com', 'sara@overyondr.com']);
+  assert.deepEqual(emails(await P.search('sa', 'design')), ['sam@overyondr.com']);
+  assert.deepEqual((await P.search('sa', 'Marketing, Design')).length, 2);
+  assert.deepEqual(emails(await P.search('mark')), ['sara@overyondr.com']); // team/title words match
+  const none = run(list.map((p) => ({ ...p, team: '' })));
+  assert.equal((await none.search('sa', 'Design')).length, 2); // no teams in the directory yet: filter ignored
+  assert.equal(P.version, 1);
 });

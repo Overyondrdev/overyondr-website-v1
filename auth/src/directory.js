@@ -3,8 +3,8 @@
 //
 // - Read with a read-only Google service account (secret DIRECTORY_SA_KEY = its JSON key; the sheet is shared with
 //   it as Viewer). Sheet id: var DIRECTORY_SHEET_ID.
-// - Only first name, last name, @overyondr.com email and title are kept. Phone numbers and locations never leave the
-//   sheet.
+// - Only first name, last name, @overyondr.com email and title are kept, plus team and manager (an @overyondr.com
+//   email) when the sheet has those optional columns. Phone numbers and locations never leave the sheet.
 // - Safety: rows without a valid work email are skipped (and counted); an update that would remove more than 20 % of
 //   people at once is not applied (a sorting or filtering slip in the sheet can't wipe the directory). People who leave
 //   the sheet are kept as inactive, so existing records can still show their name, but they are no longer suggested.
@@ -21,13 +21,24 @@ const enc = new TextEncoder();
 const clean = (v, max = 120) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const key = (h) => String(h || '').toLowerCase().replace(/[^a-z]/g, '');
 
-/** Which column holds what, by header name ("First", "Last Name", "E-Mail", "Title"); tolerant of small renames. */
+/** Which column holds what, by header name ("First", "Last Name", "E-Mail", "Title", and the optional "Team" /
+ *  "Department" and "Manager" / "Manager E-Mail"); case-insensitive and tolerant of small renames. -1 = not there.
+ *  Only these columns are ever read: never phone numbers or locations. */
 export function columns(header) {
   const k = (header || []).map(key);
   const find = (...names) => k.findIndex((h) => names.includes(h));
-  const cols = { first: find('first', 'firstname', 'givenname'), last: find('last', 'lastname', 'surname', 'familyname'), email: find('email', 'emailaddress', 'workemail'), title: find('title', 'jobtitle', 'role', 'position') };
+  const cols = {
+    first: find('first', 'firstname', 'givenname'), last: find('last', 'lastname', 'surname', 'familyname'), email: find('email', 'emailaddress', 'workemail'), title: find('title', 'jobtitle', 'role', 'position'),
+    team: find('team', 'department', 'dept', 'teamdepartment'), manager: find('manager', 'manageremail', 'manageremailaddress', 'managersemail', 'manageremails'),
+  };
   return cols.first < 0 || cols.email < 0 ? null : cols;
 }
+
+const EMAIL = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
+const workEmail = (v, domains) => {
+  const email = clean(v, 120).toLowerCase();
+  return EMAIL.test(email) && domains.includes(email.slice(email.lastIndexOf('@') + 1)) ? email : '';
+};
 
 /** Sheet rows → people. Pure. Returns { people, skipped } (skipped = row numbers without a valid work email). */
 export function parseRows(values, domains = ['overyondr.com']) {
@@ -39,14 +50,21 @@ export function parseRows(values, domains = ['overyondr.com']) {
   rows.forEach((r, i) => {
     const first = clean(r[cols.first], 60);
     const last = cols.last >= 0 ? clean(r[cols.last], 60) : '';
-    const email = clean(r[cols.email], 120).toLowerCase();
-    if (!first && !last && !email) return; // blank row
-    const domain = email.slice(email.lastIndexOf('@') + 1);
-    if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email) || !domains.includes(domain)) {
+    const raw = clean(r[cols.email], 120);
+    if (!first && !last && !raw) return; // blank row
+    const email = workEmail(raw, domains);
+    if (!email) {
       skipped.push(i + 2);
       return;
     }
-    people.set(email, { first, last, name: clean(`${first} ${last}`, 120) || email, email, title: cols.title >= 0 ? clean(r[cols.title], 120) : '' });
+    const p = { first, last, name: clean(`${first} ${last}`, 120) || email, email, title: cols.title >= 0 ? clean(r[cols.title], 120) : '' };
+    // Optional columns: only stored when the sheet has them (no column = exactly the old record).
+    if (cols.team >= 0) p.team = clean(r[cols.team], 60);
+    if (cols.manager >= 0) {
+      const m = workEmail(r[cols.manager], domains);
+      p.manager = m && m !== email ? m : '';
+    }
+    people.set(email, p);
   });
   return { people: [...people.values()].sort((a, b) => a.name.localeCompare(b.name)), skipped };
 }
@@ -66,7 +84,7 @@ export function merge(previous, fresh, now = new Date().toISOString()) {
   for (const p of fresh) {
     const old = prev.get(p.email);
     if (!old || old.active === false) added.push(p.email);
-    else if (old.name !== p.name || old.title !== p.title) changed.push(p.email);
+    else if (old.name !== p.name || old.title !== p.title || (old.team || '') !== (p.team || '') || (old.manager || '') !== (p.manager || '')) changed.push(p.email);
     out.push({ ...p, active: true, since: old && old.active !== false ? old.since || now : now });
   }
   for (const p of prev.values()) if (!next.has(p.email)) out.push({ ...p, active: false, left: p.active === false ? p.left || now : now });
@@ -142,7 +160,7 @@ export async function syncDirectory(env, { fetchFn = fetch, now = new Date().toI
       if (meta.source !== SOURCE_SA || !meta.source_since) Object.assign(meta, { previous_source: meta.source !== SOURCE_SA ? meta.source : meta.previous_source || null, source_since: now });
       meta.source = SOURCE_SA;
       const history = [{ at: now, added: m.added.length, removed: m.removed.length, changed: m.changed.length }, ...(meta.history || [])].slice(0, 30);
-      Object.assign(meta, { ok: true, error: null, guard: false, last_ok: now, active: fresh.length, inactive: m.people.length - fresh.length, skipped_rows: skipped, last_change: m.added.length + m.removed.length + m.changed.length ? { at: now, added: m.added, removed: m.removed, changed: m.changed } : meta.last_change || null, history });
+      Object.assign(meta, { ok: true, error: null, guard: false, last_ok: now, active: fresh.length, ...teamCounts(fresh), inactive: m.people.length - fresh.length, skipped_rows: skipped, last_change: m.added.length + m.removed.length + m.changed.length ? { at: now, added: m.added, removed: m.removed, changed: m.changed } : meta.last_change || null, history });
     }
   } catch (e) {
     Object.assign(meta, { ok: false, error: String(e && e.message ? e.message : e).slice(0, 300) });
@@ -151,15 +169,40 @@ export async function syncDirectory(env, { fetchFn = fetch, now = new Date().toI
   return meta;
 }
 
+/** Counts for the status (no names): how many people have a team set, and how many teams there are. Pure. */
+export function teamCounts(people) {
+  const withTeam = people.filter((p) => p.team);
+  return { with_team: withTeam.length, teams: new Set(withTeam.map((p) => p.team.toLowerCase())).size };
+}
+
+/** The fields every API answer gives per person. team/manager are '' until the sheet has those columns. */
+const card = ({ name, email, title, team, manager }) => ({ name, email, title: title || '', team: team || '', manager: manager || '' });
+
 /** What the picker gets: active people only, the fields it shows. */
 export async function activePeople(env) {
   const d = (await env.DIRECTORY.get(KV_DATA, 'json')) || { people: [] };
-  return { updated: d.updated || null, people: d.people.filter((p) => p.active !== false).map(({ name, email, title }) => ({ name, email, title })) };
+  return { updated: d.updated || null, people: d.people.filter((p) => p.active !== false).map(card) };
 }
 
 /** Names for known addresses, former staff included (so old records still show a name). */
 export async function lookup(env, emails) {
   const want = new Set(emails.map((e) => String(e).trim().toLowerCase()).filter(Boolean).slice(0, 100));
   const d = (await env.DIRECTORY.get(KV_DATA, 'json')) || { people: [] };
-  return d.people.filter((p) => want.has(p.email)).map(({ name, email, title, active }) => ({ name, email, title, active: active !== false }));
+  return d.people.filter((p) => want.has(p.email)).map((p) => ({ ...card(p), active: p.active !== false }));
+}
+
+/** Teams of active people with member counts (largest first), and how many people have no team yet. */
+export async function teams(env) {
+  const d = (await env.DIRECTORY.get(KV_DATA, 'json')) || { people: [] };
+  const active = d.people.filter((p) => p.active !== false);
+  const byKey = new Map();
+  for (const p of active) {
+    if (!p.team) continue;
+    const k = p.team.toLowerCase();
+    const t = byKey.get(k) || { name: p.team, count: 0 };
+    t.count += 1;
+    byKey.set(k, t);
+  }
+  const list = [...byKey.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  return { updated: d.updated || null, teams: list, without_team: active.length - active.filter((p) => p.team).length };
 }

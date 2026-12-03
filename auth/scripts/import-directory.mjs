@@ -11,7 +11,7 @@
 // is written if the guard trips or no valid rows are found (exit code 2, reason on stderr), or once the service account
 // has taken over (exit code 3).
 import fs from 'node:fs';
-import { parseRows, merge, KV_DATA, KV_META, MAX_REMOVED_SHARE, SOURCE_CONNECTOR, SOURCE_SA } from '../src/directory.js';
+import { parseRows, merge, teamCounts, KV_DATA, KV_META, MAX_REMOVED_SHARE, SOURCE_CONNECTOR, SOURCE_SA } from '../src/directory.js';
 
 const [rowsFile, currentFile] = process.argv.slice(2);
 if (!rowsFile || !currentFile) {
@@ -41,7 +41,7 @@ const changed = m.added.length + m.removed.length + m.changed.length;
 const history = [{ at: now, added: m.added.length, removed: m.removed.length, changed: m.changed.length }, ...(meta.history || [])].slice(0, 30);
 const nextMeta = {
   ...meta, source: SOURCE_CONNECTOR, last_attempt_source: SOURCE_CONNECTOR, source_since: meta.source === SOURCE_CONNECTOR && meta.source_since ? meta.source_since : now, ok: true, error: null, guard: false, last_attempt: now, last_ok: now,
-  active: people.length, inactive: m.people.length - people.length, skipped_rows: skipped, history,
+  active: people.length, ...teamCounts(people), inactive: m.people.length - people.length, skipped_rows: skipped, history,
   last_change: changed ? { at: now, added: m.added, removed: m.removed, changed: m.changed } : meta.last_change || null,
 };
 process.stdout.write(JSON.stringify([{ key: KV_DATA, value: JSON.stringify({ updated: now, people: m.people }) }, { key: KV_META, value: JSON.stringify(nextMeta) }]));

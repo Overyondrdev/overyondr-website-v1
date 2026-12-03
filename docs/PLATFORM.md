@@ -155,12 +155,18 @@ How to add it to a field:
 1. Load the script once per page: `<script src="https://auth.overyondrdev.com/people-picker.js" defer></script>`.
 2. Mark the field: `<input type="email" data-people>` (it gets the person's email). Options: `data-people-fill="name"`
    (it gets the name), `data-people-external` (also accepts addresses outside the directory, e.g. owners adding a
-   guest). Fields rendered later by JavaScript are picked up automatically.
+   guest), `data-people-team="Design"` (only suggests people in that team; comma-separate several; capitals ignored;
+   ignored until the directory has teams). Fields rendered later by JavaScript are picked up automatically.
 3. CSP: allow `https://auth.overyondrdev.com` in `script-src` and `connect-src`. No inline styles are needed.
 4. To fill a name field too, or add the person straight away, listen for `people:select` (`event.detail` =
-   `{ name, email, title }`; it bubbles). `input` and `change` also fire.
+   `{ name, email, title, team, manager }`; team and manager are `""` until the sheet has those columns; it bubbles).
+   `input` and `change` also fire. Suggestions show "Name" over "Title · Team · email".
 5. Keep server-side validation as it is (work emails only where the field requires it). The picker helps people
    type; it doesn't replace checks.
+
+Teams come from the sheet's optional `Team` column (`GET https://auth.overyondrdev.com/api/people/teams` lists them
+with counts). Rules that route or approve should name a team (`team:Design`) or a person (`person:<email>`), never a
+hard-coded list of people (handbook 05, "Teams, managers and approvers").
 
 Don't add `<datalist>`s or custom staff dropdowns for people fields; replace any you find. Exception (owner, 30 Nov
 2026): a **filter** over existing records may be a dropdown of the people who appear in that data (e.g. Christmas
