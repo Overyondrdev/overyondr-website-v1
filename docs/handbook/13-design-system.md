@@ -151,7 +151,9 @@ Bottom centre, fixed, max 480–520 px wide, forest background, off-white text, 
   768 and 1280 px (`e2e/layout.mjs` in asset-library: no horizontal scroll, no text on a preview inside a card, no
   clipped headings or labels, nothing important under the feedback tab). It has no app imports, so other portals can
   copy it into their Playwright suites.
-  Where it runs: Asset Library (staging e2e, `e2e/layout.spec.mjs`); Dev Portal and sign-in pages
+  Where it runs: Asset Library, ad library (viewer, editor and admin) and feedback tool (the admin, and the widget's
+  tab, panel, toolbar and tour inside its Shadow DOM via `root: '#yondr-feedback'`) in their staging e2e suites
+  (`e2e/layout.spec.mjs`; ads and feedback use this repository's `scripts/layout.mjs` with `@playwright/test`); Dev Portal and sign-in pages
   (overyondr-website-v1 `npm run check:layout`) and Ops (yondr-ops `npm run check:layout`, local dev): both a copy
   without `@playwright/test` driven by a global Playwright, so no new dependency, run by hand before a UI change.
 
