@@ -66,7 +66,9 @@ e.g. `yondr-staging-test-<date>-<random>`) into `env.staging.vars.STAGING_TEST_J
 after). `OWNER_EMAILS` as a staging secret if the tool has one. Never `RESEND_API_KEY` or a webhook on staging.
 
 **4. Deploy and open it**: `npm run deploy:staging` (staging migrations, then the staging Worker, then
-`scripts/after-staging-deploy.mjs`). Then:
+`scripts/after-staging-deploy.mjs`). A Worker that serves Workers **static assets** can't upload them from a cloud
+session: deploy staging without the `assets` block and bundle what it needs (Christmas cards: `scripts/deploy-staging.mjs`).
+Then:
 - add the host to the Access Bypass app "Yondr sites (Google sign-in)" (API: GET the app, append
   `{type: 'public', uri: host}` to `destinations`, PUT it back with the same policy ids; never touch policies);
 - Ops: `GATE`, `EXPECTED_INVENTORY` (Worker, D1, R2), `WORKERS` in `yondr-ops/src/checks.js` (small PR);

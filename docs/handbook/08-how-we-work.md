@@ -82,7 +82,7 @@ its own approvers later (a row here, changed with the owner's agreement).
 | Marketing Requests | `staging-requests.overyondrdev.com` | `e2e-staging.yml` (journey + permissions) | The owner |
 | Ad Campaigns | not yet | not yet | The owner |
 | Asset Library | not yet | not yet | The owner |
-| Christmas Card Request | not yet | not yet | The owner |
+| Christmas Card Request | `staging-cards.overyondrdev.com` | `e2e-staging.yml` (open, admin, closed, retired, public card, permissions) | The owner |
 | Feedback tool | not yet | not yet | The owner |
 | Yondr Ops | not yet | not yet | The owner |
 | Website (portal, V1, V2) | not yet | not yet | The owner |

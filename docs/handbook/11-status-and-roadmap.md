@@ -42,7 +42,8 @@ _Updated 2 December 2026. The daily status report is the live view; this page is
 
 ## In progress / next
 
-- **Staging twins for the other portals** (Ad Campaigns, Asset Library, Christmas cards, Feedback, Ops, Website),
+- **Staging twins for the other portals** (Ad Campaigns, Asset Library, Feedback, Ops, Website; Marketing Requests and
+  Christmas cards have theirs),
   following [Runbooks → Add staging and end-to-end tests](09-runbooks.md#add-staging-and-end-to-end-tests-to-a-portal).
 - **Asset Library live** (29 Nov 2026): logos and typography loaded; the owner imports the approved photography by
   dragging the four Drive folders into the bulk importer.
