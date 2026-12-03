@@ -9,6 +9,7 @@
     "preview": "npm run build && wrangler dev",
     "check:secrets": "node scripts/secret-scan.mjs",
     "check:links": "node scripts/check-links.mjs",
+    "check:layout": "node scripts/check-portal-layout.mjs",
     "deploy": "npm run build && wrangler deploy"
   },
   "license": "UNLICENSED",

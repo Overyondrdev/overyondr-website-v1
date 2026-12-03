@@ -97,3 +97,6 @@ Never force-push `main`. Never commit `dist/`, `node_modules/`, `.migrate/`, `.e
 - `npx wrangler dev` — run the real Worker + assets locally (after `npm run build`)
 - `npm run check:links` — broken-link check through the real Worker (`scripts/check-links.mjs`, after `npm run build`;
   internal links only, blocking in CI)
+- `npm run check:layout` — layout check of the Dev Portal pages and the sign-in pages at 375–1440 px
+  (`scripts/check-portal-layout.mjs`, after `npm run build`; handbook 13). Uses a globally installed Playwright, no
+  dependency here; skips with a message without one. Not in CI
