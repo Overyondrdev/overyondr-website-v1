@@ -34,6 +34,7 @@ place to evaluate the new website and has grown into a full internal portal.
 | A Yondr colleague who wants to use the tools | [The portals: a user guide](04-portals-guide.md) |
 | An admin | [Operations](06-operations.md), [Auto-fix](07-auto-fix.md), [Runbooks](09-runbooks.md) |
 | A developer or Claude agent about to change something | [How we work](08-how-we-work.md), [Platform map](02-platform-map.md), then the repository's `CLAUDE.md` |
+| Anyone about to change how a portal works (steps, statuses, roles, notifications) | [Processes: one map per portal](14-processes/README.md) |
 | The owner | [Status and roadmap](11-status-and-roadmap.md), [Decisions log](10-decisions-log.md) |
 
 ## The non-negotiables
