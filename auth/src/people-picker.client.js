@@ -6,10 +6,13 @@
  *   <input type="email" data-people>                       one person; the field gets their email
  *   <input data-people data-people-fill="name">            the field gets their name instead
  *   <input data-people data-people-external>               also accepts addresses outside the directory (owners' guests)
+ *   <input data-people data-people-team="Design">          only people in that team (comma-separate several teams;
+ *                                                          ignored while the directory has no teams yet)
  *
  * Works on fields added later too (single-page apps). When someone picks a person the field's value is set, `input`
- * and `change` fire, and a `people:select` event carries { name, email, title } (bubbles) for apps that also fill a
- * name field or add the person straight away. Keyboard: \u2193/\u2191 to move, Enter to pick, Esc to close. Shows at most
+ * and `change` fire, and a `people:select` event carries { name, email, title, team, manager } (bubbles; team and
+ * manager are '' when not set) for apps that also fill a name field or add the person straight away. Suggestions show
+ * "Name" over "Title \u00b7 Team \u00b7 email". Keyboard: \u2193/\u2191 to move, Enter to pick, Esc to close. Shows at most
  * 6 matches; an empty field shows your recent picks. ARIA 1.2 combobox pattern.
  */
 (function () {
@@ -18,9 +21,10 @@
   var SRC = 'https://auth.overyondrdev.com/api/people';
   var MAX = 6;
   var RECENT_KEY = 'yondr-people-recent';
-  var CACHE_KEY = 'yondr-people-cache';
+  var CACHE_KEY = 'yondr-people-cache-v2'; // v2: people carry team and manager
   var CACHE_MS = 30 * 60 * 1000;
   var people = null;
+  var hasTeams = false; // until the sheet has a Team column, team filters are ignored (everyone is suggested)
   var loading = null;
   var uid = 0;
 
@@ -29,34 +33,49 @@
   function prepare(list) {
     return list.map(function (p) {
       var name = fold(p.name);
-      return { p: p, name: name, words: name.split(/[\s'-]+/), local: fold(p.email.split('@')[0]), title: fold(p.title) };
+      return { p: p, name: name, words: name.split(/[\s'-]+/), local: fold(p.email.split('@')[0]), title: fold(p.title), team: fold(p.team) };
     });
   }
+  function ready(list) { people = prepare(list); hasTeams = list.some(function (p) { return p.team; }); return people; }
+  /** The teams a field is limited to (data-people-team="Design, Marketing"), folded; null = everyone. */
+  function teamsOf(input) {
+    var v = input && input.getAttribute('data-people-team');
+    if (!v || !hasTeams) return null;
+    var t = v.split(',').map(function (x) { return fold(x).trim(); }).filter(Boolean);
+    return t.length ? t : null;
+  }
+  /** The directory's current record for a person (recent picks may be older than it), or p itself. */
+  function current(p) {
+    var x = people && people.filter(function (y) { return y.p.email === p.email; })[0];
+    return x ? x.p : p;
+  }
+  function inTeams(p, teams) { return !teams || teams.indexOf(fold(p.team).trim()) >= 0; }
   function load() {
     if (people) return Promise.resolve(people);
     if (loading) return loading;
     try {
       var c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
-      if (c && Date.now() - c.at < CACHE_MS && c.people) { people = prepare(c.people); return Promise.resolve(people); }
+      if (c && Date.now() - c.at < CACHE_MS && c.people) return Promise.resolve(ready(c.people));
     } catch (e) {}
     loading = fetch(SRC, { credentials: 'include', headers: { accept: 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : { people: [] }; })
       .then(function (d) {
         var list = (d && d.people) || [];
         try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), people: list })); } catch (e) {}
-        people = prepare(list);
         loading = null;
-        return people;
+        return ready(list);
       })
       .catch(function () { loading = null; return []; });
     return loading;
   }
-  /** Rank: whole name starts with the query, a first/last name starts with it, the email starts with it, then title. */
-  function search(q, list) {
+  /** Rank: whole name starts with the query, a first/last name starts with it, the email starts with it, then title
+   *  or team. `teams` (optional) limits the results to those teams. */
+  function search(q, list, teams) {
     var terms = fold(q).trim().split(/\s+/).filter(Boolean);
     if (!terms.length) return [];
     var out = [];
     list.forEach(function (x) {
+      if (!inTeams(x.p, teams)) return;
       var score = 0;
       for (var i = 0; i < terms.length; i++) {
         var t = terms[i];
@@ -64,7 +83,7 @@
         if (x.words.some(function (w) { return w.indexOf(t) === 0; })) s = 3;
         else if (x.local.indexOf(t) === 0) s = 2;
         else if (x.name.indexOf(t) >= 0 || x.local.indexOf(t) >= 0) s = 1;
-        else if (terms.length === 1 && t.length >= 3 && x.title.indexOf(t) >= 0) s = 0.5;
+        else if (terms.length === 1 && t.length >= 3 && (x.title.indexOf(t) >= 0 || x.team.indexOf(t) >= 0)) s = 0.5;
         if (!s) return;
         score += s;
       }
@@ -78,7 +97,7 @@
   function remember(p) {
     try {
       var r = recent().filter(function (x) { return x.email !== p.email; });
-      r.unshift({ name: p.name, email: p.email, title: p.title });
+      r.unshift({ name: p.name, email: p.email, title: p.title, team: p.team || '' });
       localStorage.setItem(RECENT_KEY, JSON.stringify(r.slice(0, 5)));
     } catch (e) {}
   }
@@ -172,7 +191,8 @@
     if (!list.length) {
       if (!q) { close(); return; }
       var external = active.hasAttribute('data-people-external');
-      box.appendChild(el('li', 'ye', external ? 'Not in the Yondr directory. You can still type the full email address.' : 'No one in the Yondr directory matches \u201c' + q + '\u201d.'));
+      var team = teamsOf(active) ? active.getAttribute('data-people-team').trim() : '';
+      box.appendChild(el('li', 'ye', external ? 'Not in the Yondr directory. You can still type the full email address.' : team ? 'No one in ' + team + ' matches \u201c' + q + '\u201d.' : 'No one in the Yondr directory matches \u201c' + q + '\u201d.'));
     } else {
       if (heading) { var h = el('li', 'yh', heading); h.setAttribute('role', 'presentation'); box.appendChild(h); }
       list.forEach(function (p, i) {
@@ -184,7 +204,7 @@
         var av = el('span', 'yi', initials(p)); av.setAttribute('aria-hidden', 'true');
         var txt = el('span', 'yt');
         var n = el('span', 'yn'); highlight(n, p.name, q);
-        var s = el('span', 'ys'); highlight(s, p.title ? p.title + ' \u00b7 ' + p.email : p.email, q);
+        var s = el('span', 'ys'); highlight(s, [p.title, p.team, p.email].filter(Boolean).join(' \u00b7 '), q);
         txt.appendChild(n); txt.appendChild(s);
         li.appendChild(av); li.appendChild(txt);
         box.appendChild(li);
@@ -214,18 +234,25 @@
     close();
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
-    input.dispatchEvent(new CustomEvent('people:select', { bubbles: true, detail: { name: p.name, email: p.email, title: p.title } }));
+    var full = current(p);
+    input.dispatchEvent(new CustomEvent('people:select', { bubbles: true, detail: { name: full.name, email: full.email, title: full.title || '', team: full.team || '', manager: full.manager || '' } }));
   }
   function update(input) {
     active = input;
     var q = input.value;
     if (!q.trim()) {
-      var r = recent();
-      if (r.length) render(r, '', 'Recent'); else close();
+      var show = function () {
+        var teams = teamsOf(input);
+        var r = recent().map(current).filter(function (p) { return inTeams(p, teams); });
+        if (r.length) render(r, '', 'Recent'); else close();
+      };
+      // A team-limited field filters recent picks too, so it needs the directory first.
+      if (input.hasAttribute('data-people-team') && !people) load().then(function () { if (active === input && !input.value.trim()) show(); });
+      else show();
       return;
     }
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q.trim()) && !people) { close(); return; }
-    load().then(function (list) { if (active === input && input.value === q) render(search(q, list), q.trim()); });
+    load().then(function (list) { if (active === input && input.value === q) render(search(q, list, teamsOf(input)), q.trim()); });
   }
 
   // ---- enhance fields
@@ -262,6 +289,10 @@
     new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); }); })
       .observe(document.documentElement, { childList: true, subtree: true });
   }
-  window.YondrPeople = { search: function (q) { return load().then(function (l) { return search(q, l); }); }, enhance: enhance, version: 1 };
+  window.YondrPeople = {
+    search: function (q, team) { return load().then(function (l) { return search(q, l, team ? teamsOf({ getAttribute: function () { return team; } }) : null); }); },
+    enhance: enhance,
+    version: 1
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

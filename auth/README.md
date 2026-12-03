@@ -49,18 +49,27 @@ Every name/email field on overyondrdev.com autofills from the **Yondr Team Conta
 
 - **Sync** (`src/directory.js`): 4 times a day (cron `23 1,7,13,19 * * *`, UTC) and, as a safety net, in the background
   when someone uses the picker and the last attempt is over 7 hours old. It reads the sheet with a **read-only Google
-  service account** and stores in KV `yondr-directory` only first name, last name, email and title — **never phone
+  service account** and stores in KV `yondr-directory` only first name, last name, email and title, plus `team` and
+  `manager` (an @overyondr.com email) when the sheet has the optional **Team**/**Department** and **Manager**/**Manager
+  E-Mail** columns (headers matched case-insensitively; without them records are exactly as before) — **never phone
   numbers or locations**. Rows without a valid @overyondr.com email are skipped and listed (by row number) in the
   status. An update that would remove more than **20 %** of people at once is **not applied** (a filter or sorting slip
   in the sheet can't wipe the directory) and the status says why. People removed from the sheet stay as inactive:
   not suggested any more, but `/api/people/lookup` still names them on old records.
 - **API** (signed-in staff only; credentialed CORS for `https://*.overyondrdev.com`; GET only):
-  `GET /api/people` → `{ updated, people: [{ name, email, title }] }` (active people);
-  `GET /api/people/lookup?emails=a,b` → names for known addresses (inactive included, with `active`);
-  `GET /api/people/status` → `{ ok, error, last_ok, last_attempt, active, inactive, skipped_rows, history }` (no names).
+  `GET /api/people` → `{ updated, people: [{ name, email, title, team, manager }] }` (active people; `team` and
+  `manager` are `""` when not set);
+  `GET /api/people/lookup?emails=a,b` → the same fields for known addresses (inactive included, with `active`);
+  `GET /api/people/teams` → `{ updated, teams: [{ name, count }], without_team }` (active people, largest team first;
+  team names compared case-insensitively);
+  `GET /api/people/status` → `{ ok, error, last_ok, last_attempt, active, inactive, skipped_rows, history, source,
+  source_since, with_team, teams }` (no names; `with_team`/`teams` are counts).
 - **Picker** (`src/people-picker.client.js`, served at `https://auth.overyondrdev.com/people-picker.js`): no
   dependencies, ARIA 1.2 combobox, at most 6 matches, recent picks on an empty field, works under strict CSPs
-  (constructed stylesheet; no inline styles). Usage and rules: `docs/PLATFORM.md` §8.
+  (constructed stylesheet; no inline styles). Each suggestion shows the name over "Title · Team · email";
+  `data-people-team="Design"` (comma-separated for several) limits a field to a team, and is ignored while nobody in
+  the directory has a team. `people:select` carries `{ name, email, title, team, manager }`. Usage and rules:
+  `docs/PLATFORM.md` §8; teams and approvers: handbook 05.
 
 ### Today: fed by the owner's Google Sheets connection (owner decision, 28 Nov 2026)
 

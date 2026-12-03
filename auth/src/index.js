@@ -8,7 +8,8 @@
 //   /logout?return=<url>  end the session on every overyondrdev.com site
 //   /.well-known/jwks.json  the public key sites use to check sessions (also set as YONDR_AUTH_PUBLIC_JWK)
 //   /people-picker.js     the shared name/email autofill every site loads (src/people-picker.client.js)
-//   /api/people           signed-in staff only: the active Yondr directory (name, email, title), for the picker
+//   /api/people           signed-in staff only: the active Yondr directory (name, email, title, team, manager), for the picker
+//   /api/people/teams     teams with member counts (from the sheet's optional Team column)
 //   /api/people/lookup?emails=a,b  names for known addresses (former staff included)
 //   /api/people/status    when the directory last updated and how many people it has (no personal data)
 //   cron (4× a day)       copies the Yondr Team Contact List sheet into KV (src/directory.js)
@@ -19,7 +20,7 @@
 import { decode, randomString, sha256b64u, signES256, verifySignature } from './jwt.js';
 import { AUTH_ORIGIN, SESSION_AUDIENCE, SESSION_COOKIE, SESSION_ISSUER, verifySession } from './session.js';
 import { messagePage, signInPage } from './pages.js';
-import { activePeople, KV_META, lookup, syncDirectory } from './directory.js';
+import { activePeople, KV_META, lookup, syncDirectory, teams } from './directory.js';
 
 const FLOW_COOKIE = 'yondr_auth_flow';
 const GOOGLE_AUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -279,12 +280,14 @@ async function people(request, env, url, ctx) {
   if (!(await currentSession(request, env))) return json(request, { error: 'Please sign in with your Yondr Google account.' }, 401);
   await refreshIfStale(env, ctx);
   if (url.pathname === '/api/people') return json(request, await activePeople(env));
+  if (url.pathname === '/api/people/teams') return json(request, await teams(env));
   if (url.pathname === '/api/people/lookup') return json(request, { people: await lookup(env, String(url.searchParams.get('emails') || '').split(',')) });
   if (url.pathname === '/api/people/status') {
     const m = (await env.DIRECTORY.get(KV_META, 'json')) || {};
     return json(request, {
       ok: m.ok ?? null, error: m.error || null, last_ok: m.last_ok || null, last_attempt: m.last_attempt || null, active: m.active ?? 0, inactive: m.inactive ?? 0,
       skipped_rows: m.skipped_rows || [], history: m.history || [], source: m.source || null, source_since: m.source_since || null,
+      with_team: m.with_team ?? null, teams: m.teams ?? null,
     });
   }
   return json(request, { error: 'Not found' }, 404);
