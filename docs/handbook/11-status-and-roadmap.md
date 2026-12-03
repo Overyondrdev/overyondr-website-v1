@@ -20,6 +20,9 @@ _Updated 2 December 2026. The daily status report is the live view; this page is
 - **People directory**: live with 106 people from the Team Contact List, refreshed 4 times a day through the owner's
   Google connection until the service account is set up (needs the owner, row 6); the switch-over is automatic.
 - **Offsite backup copy** (2 Dec 2026): built and deployed; waits for the owner's setup (row 7).
+- **Staging + end-to-end tests, pilot** (3 Dec 2026): Marketing Requests has a staging twin
+  (`staging-requests.overyondrdev.com`, fictional data, test sign-in, emails in an Outbox) and Playwright tests of the
+  main journey and permissions (9/9 green). The GitHub workflow runs once the owner adds its key (row 8).
 - **Security hygiene**: code scanning, Dependabot (npm + GitHub Actions, every repository), CI actions pinned to commit
   SHAs, a secret scan in CI, security headers, `npm audit` clean everywhere, and a blocking broken-link check on V1
   and V2 (December 2026 tidy-up: R11, R14, R15 closed).
@@ -35,9 +38,12 @@ _Updated 2 December 2026. The daily status report is the live view; this page is
 | 5 | Decide: Marketing Requests Assign/Reassign as short team dropdowns (recommended) or a team-only picker | People directory rule | Hub session |
 | 6 | Set up the directory service account `yondr-directory-reader` (Google Cloud + share the sheet + one Cloudflare secret), then switch off the Claude refresh task | Directory refresh without a chat session | [05 → Setup](05-people-directory.md#setup-the-service-account-owner-browser-only) |
 | 7 | Second Cloudflare account: enable R2, create bucket `yondr-backups-offsite` and a bucket-scoped R2 token; generate the encryption key in Ops (keep a copy outside Cloudflare); add three secrets to `yondr-ops` | Backups survive losing the main account | `yondr-ops` README "Offsite copy → Setting it up" |
+| 8 | Create the staging CI key: https://staging-requests.overyondrdev.com/__staging/ → **Create a CI key** → paste it as the repository secret `STAGING_TEST_SESSION_KEY` (the page links to the GitHub form) | Automatic end-to-end tests on Marketing Requests staging | [Platform guide §9](../PLATFORM.md#9-staging-and-test-sign-in) |
 
 ## In progress / next
 
+- **Staging twins for the other portals** (Ad Campaigns, Asset Library, Christmas cards, Feedback, Ops, Website),
+  following [Runbooks → Add staging and end-to-end tests](09-runbooks.md#add-staging-and-end-to-end-tests-to-a-portal).
 - **Asset Library live** (29 Nov 2026): logos and typography loaded; the owner imports the approved photography by
   dragging the four Drive folders into the bulk importer.
 - **New portals, announced on the home page as Coming soon** (owner, 28 Nov 2026): **Deck Builder**, **Brand Guidelines**. Each launches as its own site following [Runbooks → Add a new site](09-runbooks.md#add-a-new-site-or-portal),

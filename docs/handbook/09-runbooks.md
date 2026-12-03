@@ -35,6 +35,61 @@ Nothing to do: everyone with an @overyondr.com Google account can sign in. To gi
 10. Update this handbook ([Platform map](02-platform-map.md), [Portals guide](04-portals-guide.md)) and
     `docs/OPERATIONS.md` §1.
 
+## Add staging and end-to-end tests to a portal
+
+The recipe from the pilot (Marketing Requests, December 2026; copy from `Overyondrdev/marketing-request-portal`, the
+files named below). Background: [Platform guide §9](../PLATFORM.md#9-staging-and-test-sign-in).
+
+**1. Staging resources** (names: `<worker>-staging`, `staging-<name>.overyondrdev.com`):
+- `npx wrangler d1 create <db>-staging` and `npx wrangler r2 bucket create <bucket>-staging` (and KV if the portal
+  uses it). Never copy production data into them.
+- In the Wrangler config, an `env.staging` block: `workers_dev: false`, `preview_urls: false`, its own `routes`
+  (custom domain `staging-<name>.overyondrdev.com`), **all** `vars` repeated (they aren't inherited) plus
+  `STAGING: "1"` and `STAGING_TEST_JWK`, its own D1/R2 bindings, `triggers: { crons: [] }`, email off.
+- `scripts/check-staging.mjs` + `scripts/staging-rules.mjs` into `npm run check`: fail if production vars contain
+  `STAGING`/`STAGING_TEST_JWK`, or staging shares the production name, host, database or bucket, or sends email.
+
+**2. Staging code**, all behind `env.STAGING === '1'` (pilot: `src/lib/staging.ts`, `src/lib/test-people.js`):
+- the fictional test people with roles (requester, approver/manager, the tool's working role, admin);
+- the test sign-in: verify the `yondr_test_session` cookie with the unchanged `session.js` and `STAGING_TEST_JWK`;
+  `POST /__staging/test-login` (CI key or real owner) mints one with the `STAGING_TEST_PRIVATE_JWK` secret;
+- `POST /__staging/reset` (CI key): empty every table except the CI keys, empty the bucket, recreate the test people;
+- email: where the tool sends mail, write it to a staging Outbox table instead and show it at `/__staging/outbox`;
+- the ribbon on every HTML page; the Staging tools page (`/__staging/`: act as a test person, create/revoke CI keys);
+- in production every `/__staging/` path is a 404. Unit tests for all of this (pilot: `test/staging.test.ts`).
+- Staging-only tables are created by staging code (`CREATE TABLE IF NOT EXISTS`), not by a migration, so production's
+  database doesn't change.
+
+**3. Keys and secrets** (the session does this): generate an ES256 key pair locally; public JWK (with its own `kid`,
+e.g. `yondr-staging-test-<date>-<random>`) into `env.staging.vars.STAGING_TEST_JWK`; private JWK with
+`npx wrangler secret put STAGING_TEST_PRIVATE_JWK --env staging` (piped from a file, never printed; delete the file
+after). `OWNER_EMAILS` as a staging secret if the tool has one. Never `RESEND_API_KEY` or a webhook on staging.
+
+**4. Deploy and open it**: `npm run deploy:staging` (staging migrations, then the staging Worker, then
+`scripts/after-staging-deploy.mjs`). Then:
+- add the host to the Access Bypass app "Yondr sites (Google sign-in)" (API: GET the app, append
+  `{type: 'public', uri: host}` to `destinations`, PUT it back with the same policy ids; never touch policies);
+- Ops: `GATE`, `EXPECTED_INVENTORY` (Worker, D1, R2), `WORKERS` in `yondr-ops/src/checks.js` (small PR);
+- check signed out: `/` → 302 to the sign-in page, API → 401, `/__staging/reset` without a key → 403;
+- no `SITES` entry in `auth/src/pages.js` is needed: the sign-in page names an unlisted host by its address;
+- `npm run seed:staging` (pilot: `scripts/seed.mjs`, the same fictional data as `seed:local`).
+
+**5. End-to-end tests** (pilot: `e2e/`, `@playwright/test` as a dev dependency with the reason in the PR):
+- `global-setup.mjs` resets staging; `helpers.mjs` refuses any host that isn't `staging-*.overyondrdev.com`;
+- one spec for the main journey through the real UI, one person at a time; one for permissions (UI and API), signed
+  out, and "the live site refuses a test session";
+- `.github/workflows/e2e-staging.yml`: `workflow_dispatch`, `repository_dispatch` (`staging-deployed`), a weekday
+  schedule; actions pinned by SHA; `--trace off`; skipped with a notice while `STAGING_TEST_SESSION_KEY` is missing;
+  `concurrency` so two runs never reset staging at once; re-seed afterwards.
+- Run it once from the session with a CI key the session created for itself (insert its SHA-256 into
+  `staging_test_keys` with `wrangler d1 execute <db>-staging --remote --env staging`), then **revoke that key**.
+
+**6. Docs and hand-over**: the repo's README "Staging", CLAUDE.md ("staging first"), PR template checkbox; this
+handbook ([02](02-platform-map.md), the approvers table in [08](08-how-we-work.md#approvers-per-portal),
+[11](11-status-and-roadmap.md)), `docs/PLATFORM.md` §1 and `docs/OPERATIONS.md` §1. Then the **one owner step**: the
+CI key from the Staging tools page into the repository secret `STAGING_TEST_SESSION_KEY`
+([Platform guide §9](../PLATFORM.md#9-staging-and-test-sign-in)).
+
 ## Check Cloudflare seats (owner)
 
 We never use Cloudflare Access seats ([why](03-sign-in-and-access.md)). To check, or to clear any that appear:

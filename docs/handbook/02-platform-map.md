@@ -14,6 +14,7 @@ Everything runs on **Cloudflare** (one account, `3fac6c19097c5692e17198cffa81808
 | `v2.overyondrdev.com` | Website V2: the redesign (future overyondr.com) | `overyondr-website-v2` | `overyondr-website-v2` | Workers Builds on merge |
 | `auth.overyondrdev.com` | Yondr Google sign-in + people directory + picker | `yondr-auth` | `overyondr-website-v1` (`auth/`) | `npm run deploy` in `auth/` |
 | `requests.overyondrdev.com` | Marketing Requests | `yondr-marketing-requests` | `marketing-request-portal` | `npm run deploy` (migrations first) |
+| `staging-requests.overyondrdev.com` | Marketing Requests **staging twin**: fictional data, red STAGING ribbon, no email ([08](08-how-we-work.md#every-change-goes-to-staging-first)) | `yondr-marketing-requests-staging` | `marketing-request-portal` | `npm run deploy:staging` |
 | `assets.overyondrdev.com` | Asset Library: approved logos, typography, photography; download in any size/format | `yondr-asset-library` | `asset-library` | `npm run deploy` |
 | `ads.overyondrdev.com` | Ad Campaigns (display ad library) | `yondr-ad-portal` | `digital-ads-portal` | Workers Builds on merge |
 | `cards.overyondrdev.com` | Christmas Card Request (seasonal) | `yondr-christmas-cards` | `christmass-cards` | Workers Builds on merge |
@@ -32,6 +33,7 @@ Workers. Don't put V2 code in V1 or the other way round.
 | R2 `yondr-backups-offsite` (**second** Cloudflare account `daaee4f6…348c`) | Ops | Weekly **encrypted** copies of the latest backups (8 weekly + 12 monthly), in case the main account is lost | Yes, encrypted (incl. card addresses) |
 | D1 `yondr-ops-restore-drill` | Ops | Scratch copy for the monthly restore test, emptied afterwards | Briefly |
 | D1 `yondr-marketing-requests-db`, R2 `yondr-marketing-requests-files` | Marketing Requests | Requests, briefs, approvals, files | Staff |
+| D1 `yondr-marketing-requests-staging`, R2 `yondr-marketing-requests-staging-files` | Marketing Requests staging | Fictional people and requests, the staging Outbox; emptied by every test run; not backed up | No (fictional only) |
 | D1 `yondr-asset-library`, R2 `yondr-asset-library` (private) | Asset Library | Assets, versions, cached renditions, collections, rights, downloads, requests, roles | Photos may show people (consent notes) |
 | D1 `yondr-ad-portal-db`, R2 `yondr-ad-portal-assets` | Ad Campaigns | Ads, campaigns, roles, reviews | Staff |
 | D1 `yondr-christmas-cards` | Christmas cards | **Client names and addresses** (kept; per-rep lists) | **Yes: client data** |
@@ -61,6 +63,7 @@ any non-dev host, and analytics tags are re-added only at cutover.
 | Auto-fix watch (PRs, deploys, verification, automatic revert) | Ops | every 5 minutes |
 | Backups, offsite copy (Sundays), restore drill (monthly), key reminders, access review, retention | Ops | 03:17 UTC daily |
 | People directory sync from the Team Contact List | `yondr-auth` | 01:23, 07:23, 13:23, 19:23 UTC |
+| End-to-end tests on staging (Marketing Requests) | GitHub Actions `e2e-staging.yml` | after each staging deploy, 06:17 UTC weekdays, on demand |
 | Daily status report to the owner | Claude scheduled task | 07:47 New York, daily |
 | Weekly hygiene report (branches, dependencies, docs drift) | Claude scheduled task | Mondays 10:23 New York |
 
