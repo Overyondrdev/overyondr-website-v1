@@ -113,6 +113,19 @@ icons, templates, video, product shots and documents coming.
   settings, and CSV export.
 - Client addresses are **personal data**: they are kept (owner decision) and associated with each rep for per-rep
   lists. Never copy them out of the app except through its export.
+- **Closing registration** (December 2026): Settings → **Registration closes at** (Pacific date + time; the
+  *Deadline* date is display-only and closes nothing). Once it passes, staff can't add or change clients and the home
+  page becomes **"Registration is closed"** with **Send the digital card**: copy a ready-made email (animated GIF
+  linked to the card, editable message signed with their name), open Gmail, paste and send from their own email;
+  plus copy link and GIF/MP4 downloads. Their own list stays readable at `/list`; admins keep full access (`/admin`,
+  exports, every client). Preview any time at **cards.overyondrdev.com/closed-preview**.
+- **The digital card** is public (no sign-in) at **https://cards.overyondrdev.com/holiday**: static files only,
+  `noindex`; nothing else on the host is public. Its address is one setting, `CARD_PUBLIC_URL` in the repo's
+  `wrangler.jsonc`.
+- **After the holidays, retire it, never delete it**: Settings → **Retire the digital card**. The card shows "This
+  holiday card has ended" and the staff page just says the list is closed; **/admin, the CSV exports and all client
+  data stay available** to admins. Untick to bring it back. The D1 database is backed up nightly by
+  [Ops](06-operations.md) (weekly offsite once set up).
 
 ## Feedback dashboard (feedback.overyondrdev.com/admin), admins
 
