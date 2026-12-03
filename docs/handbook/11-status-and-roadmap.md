@@ -26,6 +26,10 @@ _Updated 2 December 2026. The daily status report is the live view; this page is
 - **Ad Campaigns staging + server-side rules** (3 Dec 2026): staging twin `staging-ads.overyondrdev.com` with e2e tests
   (12/12 green; key: row 9); viewers now only receive approved ads from the API; *a different person must approve*
   is a setting (off; row 10); deleting an ad, file or placement archives it (admins restore); feedback widget added.
+- **Asset Library staging + notifications** (3 Dec 2026): staging twin `staging-assets.overyondrdev.com` with e2e
+  tests (11/11 green; key: row 11); email notifications for review, publish/return, requests and rights ending within
+  14 days (off until the Resend key is set: row 12); *Require review before publishing* is an owner setting (off; row
+  13); "Can't find it?" links to Marketing Requests; feedback widget added (project `assets`).
 - **Security hygiene**: code scanning, Dependabot (npm + GitHub Actions, every repository), CI actions pinned to commit
   SHAs, a secret scan in CI, security headers, `npm audit` clean everywhere, and a blocking broken-link check on V1
   and V2 (December 2026 tidy-up: R11, R14, R15 closed).
@@ -44,11 +48,14 @@ _Updated 2 December 2026. The daily status report is the live view; this page is
 | 8 | Create the staging CI key: https://staging-requests.overyondrdev.com/__staging/ → **Create a CI key** → paste it as the repository secret `STAGING_TEST_SESSION_KEY` (the page links to the GitHub form) | Automatic end-to-end tests on Marketing Requests staging | [Platform guide §9](../PLATFORM.md#9-staging-and-test-sign-in) |
 | 9 | The same for Ad Campaigns: https://staging-ads.overyondrdev.com/__staging/ → **Create a CI key** → repository secret `STAGING_TEST_SESSION_KEY` in `digital-ads-portal` | Automatic end-to-end tests on Ad Campaigns staging | [Platform guide §9](../PLATFORM.md#9-staging-and-test-sign-in) |
 | 10 | Decide whether to turn on **A different person must approve each ad** (Ad Campaigns → People → How reviews work; off today) | Separation of duties for ad approval | [14 → Ad Campaigns](14-processes/ad-campaigns.md) |
+| 11 | The same for the Asset Library: https://staging-assets.overyondrdev.com/__staging/ → **Create a CI key** → repository secret `STAGING_TEST_SESSION_KEY` in `asset-library` | Automatic end-to-end tests on Asset Library staging | [Platform guide §9](../PLATFORM.md#9-staging-and-test-sign-in) |
+| 12 | Asset Library email: Resend → API key (Sending access, `overyondrdev.com`) → Cloudflare → Workers → `yondr-asset-library` → Settings → Variables and Secrets → Secret `RESEND_API_KEY` | Notifications are off until then | `asset-library` README "Notifications" |
+| 13 | Decide whether to turn on **Require review before publishing** (Asset Library → Settings & usage; off today) | Every asset reviewed before it is published | [14 → Asset Library](14-processes/asset-library.md) |
 
 ## In progress / next
 
-- **Staging twins for the other portals** (Asset Library, Feedback, Ops, Website; Marketing Requests, Christmas cards
-  and Ad Campaigns have theirs),
+- **Staging twins for the other portals** (Feedback, Ops, Website; Marketing Requests, Christmas cards, Ad Campaigns
+  and the Asset Library have theirs),
   following [Runbooks → Add staging and end-to-end tests](09-runbooks.md#add-staging-and-end-to-end-tests-to-a-portal).
 - **Asset Library live** (29 Nov 2026): logos and typography loaded; the owner imports the approved photography by
   dragging the four Drive folders into the bulk importer.

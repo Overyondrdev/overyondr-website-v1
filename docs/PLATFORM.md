@@ -16,6 +16,7 @@ All in Cloudflare account `3fac6c19097c5692e17198cffa818085`. Every site is a Wo
 | `overyondrdev.com`, `www`, `v1` | `overyondr-website-v1` | this repo (`src/`) | **Workers Builds** on merge to `main` (PR + **build** check required) |
 | `v2` | `overyondr-website-v2` (the redesign; own sign-in check) | repo `Overyondrdev/overyondr-website-v2` (moved out of `v2/` here) | Workers Builds from that repo |
 | `assets` | `yondr-asset-library` (Asset Library: DAM; D1, private R2, Images binding) | repo `Overyondrdev/asset-library` | `npm run deploy` (bundled; see its README) |
+| `staging-assets` | `yondr-asset-library-staging` (**staging twin**: fictional data, test sign-in, emails in an Outbox, Images cap 100; §9) | same repo, `env.staging` in `wrangler.jsonc` | `npm run deploy:staging` |
 | `ads` | `yondr-ad-portal` | repo `Overyondrdev/digital-ads-portal` (moved out of `ad-portal/` here) | see that repo's README |
 | `staging-ads` | `yondr-ad-portal-staging` (**staging twin**: fictional data, test sign-in, Slack in an Outbox; §9) | same repo, `[env.staging]` in `wrangler.toml` | `npm run deploy:staging` |
 | `cards` | `yondr-christmas-cards` | repo `Overyondrdev/christmass-cards` (moved out of `apps/christmas-cards/` here) | Workers Builds from that repo |
@@ -134,6 +135,7 @@ revoked without touching the others. Don't add Cloudflare Email Service (`send_e
 | `marketing@overyondrdev.com` ("Yondr Marketing") | marketing requests notifications | **Resend** (secret `RESEND_API_KEY`, `EMAIL_ENABLED` on) | No inbox: most emails reply to the person who acted. |
 | `alerts@overyondrdev.com` ("Yondr Ops") | ops alerts and digests | **Resend** (secret `RESEND_API_KEY` on `yondr-ops`) | No inbox. |
 | `ads@overyondrdev.com` ("Yondr Ad Library") | ad library review emails and the daily review reminder | **Resend** (secret `RESEND_API_KEY` on `yondr-ad-portal`; nothing is sent until it is set) | No inbox: replies go to the person who acted. Needs the Gmail approved-senders exception like `alerts@`/`marketing@`. |
+| `assets@overyondrdev.com` ("Yondr Asset Library") | Asset Library notifications (review, published/returned, requests, rights expiring) | **Resend** (secret `RESEND_API_KEY` on `yondr-asset-library`; nothing is sent until it is set) | No inbox: replies go to the person who acted. Needs the Gmail approved-senders exception like `alerts@`/`marketing@`. |
 | `cards@overyondrdev.com` | Christmas cards | Cloudflare Email Service today → **moving to Resend** (cards repo) | The `cf-bounce` records can go once cards has moved (ask first: DNS). |
 
 `overyondrdev.com` has DMARC `p=reject`; Resend's DKIM (`resend._domainkey`) satisfies it.
