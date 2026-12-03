@@ -96,10 +96,11 @@ async function panelsUnderTab(page) {
 
 const browser = await pw.chromium.launch();
 const problems = [];
-const pages = [...Object.keys(PORTAL_PAGES).map((p) => ['portal ' + p, PORTAL + p]), ...Object.keys(AUTH_PAGES).map((p) => ['sign-in ' + p, AUTH + p])];
+// [label, url, isSignInPage]
+const pages = [...Object.keys(PORTAL_PAGES).map((p) => ['portal ' + p, PORTAL + p, false]), ...Object.keys(AUTH_PAGES).map((p) => ['sign-in ' + p, AUTH + p, true])];
 try {
   for (const width of WIDTHS) {
-    for (const [label, url] of pages) {
+    for (const [label, url, signIn] of pages) {
       const ctx = await browser.newContext({ viewport: { width, height: width < 700 ? 800 : 900 }, deviceScaleFactor: SHOTS ? 2 : 1 });
       // The website tour has been seen (widget cookie), so the page itself is checked, not the tour on top of it.
       await ctx.addCookies([{ name: 'yfb_tour', value: 'done', domain: '.overyondrdev.com', path: '/', secure: true, sameSite: 'Lax' }]);
@@ -121,9 +122,9 @@ try {
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(300);
         // The sign-in pages have no feedback widget: no tab strip there.
-        const opts = url.startsWith(AUTH) ? { tabStrip: { wide: 0, narrow: 0 } } : {};
+        const opts = signIn ? { tabStrip: { wide: 0, narrow: 0 } } : {};
         for (const p of await layoutProblems(page, opts)) problems.push(`${label} at ${width}px: ${p}`);
-        if (!url.startsWith(AUTH)) for (const p of await panelsUnderTab(page)) problems.push(`${label} at ${width}px: ${p}`);
+        if (!signIn) for (const p of await panelsUnderTab(page)) problems.push(`${label} at ${width}px: ${p}`);
         if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${label.replace(/\W+/g, '-')}-${width}.png`), fullPage: true }); }
       } catch (e) {
         problems.push(`${label} at ${width}px: could not check (${e.message.split('\n')[0]})`);
