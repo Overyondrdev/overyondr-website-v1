@@ -1,20 +1,21 @@
 {
   "_about": "Reading copy of this handbook in Google Drive (folder OverYondrDev \u2192 Handbook). Published from this folder by the hub session; see 09-runbooks.md \u2192 Publish the handbook to Drive. Update the ids here whenever a chapter is re-published as a new doc.",
   "folder": "1NdAt18BaFihdzd33n6xJNhvMIj8MAp1J",
-  "published": "2026-11-30",
+  "published": "2026-12-02",
   "docs": {
-    "index": "1ZO8c4A3CrGgG1yoOfHXsPKf-UWk-LJuSRu7GCXDO7qY",
-    "01-start-here.md": "1FgImuWATzyh2nFay2uBliTZ0BNspPk4Jx8LOv7v4yOk",
-    "02-platform-map.md": "1feStNB8n1t18sMujqzJUWjClaQmW0mgnBk4ysym2KMc",
+    "index": "1hQhVAqrazGB01sN8RHp9xY2vLDuLmhoycyqLyTsZayc",
+    "01-start-here.md": "1Rww6IkRAADuG1Oi479TsX6HPty2YbPkXbfIqxHrCnao",
+    "02-platform-map.md": "1i4I3gUQbkLTHVa_zwzVqEhPzsBUXCrU8pmHjcdaoUeI",
     "03-sign-in-and-access.md": "1LPNTBE5EGxwOEeMossj_HNJsY6JyUcpc81Dv5K0A3H8",
-    "04-portals-guide.md": "1KVA5OTndZjwXHR8iPLGuUpVk5Kkg8ZzGI4gYEKehldg",
-    "05-people-directory.md": "1reydUfDbdtmCHdPxe9EPdmlYWnqdtkaqyE2IwkCfIcw",
-    "06-operations.md": "1zQO8GV0OuWazFsLzjhv6XOY4odGWmRbDwFOj-pnZWtk",
-    "07-auto-fix.md": "1o4lYRshlAkMh7s-o-fZ1f3UgW5ZYrep08Csfyx77BT0",
-    "08-how-we-work.md": "1QFldbb5uGPi1l1LEiVHb5s5s1FYZFIa1rVFuWzqz-FY",
-    "09-runbooks.md": "1Qpo2UR5Dmf-BiPU665SznKl2T-LBzNG1MwCTLgM_IDw",
-    "10-decisions-log.md": "1fFKOMgRXD5HG4BBVXDLEmh5TfNutyA2P_eBZpEL5zNQ",
-    "11-status-and-roadmap.md": "1lLoKUHccna7DYH8U9XoAIIscIjOWfm6KpW-uLot5Ris",
-    "12-glossary.md": "1WLrHWhOV7AN0FSMAlpwuLNChkUvaEaso81Kkw8BH1hc"
+    "04-portals-guide.md": "1AZP0Xp1hH0amePtnoNh5ebm-g6PFmhbB8OEybg6XFOQ",
+    "05-people-directory.md": "18qUMZakeFT1Wi7ufvqd1LEdbfNLY3YgMbu_Xm1bF1wM",
+    "06-operations.md": "14IdauL73RUoyzxqF48K16xiYUFiZLXj5yH1ogbKxY98",
+    "07-auto-fix.md": "1ZeKCWCHBcHSQLJ2fr2-gSi8PRtxa5kI09uN2KgbddTs",
+    "08-how-we-work.md": "1OVhmVrGquSu-WN2yBjVDFOEDTK1j5z5lHzpFVubwfpw",
+    "09-runbooks.md": "11TpaYzxiQGE3_YLMyBli3-kprnkX4Q8gqod287x2334",
+    "10-decisions-log.md": "12AO_xLrVEQoAIhgaQmgpq7VJn6l5GZAu1E-W51EeGZ0",
+    "11-status-and-roadmap.md": "1IUUGekwD2pjT4WstihyVKH50f4LYFQTC91VlkUd1YHk",
+    "12-glossary.md": "1zSK3PXnOx1ALQRrlad7YBaQmMmzOah-rCnyPpQ3iRHM",
+    "13-design-system.md": "16ANOaMexPF8m23_peWYM2inoM_Kc8ZhuMi6DCRY5380"
   }
 }

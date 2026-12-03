@@ -5,6 +5,7 @@ changes how the platform works or how we work.** Each entry gives the date, the 
 
 | Date | Decision | Why / notes | Where |
 | --- | --- | --- | --- |
+| 2 Dec 2026 | **HubSpot is no longer used**; V2 forms won't be wired to it. **overyondr.com cutover on hold** until the owner says | Owner decision | [11](11-status-and-roadmap.md) |
 | 2 Dec 2026 | **Backups in a second place**: weekly encrypted copy (AES-256-GCM) of the latest backups to R2 in the owner's second Cloudflare account; the owner keeps the key outside Cloudflare | Losing or being locked out of the main account mustn't lose the backups too | [06](06-operations.md#backups-and-the-restore-drill) |
 | 2 Dec 2026 | **Directory refresh moves to the service account** (`yondr-directory-reader`), taking over automatically once its key is added | The directory shouldn't depend on a chat session or the owner's Google connection | [05](05-people-directory.md) |
 | 2 Dec 2026 | **One look across every portal (Yondr UI)**: one set of tokens and component rules (header, 40 px controls, buttons, filters modelled on the Ad Campaigns filter bar, tabs, dialogs, toasts, focus ring); each tool keeps its own CSS with the same values, no shared runtime stylesheet; axe checks at 1280 and 375 px | Headers, buttons and filters differed slightly between tools | [13](13-design-system.md) |
