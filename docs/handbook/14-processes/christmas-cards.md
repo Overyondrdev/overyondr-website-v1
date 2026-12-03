@@ -1,0 +1,115 @@
+# Christmas Card Request: process map
+
+`cards.overyondrdev.com` · repo `Overyondrdev/christmass-cards` · checked against `main` at `546dfe1` (3 Dec 2026).
+Seasonal and live: avoid anything that signs people out or loses data.
+
+## Purpose and who uses it
+
+Staff list the clients who should get a Yondr Christmas card, with a checked postal address. The card team (admins)
+checks the list, exports it for the mail house, closes registration, and then staff send a public **digital holiday
+card** by email themselves.
+
+**Roles** (`src/auth.js`, D1 `admins`):
+
+| Role | Who | Can |
+| --- | --- | --- |
+| Staff | Every signed-in person | Add, edit and delete **their own** clients while registration is open |
+| Admin (card team) | A row in `admins` with role `admin`, added by any admin | Everything: all clients, export, mark addresses checked, settings, admins; keeps full access after closing |
+| Owner | A row in `admins` with role `owner` (set with a database command, see README) | Same as admin; can't be removed in the app |
+
+Recipients (clients) are customers, not users. They never sign in.
+
+## The process
+
+1. **Open.** An admin sets the settings: a display-only **deadline**, an intro message, the department list, and
+   optionally **Registration closes at** (date and time, Pacific).
+2. **Add clients** (staff). One by one or by uploading a spreadsheet / pasting cells. Every address is checked
+   (`src/address.js`: built-in rules, then the US Census geocoder or OpenStreetMap; Google if its key is set):
+   - **invalid** → not saved; the person fixes it;
+   - **suggested correction** → *Use suggested* (saved as **verified**) or *Keep mine* (saved as **needs review**);
+   - **not found** → *Save anyway* (**needs review**);
+   - checks passed but couldn't be confirmed → **unverified** ("basic check passed", counts as ready).
+   A likely duplicate (same name, street and postcode) must be confirmed before saving.
+3. **Staff manage their own list** (edit, delete) until registration closes. Changing an address re-checks it and
+   resets its status; a deleted client is gone (hard delete).
+4. **Admins verify.** *Needs verification* lists clients with status needs review. An admin either asks the colleague
+   (the app prepares the message to copy; it sends nothing) or marks the address **checked** (status **reviewed**).
+5. **Export.** Admins export CSV (all, filtered, or needs verification only) for the mail house.
+6. **Close.** Registration closes when the closing time passes, or when an admin ticks *Close the list*. Staff can no
+   longer add, change or delete (API 403); their home page becomes the closed page with **Send the digital card**.
+   Admins keep full access.
+7. **Send the digital card** (staff). They copy the card (GIF, link and message) into their own email, or copy the link,
+   or download the GIF/MP4. The public card at `/holiday` needs no sign-in and holds no data.
+8. **Retire.** After the holidays an admin ticks *Retire the digital card*: `/holiday` answers "this card has ended"
+   (410) and the staff home just says the list is closed. Admin, exports and data keep working. Unticking brings the
+   card back. Data is never deleted (Ops backs it up nightly).
+
+```mermaid
+flowchart LR
+  set[Admin: settings, closing time] --> open
+  subgraph open [Registration open]
+    add[Staff add client] --> chk{Address check}
+    chk -->|invalid| add
+    chk -->|verified / basic check passed| ready[Ready]
+    chk -->|kept or not found| nr[Needs review]
+    nr -->|admin: mark checked| rv[Reviewed]
+    nr -->|admin asks colleague, colleague edits| chk
+  end
+  open -->|closing time passes or admin closes| closed[Closed: staff read-only]
+  closed --> exp[Admin: export CSV for mail house]
+  closed --> card[Staff: send the digital card]
+  card -->|admin: retire| ret([Card retired, data kept])
+```
+
+## Who is told, and what needs action
+
+**The app sends nothing.** There is no email, in-app or Slack notification. The "Email <name>" button prepares a
+message for an admin to copy and send from their own mail; the digital card is likewise sent by each person from their
+own email. Staff see the deadline and closing status on the page.
+
+## Permissions (enforced by the Worker)
+
+| Action | Staff (open) | Staff (closed) | Admin / owner |
+| --- | --- | --- | --- |
+| Add a client, upload a list | yes | – | yes (open or closed) |
+| See / edit / delete clients | own | see own (read-only) | all |
+| Run an address check | yes | yes | yes |
+| Mark an address as checked | – | – | yes |
+| Overview, *Who added what*, export CSV | – | – | yes |
+| Settings (deadline, closing time, close, retire, message, departments) | – | – | yes |
+| Add an admin / remove an admin | – | – | yes / yes (not owners, not self) |
+| See the public card `/holiday` | anyone, no sign-in | | |
+
+Changes need a same-origin request (the Worker blocks cross-origin `Origin` headers).
+
+## Where the rules live
+
+| Rule | File |
+| --- | --- |
+| Roles (`admins` table) | `src/auth.js`, `src/schema.js` |
+| Closing, retire, settings, ownership of clients, admin routes, statuses (`STATUSES`, `storedStatus`) | `src/api.js` |
+| Address checking | `src/address.js` |
+| What `/`, `/list`, `/admin`, `/closed-preview` show; the public card and retire | `src/index.js`, `src/holiday.js` |
+| Admin filters, needs-verification rule, the prepared message (`verifyMessage`) | `public/admin-filters.js` |
+| Database | `src/schema.js` (additive only, then `npm run schema`) |
+
+## How to change this process
+
+1. Closing/retire rules: `settings()` and the closed check at the top of `handleApi` in `src/api.js`; pages in
+   `src/index.js`. Address statuses: `storedStatus` in `src/api.js` and `src/address.js`.
+2. Tests: `test/holiday.test.mjs` (closing, retire, admin access while closed), `test/address.test.mjs`,
+   `test/admin-filters.test.mjs`, `test/signin.test.mjs`. Run `npm run verify`.
+3. Staging first with end-to-end tests ([Runbooks](../09-runbooks.md#add-staging-and-end-to-end-tests-to-a-portal)); this
+   tool is live and seasonal, so test while nobody is mid-entry. Update the README and this map in the same PR.
+
+## Known gaps and friction
+
+- **No notifications.** Staff aren't reminded before the deadline or closing time, and aren't told when an admin flags
+  one of their addresses; the card team copies and sends those messages by hand.
+- **Two dates that look alike.** The *deadline* is display-only; only *Registration closes at* (or *Close the list*)
+  actually closes. Retiring the card also counts as closed.
+- **Deletes are permanent.** Staff can delete their own clients outright (only the activity log keeps the name).
+- **Any admin can add admins**; only owners are protected from removal, and owners can only be set with a database
+  command.
+- **The admin list is separate** from the Feedback/Ops admin list and from every other portal's roles.
+- **No feedback widget** on this portal.
