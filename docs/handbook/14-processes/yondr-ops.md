@@ -1,6 +1,6 @@
 # Yondr Ops: process map
 
-`ops.overyondrdev.com` · repo `Overyondrdev/yondr-ops` · checked against `main` at `8b30d1c` (3 Dec 2026). The
+`ops.overyondrdev.com` · repo `Overyondrdev/yondr-ops` · checked against `main` at `c4ea67f` (3 Dec 2026). The
 repository README has full detail; this page is the process view. Auto-fix for non-technical readers:
 [Auto-fix](../07-auto-fix.md).
 
@@ -49,6 +49,12 @@ Every change is in the append-only timeline.
    issue for a person). Never timed out.
 6. **Verify**: Ops watches the deploy and the site checks for 15 minutes → *verified*, or an **automatic revert**.
    Admins can revert any merged fix in one click.
+7. **Feedback follows** (`src/feedbackloop.js`): verified → the feedback item is set to Done with "Fixed automatically
+   — live since <date>"; reverted or rejected → back to In review with a comment. Through the feedback tool's API
+   (service binding, ingest token, CSRF header), audited; retried by the 5-minute run if it fails.
+8. **Feedback closed first**: the item marked Done / Won't do or deleted while the fix is *queued* or *triaged* →
+   *cancelled*; while it is under way → only marked, owners get `autofix_feedback_closed`, approving needs an extra
+   confirmation. Nothing is merged, closed or reverted automatically. Reopened → a cancelled fix is triaged again.
 
 ```mermaid
 flowchart TD
@@ -65,6 +71,11 @@ flowchart TD
   dp -->|15 min fine| ok([verified])
   dp -->|build or site check fails| rv([reverted + issue])
   ok -->|admin: Revert| rv
+  q -->|feedback closed or deleted| cx([cancelled])
+  aw -.->|feedback closed: owner told| aw
+  ok -.->|feedback item → Done| fbk[Feedback item]
+  rv -.->|feedback item → In review| fbk
+  orj -.->|feedback item → In review| fbk
 ```
 
 ### 4. Backups
@@ -82,6 +93,7 @@ severity and quiet hours. The full table is in the README "Alert types and defau
 | --- | --- | --- |
 | `site_down`, `site_exposed` | Owners always + subscribers | Fix now (critical; repeats hourly) |
 | `autofix_awaiting_approval` | Owners always (reminder every 24 h) | Approve or reject the fix |
+| `autofix_feedback_closed` | Owners always (quiet hours respected) | The feedback was closed while its fix is under way: usually Reject |
 | `autofix_budget_paused` | Owners always, ignores quiet hours | Approve more spend, or wait for next month |
 | `issue_assigned` | Only the assignee | Work the issue |
 | `issue_critical` | Owners always | Triage |
@@ -120,6 +132,7 @@ State changes need `X-Yondr-Ops: 1` and Ops' own `Origin`.
 | Issues | `src/issues.js` |
 | Auto-fix triage and classifier | `src/triage.js`, `src/classify.js` |
 | Owner approval | `src/approval.js` |
+| Feedback ↔ auto-fix (cancel, mark, update the item) | `src/feedbackloop.js` |
 | Watch, verify, automatic revert | `src/verify.js`, `src/autofix.js`, `src/github.js` |
 | Spending | `src/budget.js` |
 | Backups, drill, offsite | `src/backups.js`, `src/drill.js`, `src/offsite.js`, `src/daily.js` |
@@ -141,8 +154,6 @@ State changes need `X-Yondr-Ops: 1` and Ops' own `Origin`.
 
 - **Auto-fix only reaches the websites.** Only website V1 and V2 have the workflows; bugs in every other portal are
   *triaged* to a person. The Asset Library has no project mapping at all.
-- **No loop back to Feedback.** A verified, rejected or reverted fix doesn't change the feedback item's status, and a
-  feedback item marked *Won't do* doesn't stop a queued fix.
 - **Every fix waits for an owner**, including critical ones; a single owner away means fixes queue up (reminders every
   24 hours, never timed out).
 - **Issues and feedback are two lists.** An issue is created from a feedback item by hand, by number.

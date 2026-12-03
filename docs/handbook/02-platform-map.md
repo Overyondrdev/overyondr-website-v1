@@ -22,6 +22,7 @@ Everything runs on **Cloudflare** (one account, `3fac6c19097c5692e17198cffa81808
 | `cards.overyondrdev.com` | Christmas Card Request (seasonal) | `yondr-christmas-cards` | `christmass-cards` | Workers Builds on merge |
 | `staging-cards.overyondrdev.com` | Christmas cards **staging twin**: fictional people and clients, red STAGING ribbon, open/closed/retired switch | `yondr-christmas-cards-staging` | `christmass-cards` | `npm run deploy:staging` |
 | `feedback.overyondrdev.com` | Feedback tool: widget (on the website, Marketing Requests, Ad Campaigns, Asset Library and Christmas cards staff pages), API, admin dashboard | `yondr-feedback` | `yondr-feedback` | `npm run deploy` |
+| `staging-feedback.overyondrdev.com` | Feedback tool **staging twin**: fictional people and feedback, test page with the widget, red STAGING ribbon, emails in an Outbox, nothing sent to Ops; answers only `staging-*` portals | `yondr-feedback-staging` | `yondr-feedback` | `npm run deploy:staging` |
 | `ops.overyondrdev.com` | Yondr Ops: monitoring, alerts, backups, issues, auto-fix | `yondr-ops` | `yondr-ops` | `npm run deploy` |
 
 **V1 and V2 are completely separate** (owner decision): different designers, different repositories, different

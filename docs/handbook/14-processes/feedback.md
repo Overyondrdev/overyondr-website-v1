@@ -1,7 +1,8 @@
 # Feedback: process map
 
 `feedback.overyondrdev.com` (widget on other sites, dashboard at `/admin`) · repo `Overyondrdev/yondr-feedback` ·
-checked against `main` at `2ad31a1` (3 Dec 2026).
+checked against `main` at `0f0bd6a` (3 Dec 2026). Staging twin: `staging-feedback.overyondrdev.com` (fictional data,
+test page with the widget, emails in an Outbox, nothing sent to Ops; e2e tests in `e2e/`).
 
 ## Purpose and who uses it
 
@@ -24,15 +25,20 @@ Ops for auto-fix triage.
 
 1. **Send** (staff, in the widget). Type: bug, design, content, idea, question, praise or other. Priority: low,
    normal, high or critical. Status starts at **New**. Up to 6 screenshots.
-2. **Report to Ops** (automatic, if `OPS_INGEST_TOKEN` is set): every new item, and every change of **type or
-   priority**, is sent to Ops (`/api/autofix/feedback`) with personal data removed. An item created as, or raised to,
+2. **Report to Ops** (automatic, if `OPS_INGEST_TOKEN` is set): every new item, every change of **type or
+   priority**, and every **close** (Done / Won't do), **reopen** or **delete** is sent to Ops (`/api/autofix/feedback`)
+   with personal data removed. Closing or deleting stops a queued auto-fix (or tells the owners about one under way). An item created as, or raised to,
    **critical** also raises a `feedback_critical` alert in Ops. Ops decides what happens (see [Yondr Ops](yondr-ops.md)).
 3. **While New**, the author can edit the message, title, type and priority, or withdraw it (deleted).
 4. **Triage** (admins, dashboard): set status, priority, type, topic, assignee and tags; comment publicly or add
    internal notes. Statuses: **New → In review (`reviewing`) → Agreed → Planned → Done**, or **Won't do**. Any status
    can be set from any other; the server doesn't enforce an order.
-5. **Author follows up** in the widget's *My feedback* tab: public comments and status changes show there.
-6. Admins can open an Ops issue from an item (in Ops, "From feedback item"). The dashboard links each item to its
+5. **Author follows up** in the widget's *My feedback* tab: public comments and status changes show there, and the
+   author is **emailed** about them (at most one email per item per hour; *Email me about my feedback*, on by default).
+6. **Ops closes the loop**: when an automatic fix is verified, the item becomes **Done** with "Fixed automatically —
+   live since <date>"; when it is reverted or rejected, it goes back to **In review** with a comment (an item marked
+   Won't do keeps its status; internal note). Actor `yondr-ops`.
+7. Admins can open an Ops issue from an item (in Ops, "From feedback item"). The dashboard links each item to its
    auto-fix entry in Ops.
 
 ```mermaid
@@ -46,6 +52,9 @@ flowchart LR
   rv -->|admin| wd([Won't do])
   n -.->|created, or type/priority changed| ops[Yondr Ops triage]
   n -.->|critical| al[feedback_critical alert]
+  wd -.->|closed: cancel queued fix| ops
+  ops -.->|fix verified| dn
+  ops -.->|fix reverted or rejected| rv
 ```
 
 (Admins can move an item between any two statuses; the chart shows the intended path.)
@@ -54,8 +63,9 @@ flowchart LR
 
 - **Ops** is told about new items and type/priority changes (server to server), and raises `feedback_critical` to
   its subscribers for critical items.
-- **The author is not emailed.** Replies and status changes appear in the widget's *My feedback* tab next time they
-  open it.
+- **The author is emailed** (from feedback@overyondrdev.com, Resend) when someone else replies publicly or changes the
+  status: at most one email per item per hour, nothing for their own changes, opt-out in *My feedback*. **Off until the
+  owner sets `RESEND_API_KEY`** on the Worker; on staging, emails go to the Outbox.
 - **Admins are not emailed** about new feedback by this tool; they see it in the dashboard.
 - **The assignee field is free text** and nobody is notified about it.
 
@@ -68,7 +78,9 @@ flowchart LR
 | Edit message, title, type, priority | own, while New | any | any |
 | Change status, topic, assignee, tags | – | yes | yes |
 | Withdraw (delete) an item | own, while New | any | any |
-| Comment / vote | own items | any | any |
+| Comment / vote | own items (+1 on others' items when the setting below is on) | any | any |
+| See others' feedback on the same page (names, no emails) | when *Staff can see everyone's feedback on a page* is on | yes | yes |
+| Change settings | – | – (sees them) | yes |
 | Internal notes, activity log, votes of others | – | yes | yes |
 | Stats, AI summary, export, browser-error list | – | yes | yes |
 | Add or remove admins | – | yes (not self) | yes |
@@ -82,6 +94,10 @@ State changes need `X-Yondr-Feedback: 1` and an allowed `Origin` (`*.overyondrde
 | --- | --- |
 | Statuses, types, priorities, visibility (`canSee`), what each person may edit, admin rules (`adminChangeProblem`) | `src/api.js` |
 | What is sent to Ops and when (`opsCallsFor`), redaction | `src/ops.js` |
+| What Ops may change (`/api/ops/*`: verified → Done, reverted/rejected → In review) | `src/opsync.js` |
+| Emails to authors (one per item per hour, opt-out) | `src/notify.js` |
+| Settings (`page_visibility`), names for "On this page" | `src/settings.js`, `src/people.js` |
+| Staging twin (test sign-in, reset, Outbox, test page) | `src/staging.js`, `e2e/` |
 | Browser errors | `src/client-errors.js` |
 | Who is admin | `src/auth.js` |
 | CORS and CSRF | `src/http.js` |
@@ -99,12 +115,9 @@ State changes need `X-Yondr-Feedback: 1` and an allowed `Origin` (`*.overyondrde
 
 ## Known gaps and friction
 
-- **Staff only see their own feedback**, so they can't see whether something was already reported, and votes ("Most
-  agreed") can only come from the author and admins.
-- **No notifications to authors or admins.** Status changes and replies wait in the widget; new feedback waits in the
-  dashboard.
-- **Status changes aren't sent to Ops.** Marking an item *Won't do* doesn't stop a queued auto-fix, and a verified
-  auto-fix doesn't mark the item *Done*; someone has to update both.
+- **Staff only see their own feedback by default.** The owner setting *Staff can see everyone's feedback on a page*
+  (off) adds the widget's *On this page* tab with +1; until it is on, duplicates are likely.
+- **Admins are not emailed about new feedback**; it waits in the dashboard. Author emails need the Resend key.
 - **The assignee is free text** with no notification; Ops issues have real assignment.
 - **The widget isn't on the Asset Library**, so feedback about it has no channel.
 - **Admins can hard-delete** any item (screenshots, comments and votes go too; the activity log keeps a short excerpt).
