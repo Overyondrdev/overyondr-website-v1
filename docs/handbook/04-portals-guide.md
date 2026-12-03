@@ -89,7 +89,12 @@ Everything is organised by **campaign** (owner decision, 29 Nov 2026). Harvard S
 Yondr's digital asset management system: the one place for approved **logos, typography and photography**, with
 icons, templates, video, product shots and documents coming.
 
+- **Pick your vertical** (Education, Entertainment or Commercial; or everything) on the first visit, then switch in the
+  header. Logos, fonts and colours are in every vertical. Under the search, **quick types** jump to Logos, Decks,
+  Flyers, Videos, Photography, Social, Fonts and Colours, with counts for your vertical.
 - **Find**: search names, tags, colours and collections; filter by type, background, orientation and format.
+- **Share an asset**: every asset has its own link (`/a/<id>/<name>`) with **Copy link**; it opens the same asset after
+  sign-in. Feedback sent from an asset page is about that asset.
 - **Choose the right asset**: every asset page previews it on brand backgrounds and explains **when to use it and when
   not to**, which backgrounds it suits, colour codes, credits and **usage rights** (photos can carry an expiry date and a
   consent note, e.g. "Contains students"), related assets, and a link to the brand guidelines.

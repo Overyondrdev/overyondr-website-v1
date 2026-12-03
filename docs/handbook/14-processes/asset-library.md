@@ -1,7 +1,7 @@
 # Asset Library: process map
 
 `assets.overyondrdev.com` (staging twin: `staging-assets.overyondrdev.com`) · repo `Overyondrdev/asset-library` · checked
-against `main` at `9fb133f` (3 Dec 2026).
+against `main` at `9fb133f` (3 Dec 2026), plus verticals, quick types and asset links (asset-library#6).
 
 ## Purpose and who uses it
 
@@ -53,6 +53,19 @@ flowchart LR
   p -.->|rights expire: hidden from viewers| x[Expired]
 ```
 
+**Verticals**: every asset is in zero or more of Education, Entertainment and Commercial (`assets.verticals`). No
+vertical = **universal** (in every vertical), and **logos, fonts and colours are always universal**. People pick a
+vertical on their first visit (kept in the browser and in `?v=` on browse pages; a switcher in the header). Browsing,
+search, collections and the **quick types** under the search (Logos, Decks, Flyers, Videos, Photography, Social, Fonts,
+Colours, with counts) show that vertical plus everything universal. Who sets verticals: the same people who can edit the
+asset (the uploader on their own Draft/Review, Brand admins on anything), on the asset page, in Edit details, in bulk
+edit and on upload (defaulting to the vertical being browsed).
+
+**Links to one asset**: `/a/<id>/<slug>` (older `/a/<id>` links still work). *Copy link* on every asset page and tile.
+Signed out, the link goes through the Yondr sign-in and back to the same asset. Anyone who can't see it (not published,
+rights ended, archived) gets a "This asset isn't available" page. On an asset page the feedback widget is told the
+asset, so feedback items carry it and the feedback admin links back to it (*Open the asset*).
+
 **Requests ("Can't find it?")**: any signed-in person asks for an asset (what, details, type, needed by). Brand admins
 see all requests and set the status (open → in progress → done / declined), a response, optionally the asset that
 answers it and the Marketing Requests ref (`MR-…`) if it went there. The requester sees their own requests and the
@@ -91,6 +104,7 @@ Every change is also in the audit log.
 | Submit / withdraw | – | own | yes | yes |
 | Approve, return, unpublish, archive, restore | – | – | yes (approve only from In review when review is required) | yes |
 | Feature or order assets | – | – | yes | yes |
+| Set an asset's verticals | – | own Draft/Review | any | any |
 | Create a collection / change a collection | – / – | yes / – | yes / yes | yes / yes |
 | Answer requests, Insights, People & roles | – | – | yes | yes |
 | Add, change or remove an owner | – | – | – | yes |
@@ -102,6 +116,7 @@ Every change is also in the audit log.
 | --- | --- |
 | Roles and owners | `src/auth.js` |
 | Visibility (`canSee`), editing (`canEdit`), `TRANSITIONS`, versions, extra files, bulk | `src/assets.js` |
+| Verticals (universal rule), quick types, brand palette, asset links | `public/js/verticals.js` (used by the page and `src/assets.js`) |
 | Collections, requests (`REQ_STATUSES`, `marketingRequestUrl`), Insights, roles | `src/library.js` |
 | Notifications, daily rights-expiry job | `src/notify.js`, `src/daily.js` |
 | *Require review before publishing* | `src/settings.js` (`require_review`), `src/assets.js` (`transition`, `createAsset`) |
@@ -123,6 +138,8 @@ Every change is also in the audit log.
 
 - **Email is off until the owner adds the Resend key** (`RESEND_API_KEY` on `yondr-asset-library`); until then nobody is
   told anything outside the app. Work inboxes may also need `overyondrdev.com` on Gmail's approved-senders list.
+- **Existing assets have no vertical** (universal). Photos, decks, flyers and social posts added later need their
+  verticals set, or they show in every vertical. Colours' CMYK and Pantone values aren't recorded yet (HEX/RGB only).
 - **Review is optional by default.** A Brand admin can publish straight from Draft unless the owner turns on
   *Require review before publishing*.
 - **Requests aren't forwarded automatically to Marketing Requests**: people follow a link and start a new request
