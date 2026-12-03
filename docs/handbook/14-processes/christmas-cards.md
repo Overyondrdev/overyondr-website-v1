@@ -1,6 +1,6 @@
 # Christmas Card Request: process map
 
-`cards.overyondrdev.com` · repo `Overyondrdev/christmass-cards` · checked against `main` after the staging twin, owners and archive change (3 Dec 2026). Staging twin:
+`cards.overyondrdev.com` · repo `Overyondrdev/christmass-cards` · checked against `main` after the Gmail drafts change (christmass-cards PR #17, 3 Dec 2026). Staging twin:
 `staging-cards.overyondrdev.com` (fictional data; README "Staging").
 Seasonal and live: avoid anything that signs people out or loses data.
 
@@ -41,8 +41,13 @@ Recipients (clients) are customers, not users. They never sign in.
 6. **Close.** Registration closes when the closing time passes, or when an admin ticks *Close the list*. Staff can no
    longer add, change or delete (API 403); their home page becomes the closed page with **Send the digital card**.
    Admins keep full access.
-7. **Send the digital card** (staff). They copy the card (GIF, link and message) into their own email, or copy the link,
-   or download the GIF/MP4. The public card at `/holiday` needs no sign-in and holds no data.
+7. **Send the digital card** (staff), from their own Gmail: **pick a client** (own list; fills first name and email) →
+   **Save as Gmail draft** (the full card as a draft in their own Gmail; needs `GOOGLE_GMAIL_CLIENT_ID`) or **Open
+   Gmail** (a pre-filled new message: To, subject, plain-text message with the card link; works without setup) →
+   send from Gmail. **Send to many**: tick clients and/or paste addresses → one personalised draft each (≤ 200 per run,
+   ~2/s) or one BCC draft. Admins do the same for any filtered admin list (*Send the card to these*). Also *Copy
+   card*, *Copy link*, GIF/MP4 downloads. The Google token (gmail.compose) stays in the browser; the app stores and
+   sends nothing. The public card at `/holiday` needs no sign-in and holds no data.
 8. **Retire.** After the holidays an admin ticks *Retire the digital card*: `/holiday` answers "this card has ended"
    (410) and the staff home just says the list is closed. Admin, exports and data keep working. Unticking brings the
    card back. Data is never deleted (Ops backs it up nightly).
@@ -66,7 +71,9 @@ flowchart LR
 
 ## Who is told, and what needs action
 
-**The app sends nothing.** There is no email, in-app or Slack notification. The "Email <name>" button prepares a
+**The app sends nothing.** There is no email, in-app or Slack notification. Gmail drafts of the digital card are
+created by the person's own browser in their own Gmail (Google Identity Services + Gmail API, scope `gmail.compose`);
+they send them themselves. The "Email <name>" button prepares a
 message for an admin to copy and send from their own mail; the digital card is likewise sent by each person from their
 own email. Staff see the deadline and closing status on the page.
 
@@ -86,6 +93,7 @@ My list, Admin list & filters, Digital card); never the public card `/holiday`.
 | Settings (deadline, closing time, close, retire, message, departments) | – | – | yes |
 | See the admins and their change log | – | – | yes |
 | Add / remove an admin; make / unmake an owner | – | – | **owners only** (not self; at least one owner always remains) |
+| Send the card: client picker, Gmail drafts, Send to many | own clients | own clients | own, or any filtered admin list |
 | See the public card `/holiday` | anyone, no sign-in | | |
 
 Changes need a same-origin request (the Worker blocks cross-origin `Origin` headers).
@@ -100,6 +108,7 @@ Changes need a same-origin request (the Worker blocks cross-origin `Origin` head
 | What `/`, `/list`, `/admin`, `/closed-preview` show; the public card and retire | `src/index.js`, `src/holiday.js` |
 | Admin filters, needs-verification rule, the prepared message (`verifyMessage`) | `public/admin-filters.js` |
 | Database | `src/schema.js` (additive only, then `npm run schema`) |
+| Sending the card from Gmail: compose link, MIME drafts, address parsing, draft runner; Google token; CSP | `public/gmail.js`, `public/gmail-auth.js`, `public/closed.js`, `withGmailCsp` in `src/index.js` |
 | Staging twin (test sign-in, reset, open/closed/retired switch) | `src/staging.js`, `src/test-people.js`, `e2e/` |
 
 ## How to change this process
@@ -107,10 +116,11 @@ Changes need a same-origin request (the Worker blocks cross-origin `Origin` head
 1. Closing/retire rules: `settings()` and the closed check at the top of `handleApi` in `src/api.js`; pages in
    `src/index.js`. Address statuses: `storedStatus` in `src/api.js` and `src/address.js`.
 2. Tests: `test/holiday.test.mjs` (closing, retire, admin access while closed), `test/access.test.mjs` (owners,
-   archive), `test/staging.test.mjs`, `test/address.test.mjs`, `test/admin-filters.test.mjs`, `test/signin.test.mjs`.
+   archive), `test/staging.test.mjs`, `test/address.test.mjs`, `test/admin-filters.test.mjs`, `test/signin.test.mjs`,
+   `test/gmail.test.mjs` (addresses, compose link, MIME, drafts, CSP).
    Run `npm run verify`.
 3. Staging first: `npm run deploy:staging`, then the end-to-end tests (`e2e/`: open, admin, closed, retired, public
-   card, permissions); switch staging between open / closed / retired on its Staging tools page. Update the README and
+   card, permissions, Gmail with Google mocked); switch staging between open / closed / retired on its Staging tools page. Update the README and
    this map in the same PR.
 
 ## Known gaps and friction
@@ -120,4 +130,7 @@ Changes need a same-origin request (the Worker blocks cross-origin `Origin` head
 - **Two dates.** The *Deadline shown to staff (doesn't close the list)* is display-only; only *Registration closes
   at* (or *Close the list now*) actually closes. Settings shows both side by side; retiring the card also counts as
   closed.
+- **Gmail drafts need a one-time Google setup** (owner): Gmail API enabled, `gmail.compose` on the consent screen
+  and a Web OAuth client in project `overyondrdev-sign-in` (origins cards. and staging-cards.overyondrdev.com), then
+  `GOOGLE_GMAIL_CLIENT_ID` in `wrangler.jsonc`. Until then only *Open Gmail* (plain text + card link) and *Copy card*.
 - **The admin list is separate** from the Feedback/Ops admin list and from every other portal's roles.
