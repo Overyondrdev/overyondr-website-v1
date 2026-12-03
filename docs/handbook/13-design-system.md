@@ -147,18 +147,19 @@ Bottom centre, fixed, max 480–520 px wide, forest background, off-white text, 
 - **No clipped text and no sideways scroll**: headings, labels and buttons either fit or end in an ellipsis with the
   full text available (title or accessible name); wide tables scroll inside their own box (`position: relative` on the
   scroll box keeps visually hidden headers inside it).
-- **Checked automatically**: the Asset Library's staging end-to-end tests run a layout check on the key pages at 375,
-  768 and 1280 px (`e2e/layout.mjs` in asset-library: no horizontal scroll, no text on a preview inside a card, no
-  clipped headings or labels, nothing important under the feedback tab). It has no app imports, so other portals can
-  copy it into their Playwright suites.
-  Where it runs: Asset Library, ad library (viewer, editor and admin) and feedback tool (the admin, and the widget's
-  tab, panel, toolbar and tour inside its Shadow DOM via `root: '#yondr-feedback'`) in their staging e2e suites
-  (`e2e/layout.spec.mjs`; ads and feedback use this repository's `scripts/layout.mjs` with `@playwright/test`); Marketing
-  Requests (requester and owner pages, every brief step) and Christmas Cards (open and closed seasons, admin, and the
-  public `/holiday` card at each stage) in their staging e2e suites (`e2e/layout.spec.mjs`, `e2e/08-layout.spec.mjs`),
-  with a fifth check, *spill*: nothing sticks out of its card or board column; Dev Portal and sign-in pages
-  (overyondr-website-v1 `npm run check:layout`) and Ops (yondr-ops `npm run check:layout`, local dev): both a copy
-  without `@playwright/test` driven by a global Playwright, so no new dependency, run by hand before a UI change.
+- **Checked automatically**: a layout check measures the rendered page at phone, tablet and desktop widths and fails
+  on five problems: horizontal scroll, text on a preview inside a card, clipped headings/labels/buttons, something
+  important under the feedback tab, and *spill* (something sticking out of its card or board column). **The canonical
+  helper is overyondr-website-v1 `scripts/layout.mjs`** (no app imports, no dependencies; `root: '#yondr-feedback'`
+  checks inside the widget's Shadow DOM). Every other repository keeps a **byte-identical copy** (yondr-ops
+  `scripts/layout.mjs`; asset-library, digital-ads-portal, yondr-feedback, marketing-request-portal and
+  christmass-cards `e2e/layout.mjs`): change it here first, then copy it unchanged.
+  Where it runs: Asset Library, ad library (viewer, editor and admin), feedback tool (the admin, and the widget's tab,
+  panel, toolbar and tour), Marketing Requests (requester and owner pages, every brief step) and Christmas Cards (open
+  and closed seasons, admin, and the public `/holiday` card at each stage) in their staging e2e suites
+  (`e2e/layout.spec.mjs`, `e2e/08-layout.spec.mjs`); Dev Portal and sign-in pages (overyondr-website-v1
+  `npm run check:layout`) and Ops (yondr-ops `npm run check:layout`, local dev), driven by a global Playwright, so no
+  new dependency, run by hand before a UI change.
 
 ## Where each tool implements it
 
