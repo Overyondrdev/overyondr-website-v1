@@ -133,6 +133,7 @@ revoked without touching the others. Don't add Cloudflare Email Service (`send_e
 | --- | --- | --- | --- |
 | `marketing@overyondrdev.com` ("Yondr Marketing") | marketing requests notifications | **Resend** (secret `RESEND_API_KEY`, `EMAIL_ENABLED` on) | No inbox: most emails reply to the person who acted. |
 | `alerts@overyondrdev.com` ("Yondr Ops") | ops alerts and digests | **Resend** (secret `RESEND_API_KEY` on `yondr-ops`) | No inbox. |
+| `ads@overyondrdev.com` ("Yondr Ad Library") | ad library review emails and the daily review reminder | **Resend** (secret `RESEND_API_KEY` on `yondr-ad-portal`; nothing is sent until it is set) | No inbox: replies go to the person who acted. Needs the Gmail approved-senders exception like `alerts@`/`marketing@`. |
 | `cards@overyondrdev.com` | Christmas cards | Cloudflare Email Service today → **moving to Resend** (cards repo) | The `cf-bounce` records can go once cards has moved (ask first: DNS). |
 
 `overyondrdev.com` has DMARC `p=reject`; Resend's DKIM (`resend._domainkey`) satisfies it.
