@@ -12,7 +12,8 @@
 | Every site answers a signed-out visit with the sign-in page (never content) | 5 min | `site_exposed` (critical) / `site_down` |
 | `auth` sign-in page, feedback widget, APIs answer as expected | 5 min | `site_down` |
 | overyondr.com still Squarespace (until cutover) | 5 min | `config_drift` |
-| Server errors per Worker (> 2 % warning, > 10 % high, ≥ 20 requests); browser error spikes; a deploy that makes things worse | 5 min | `error_rate`, `client_errors_spike`, `deploy_regression` |
+| Server errors per Worker: real 5xx answers (handled 500s too, from Workers Observability) plus crashes. Alerts on **2 or more in 15 minutes whatever the traffic**, a new one in two runs in a row, or > 2 % of ≥ 20 requests (high above 10 %); staging Workers show but never page. Browser error spikes; a deploy that makes things worse | 5 min | `error_rate`, `client_errors_spike`, `deploy_regression` |
+| **Deep checks**: each portal's database answers within 5 s (read-only `SELECT 1` for every portal database, the feedback tool's 5-minute Ops call; Asset Library's token-only usage endpoint once its read token is set) | 5 min | `site_down` (high) |
 | Latest deploy of `main` per Worker succeeded | 5 min | `deploy_failed` |
 | Cloudflare Access: every site in a Bypass rule; **no seat-costing Access rule anywhere**; seats in use | hourly / daily | `config_drift` (seat rule = high), `access_seats_used` |
 | Inventory: Workers, D1, KV, R2 match the expected list | hourly | config drift |
@@ -27,7 +28,7 @@ Ops alerts **on change** (and again when resolved). Critical problems re-alert h
 
 - Admins add people on **Alerts** and choose per person: alert types, **email** (Resend) and/or **Slack**, minimum
   severity and quiet hours.
-- **Owners always get** `site_down`, `site_exposed`, rollback, restore-drill failures, expiring keys, critical issues
+- **Owners always get** `site_down`, `site_exposed`, server errors (`error_rate`; their quiet hours apply; never for staging), rollback, restore-drill failures, expiring keys, critical issues
   and auto-fix budget alerts, and the Monday **weekly digest** (backups and ideas; their quiet hours apply). Critical
   alerts ignore quiet hours.
 - Owners may add an **outside address** (e.g. a personal Gmail for testing, while work mail filters are sorted out).
