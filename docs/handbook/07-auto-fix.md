@@ -3,6 +3,9 @@
 Auto-fix lets Yondr Ops fix **objective bugs** reported through the feedback tool automatically: a Claude agent
 writes the fix, it goes through a pull request with every check, **waits for the owner's approval in Ops**, deploys,
 is verified, and is **reverted automatically** if anything breaks. **It is off until the owner switches it on** (Ops → Settings).
+Since 4 Dec 2026 an **owner** can also send **any** feedback item to the same builder with **Implement** in the feedback
+dashboard (see [Owner decisions](#owner-decisions-implement-deny-later-reject)), and every item gets a
+[**Still valid?**](#still-valid) check.
 
 ## The owner's rules
 
@@ -56,6 +59,74 @@ the item triages a cancelled fix again.
 Only the ops GitHub account (org variable `AUTOFIX_ACTORS`) can start a fix. A dedicated robot account
 (`yondr-ops-bot`) is planned, so it isn't tied to a person.
 
+## Owner decisions: Implement, Deny, Later, Reject
+
+> "as an owner I need the ability to have the system implement feedback from the feedback widget, deny feedback, leave
+> it for later, and reject feedback. The implementation needs to be seamless. If the feedback is ambiguous then the owner
+> should be prompted with questions t make it perfect." (owner, 4 Dec 2026)
+
+Owners see four buttons on every feedback item waiting for a decision, in the Inbox and on the item: **Implement**,
+**Later**, **Deny**, **Reject**. Admins and staff don't (the feedback tool refuses them too).
+
+| Button | The item becomes | The author |
+| --- | --- | --- |
+| **Implement** | Implementing → Done when it's live | hears when it's live |
+| **Deny** ("we won't do this") | Denied, with an optional reason they can read | a kind email |
+| **Later** | parked, out of the active queue; optional *remind me on* date (Ops reminds the owners that day) | nothing |
+| **Reject** (duplicate, spam, not an issue, can't reproduce, other) | Rejected | a kind reply for the reason |
+
+Automatic triage is unchanged: **on its own, Ops still only ever fixes objective bugs.** Only an owner's explicit
+Implement sends other items (design, copy, ideas) to the builder, with the same guardrails, budget and approval.
+
+```text
+Owner clicks Implement on the item (feedback dashboard)
+  │
+  ├─ Still valid? (below) ─ already fixed ──► Already fixed, nothing is built
+  │                        └ page changed ──► "Implement anyway?"
+  ├─ Ambiguity check (Workers AI in Ops): unclear ──► 1–4 short questions on the item, multiple choice + own words,
+  │                                                    "What I'd build" to confirm. No issue yet. Owner answers → again
+  ├─ Needs sign-in / Worker / config / CI / dependencies, or the repository has no builder
+  │      ──► "This needs a change the automatic builder can't make. Send it to the team instead?" → a normal issue
+  ├─ Builder switched off ──► said plainly    Budget paused ──► queued until an owner approves more spend
+  ▼
+GitHub issue with the owner's brief (no names, no emails) + label autofix → the repository's builder → pull request
+  → guard → Ops: "ready for your approval" (alert with the change summary and a link to the change)
+  → owner: Approve and publish / Reject in Ops (unchanged: nothing goes live without it)
+  → merged, deployed, verified (or reverted) → the feedback item is Done, the author is told
+```
+
+On the item the owner sees live progress: **Queued → Building → Ready for your approval → Publishing → Live**, with
+**Review and approve in Ops** at the approval step and the cost estimate (about $2 a run, and this month's spend). A
+build that fails goes back to **Planned** for a person.
+
+![Implement: the questions on the item](images/feedback-implement-questions.png)
+![Implement: ready for your approval](images/feedback-implement-progress.png)
+
+**Which repositories can be built automatically:** the website V1 (with the Dev Portal) and V2, which have the auto-fix
+workflows. Anything else (ad library, Asset Library, Marketing Requests, Christmas cards, the feedback tool, Ops) gets
+"Send it to the team instead?" and a normal issue. Non-bug requests need the workflow update that lets the builder read
+the owner-request marker (owner review: changes to `.github/` go through the owner); until it is merged, Ops offers to
+send those to the team.
+
+## Still valid?
+
+> "the tool needs to check that the feedback is still valid. Sometimes people will leave feedback and it might have been
+> implemented or changed before the feedback can be implemented. A Check needs to happen so we can know if it's still
+> valid or not. If it's clearly been fixed then the feedback listing needs to not be valid for review any longer"
+> (owner, 4 Dec 2026)
+
+- **When:** before every Implement, on demand (**Check again** on the item), and daily in Ops for open items whose
+  repository changed since they were left (at most 8 a day).
+- **How:** Ops reads the repository's history since the feedback was left (commits touching that page), the page's
+  current source (the sites need sign-in, so the source in GitHub stands in for the live page; never anyone's session),
+  fixes that went live for the same item and other Done feedback on the same page. Workers AI reads the evidence;
+  personal details are removed first.
+- **Result:** **Fixed** (clear evidence, e.g. "the heading now reads X; changed in #12 on 28 Nov"), **Changed** (the page
+  changed; the owner decides), **Still valid** or **Can't tell**, with the evidence and the time it was checked.
+- **Conservative:** only a clear Fixed moves an item out of review, to **Already fixed** (never deleted; its own filter;
+  **Reopen** if the check was wrong). The author gets "This was already fixed. Thanks!". A waiting automatic fix for it is
+  cancelled (nothing is done on GitHub). Changed and Can't tell stay in review, flagged.
+
 ## Spending limits
 
 Auto-fix uses a pay-per-use Claude API key.
@@ -73,7 +144,8 @@ personal details stay private**:
 - **Sent:** the bug's text, the page and asset, and the type and priority.
 - **Removed first, twice** (in Feedback and again in Ops): emails, phone numbers, street addresses and postcodes,
   secrets in URLs and tokens.
-- **Never sent:** who reported it, assignees, voters, commenters, any name, or the screenshots themselves.
+- **Never sent:** who reported it, assignees, voters, commenters, any name, or the screenshots themselves. For an
+  owner's Implement, the owner's answers are redacted too, and the issue says "an owner", never who.
 - The widget warns people reporting a bug not to include personal or confidential details.
 
 ## Switching it on (owner)

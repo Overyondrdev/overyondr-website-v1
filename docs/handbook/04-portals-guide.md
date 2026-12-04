@@ -156,6 +156,12 @@ icons, templates, video, product shots and documents coming.
 - **Themes & summary** groups similar feedback. **Errors** shows browser errors the pages reported.
 - Assign an **Owner** (anyone in the directory), set status and priority, and mark bugs objective or subjective
   ([Auto-fix](07-auto-fix.md)).
+- **Owners decide** on each item with four buttons: **Implement** (the system builds it, asking short questions first
+  if it's unclear; you approve the change in Ops), **Deny** (we won't do this; a kind note to the author), **Later**
+  (parked, with a reminder date) and **Reject** (duplicate, spam, not an issue, can't reproduce). Filters: Open, New,
+  Later, Implementing, Done, Denied, Rejected, Already fixed ([07](07-auto-fix.md#owner-decisions-implement-deny-later-reject)).
+- **Still valid?** on each item: Fixed / Changed / Still valid / Can't tell, with evidence; clearly fixed items move to
+  **Already fixed** ([07](07-auto-fix.md#still-valid)).
 - **People & access**: the one admin list for Feedback **and** Ops (owners and admins).
 
 ## Yondr Ops (ops.overyondrdev.com), admins

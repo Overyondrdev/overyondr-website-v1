@@ -159,6 +159,12 @@ V1 and V2 must not be confused: V2 is on its way to becoming the public main web
   Christmas-card addresses are **kept**, by owner decision; owner-only downloads).
 - **Until email/Slack are connected**: an hourly Claude scheduled task checks every host and pushes to the owner's phone
   only when something fails. Retire it once Ops alerts are delivering.
+- **Owner decisions on feedback (4 Dec 2026):** owners **Implement**, **Deny**, **Later** (reminder date) or **Reject**
+  (duplicate, spam, not an issue, can't reproduce) each item. Implement widens the rule below for that one item: an
+  owner's explicit Implement may send **any** type of feedback to the builder (after a "Still valid?" check and the
+  ambiguity questions), with the same forbidden areas, limits, budget and **owner approval in Ops**; automatic triage
+  still only takes objective bugs. A **"Still valid?"** check closes clearly fixed items as Already fixed (never
+  deleted). Handbook [07](handbook/07-auto-fix.md).
 - **Auto-fix rules (owner):** only feedback of type **bug** can be auto-fixed, and only when it is **objective**
   (verifiable: errors, broken links, a form that fails, broken layout at 375 px, text differing from its source,
   sign-in failures). **Subjective** issues (look, wording, tone, preference), even if marked critical, never auto-fix:
