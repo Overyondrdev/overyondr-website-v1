@@ -4,7 +4,7 @@
 against `main` at `9fb133f` (3 Dec 2026), plus verticals, quick types and asset links (asset-library#6) and the asset
 page rework (Dec 2026: one download panel, management off the asset page, brand guidelines, personal collections, a
 three-section home page under the header), and management by Brand admins with admin access decided by owners
-(asset-library#10).
+(asset-library#10), and drafts open for feedback (asset-library#14).
 
 ## Purpose and who uses it
 
@@ -44,6 +44,15 @@ access**: only owners give, change or remove Brand admin and Owner (a Brand admi
    edit it (Manage asset). **Unpublish** (Brand admin/owner): → Draft.
 6. **Archive** (Brand admin/owner) from Draft, Review or Published → **Archived**. **Restore** (Brand admin/owner) → Draft.
 
+**Drafts open for feedback** (owner's request, Dec 2026; asset-library#14): a Brand admin or owner can share a **Draft**
+with all staff for comments, in Manage asset (*Open for feedback* / *Close for feedback*, audited). It is a flag on the
+draft (`assets.feedback_open`), not a new status. Every signed-in person then sees it in Browse, its quick type, vertical
+and collections with the **Draft** badge; the asset page has a "Draft for review: share your thoughts with the Feedback
+button" banner, shows every page as images, and says **Not approved for use yet** instead of the download panel. Only
+Brand admins, owners and the uploader can download it (enforced in the Worker). Never Featured or "Recently added".
+Publishing it as usual (or submitting or archiving it) ends the flag. First use: the three US Education flyer design
+options (collection "US Education flyer: new design options").
+
 ```mermaid
 flowchart LR
   new[Create: contributor] --> d[Draft]
@@ -61,6 +70,8 @@ flowchart LR
   a -->|restore: Brand admin / owner| d
   p -.->|14 days before: uploader + Brand admins emailed| w[Rights end soon]
   p -.->|rights expire: hidden from viewers| x[Expired]
+  d -.->|open for feedback: Brand admin / owner| f[Draft open for feedback: all staff see and comment, no download]
+  f -->|approve: Brand admin| p
 ```
 
 **Verticals**: every asset is in zero or more of Education, Entertainment and Commercial (`assets.verticals`). No
@@ -122,6 +133,8 @@ Every change is also in the audit log.
 | --- | --- | --- | --- | --- |
 | See published, unexpired assets | yes | yes | yes | yes |
 | See own drafts and items in review | – | yes | all | all |
+| See and comment on drafts open for feedback (no download) | yes | yes | yes (and download) | yes (and download) |
+| Open / close a draft for feedback | – | – | yes | yes |
 | See expired and archived assets | – | – | yes | yes |
 | Download, make a request, see own requests | yes | yes | yes | yes |
 | Create (upload) an asset, import | – | yes | yes | yes |
@@ -145,7 +158,7 @@ Every change is also in the audit log.
 | Rule | File |
 | --- | --- |
 | Roles and owners | `src/auth.js` |
-| Visibility (`canSee`), editing (`canEdit`), managing (`canManage`, setting `owner_only_management`), `TRANSITIONS`, versions, extra files, Featured, bulk | `src/assets.js`, `src/settings.js` |
+| Visibility (`canSee`, `openForFeedback`, `canDownload`), editing (`canEdit`), managing (`canManage`, setting `owner_only_management`), `TRANSITIONS`, versions, extra files, Featured, bulk | `src/assets.js`, `src/settings.js` |
 | Brand guidelines (lookup, owners' editing; seed in `src/guidelines-seed.js`) | `src/guidelines.js` |
 | Personal collections | `src/mine.js` |
 | Download panel per asset kind, Recently added | `public/js/detail.js`, `public/js/rules.js` |
@@ -162,7 +175,8 @@ Every change is also in the audit log.
 
 1. Asset lifecycle: `TRANSITIONS`, `canSee`, `canEdit` in `src/assets.js`. Requests: `REQ_STATUSES` and
    `updateRequest` in `src/library.js`.
-2. Tests: `test/worker.test.js` (roles, visibility, workflow through the Worker), `test/rework.test.js` (owner-only
+2. Tests: `test/worker.test.js` (roles, visibility, workflow through the Worker), `test/feedback-drafts.test.js`
+   (drafts open for feedback), `test/rework.test.js` (owner-only
    management, guidelines, personal collections, Featured, Recently added), `test/notify.test.js` (who is
    told, the review setting, requests), `test/staging.test.js`. Run `npm run check`, `npm test`, `npm run deploy:dry`.
 3. Staging first: `npm run deploy:staging`, then `npm run e2e:staging` (`e2e/journey.spec.mjs`,
