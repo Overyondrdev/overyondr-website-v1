@@ -26,6 +26,10 @@ _Updated 2 December 2026. The daily status report is the live view; this page is
 - **Ad Campaigns staging + server-side rules** (3 Dec 2026): staging twin `staging-ads.overyondrdev.com` with e2e tests
   (12/12 green; key: row 9); viewers now only receive approved ads from the API; *a different person must approve*
   is a setting (off; row 10); deleting an ad, file or placement archives it (admins restore); feedback widget added.
+- **Asset Library asset page rework** (4 Dec 2026): one download panel per asset; versions, extra files and managing
+  assets are owners only (Manage asset; setting *Only owners manage assets*, on); *Brand guidelines* modal per asset
+  (seeded for logos, fonts, colours and photos; "Coming soon" elsewhere; owners add more); personal collections; home is
+  Featured assets, Your collections and Browse assets ([14 → Asset Library](14-processes/asset-library.md)).
 - **Asset Library staging + notifications** (3 Dec 2026): staging twin `staging-assets.overyondrdev.com` with e2e
   tests (11/11 green; key: row 11); email notifications for review, publish/return, requests and rights ending within
   14 days (off until the Resend key is set: row 12); *Require review before publishing* is an owner setting (off; row

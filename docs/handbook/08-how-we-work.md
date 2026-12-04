@@ -81,7 +81,7 @@ its own approvers later (a row here, changed with the owner's agreement).
 | --- | --- | --- | --- |
 | Marketing Requests | `staging-requests.overyondrdev.com` | `e2e-staging.yml` (journey + permissions) | The owner |
 | Ad Campaigns | `staging-ads.overyondrdev.com` | `e2e-staging.yml` (viewer, editors, review, setting, delete/restore, admin, permissions) | The owner |
-| Asset Library | `staging-assets.overyondrdev.com` | `e2e-staging.yml` (viewer download, upload → review → publish, expiry, requests, review setting, permissions) | The owner |
+| Asset Library | `staging-assets.overyondrdev.com` | `e2e-staging.yml` (viewer download, upload → review → publish, expiry, requests, review setting, permissions, download panel, guidelines modal, personal collections, Featured assets, owner-only management, layout) | The owner |
 | Christmas Card Request | `staging-cards.overyondrdev.com` | `e2e-staging.yml` (open, admin, closed, retired, public card, permissions) | The owner |
 | Feedback tool | `staging-feedback.overyondrdev.com` | `e2e-staging.yml` (widget submit, admin triage, My feedback + email, Ops fix, visibility setting + +1, opt-out, permissions) | The owner |
 | Yondr Ops | not yet | not yet | The owner |
