@@ -92,20 +92,24 @@ icons, templates, video, product shots and documents coming.
 - **Pick your vertical** (Education, Entertainment or Commercial; or everything) on the first visit, then switch in the
   header. Logos, fonts and colours are in every vertical. Under the search, **quick types** jump to Logos, Decks,
   Flyers, Videos, Photography, Social, Fonts and Colours, with counts for your vertical.
-- **Find**: search names, tags, colours and collections; filter by type, background, orientation and format.
+- **Home**: **Featured assets** (chosen by Brand admins and owners), **Your collections** (your own sets: *Add to my
+  collection* on any asset or tile; only you see them) and **Browse assets**.
+- **Find**: search names, tags, colours and collections; filter by type, background, orientation, format and
+  **Recently added**; sort by most used, recently added or A–Z.
 - **Share an asset**: every asset has its own link (`/a/<id>/<name>`) with **Copy link**; it opens the same asset after
   sign-in. Feedback sent from an asset page is about that asset.
 - **Choose the right asset**: every asset page previews it on brand backgrounds and explains **when to use it and when
   not to**, which backgrounds it suits, colour codes, credits and **usage rights** (photos can carry an expiry date and a
-  consent note, e.g. "Contains students"), related assets, and a link to the brand guidelines.
-- **Download it right**:
-  - presets (web, social, story, LinkedIn, slide, email, print);
-  - or type the exact width × height, a percentage, or a print size in inches or mm;
-  - pick fit, crop or pad, the format (SVG, PNG, JPG, WebP) and the background, and see the resulting size first;
-  - or **download the original** (TIFF, EPS, AI, PDF).
+  consent note, e.g. "Contains students") and related assets. **Brand guidelines** opens the guidelines for that
+  asset in a window ("Coming soon" where there are none yet).
+- **Download it right**: one download panel with the choices that suit the asset and a plain summary of what you'll
+  get (e.g. "PNG · 2,000 × 472 px · transparent"): logos in PNG, JPG or SVG at a ready size on a transparent or brand
+  background; photos at web, social, slide or your own size; decks and other files as they are, plus any approved
+  alternate (EPS, PDF…); fonts as the family ZIP, a desktop or web font, or the embed code.
 - **Typography**: live type tester, font ZIPs with the OFL licence, web snippet.
-- **Roles**: everyone can browse published assets; **Contributors** upload; **Brand admins** review, approve, archive
-  and see **Insights**. Assets move Draft → In review → Published → Archived, with version history. Nothing is ever
+- **Roles**: everyone can browse published assets; **Contributors** upload; **Brand admins** review, approve and
+  feature assets and see **Insights**; **owners** manage assets (versions, extra files, published assets, archive) and
+  the brand guidelines. Assets move Draft → In review → Published → Archived, with version history. Nothing is ever
   deleted.
 - **Notifications** by email (from `assets@overyondrdev.com`, once the owner adds the Resend key): Brand admins hear
   about new submissions and requests; uploaders when their asset is published or returned (with the note); people who

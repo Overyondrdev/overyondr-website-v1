@@ -1,7 +1,9 @@
 # Asset Library: process map
 
 `assets.overyondrdev.com` (staging twin: `staging-assets.overyondrdev.com`) · repo `Overyondrdev/asset-library` · checked
-against `main` at `9fb133f` (3 Dec 2026), plus verticals, quick types and asset links (asset-library#6).
+against `main` at `9fb133f` (3 Dec 2026), plus verticals, quick types and asset links (asset-library#6) and the asset
+page rework (Dec 2026: one download panel, owner-only management, brand guidelines, personal collections, a three-section
+home page).
 
 ## Purpose and who uses it
 
@@ -12,10 +14,13 @@ approve and publish, and staff can ask for something that isn't there ("Can't fi
 
 | Role | Who | Can |
 | --- | --- | --- |
-| Viewer | Every signed-in person | Browse, search, download, make requests |
-| Contributor | Given by a Brand admin | + upload, edit own drafts, submit, new versions, extra files, create collections |
-| Brand admin (`admin`) | Given by a Brand admin or owner | + approve/publish, return, unpublish, archive/restore, edit any asset, change collections, answer requests, Insights, roles, see Settings |
-| Owner | `OWNER_EMAILS` secret, or a D1 row given by an owner | + change Settings (Cloudflare Images cost cap, *Require review before publishing*), add/change/remove owners |
+| Viewer | Every signed-in person | Browse, search, download, make requests, personal collections |
+| Contributor | Given by a Brand admin | + upload, edit own drafts, submit / withdraw, create curated collections |
+| Brand admin (`admin`) | Given by a Brand admin or owner | + the review queue (edit drafts and items in review, approve/publish, return), feature assets on home, change curated collections, answer requests, Insights, roles, see Settings |
+| Owner | `OWNER_EMAILS` secret, or a D1 row given by an owner | + **Manage asset** (versions, extra files, edit published assets, unpublish, archive/restore), brand guidelines, change Settings (Cloudflare Images cost cap, *Require review before publishing*, *Only owners manage assets*), add/change/remove owners |
+
+**Only owners manage assets** (owner setting `owner_only_management`, **on by default** since Dec 2026): with it off,
+Brand admins edit and archive any asset and uploaders manage their own drafts and items in review, as before.
 
 ## The process
 
@@ -24,15 +29,15 @@ approve and publish, and staff can ask for something that isn't there ("Can't fi
 1. **Create** (contributor+): an asset with a title, type and file. It starts as **Draft**, or **Review** if the
    contributor submits straight away. A Brand admin can create it as **Published**, unless the owner setting
    **Require review before publishing** is on (then it goes to **Review**).
-2. **Edit** while Draft or Review: the creator (contributor) or any Brand admin. New versions and extra files
-   follow the same rule. Old versions are kept and can be restored.
+2. **Edit** while Draft (the creator) or Draft/Review (any Brand admin, the review queue). **New versions and extra
+   files: owners only**, in Manage asset (`/manage/asset/<id>`). Old versions are kept and can be restored.
 3. **Submit** (creator): Draft → **Review**. **Withdraw**: Review → Draft.
 4. **Approve** (Brand admin): Draft or Review → **Published** (needs a file); with **Require review before publishing**
    on, only Review → Published. **Return** (Brand admin): Review → Draft, with an optional note (asked for in a dialog,
    emailed to the uploader).
-5. **Published**: visible to everyone while its rights haven't expired (`rights_expires`). Only Brand admins can edit
-   it. **Unpublish** (Brand admin): → Draft.
-6. **Archive** (Brand admin) from Draft, Review or Published → **Archived**. **Restore** → Draft.
+5. **Published**: visible to everyone while its rights haven't expired (`rights_expires`). Only **owners** edit it
+   (Manage asset). **Unpublish** (owner): → Draft.
+6. **Archive** (owner) from Draft, Review or Published → **Archived**. **Restore** (owner) → Draft.
 
 ```mermaid
 flowchart LR
@@ -44,11 +49,11 @@ flowchart LR
   r -->|return + note: Brand admin| d
   d -->|approve: Brand admin, unless review is required| p[Published]
   r -->|approve: Brand admin| p
-  p -->|unpublish: Brand admin| d
-  d -->|archive: Brand admin| a([Archived])
+  p -->|unpublish: owner| d
+  d -->|archive: owner| a([Archived])
   r --> a
   p --> a
-  a -->|restore: Brand admin| d
+  a -->|restore: owner| d
   p -.->|14 days before: uploader + Brand admins emailed| w[Rights end soon]
   p -.->|rights expire: hidden from viewers| x[Expired]
 ```
@@ -58,13 +63,28 @@ vertical = **universal** (in every vertical), and **logos, fonts and colours are
 vertical on their first visit (kept in the browser and in `?v=` on browse pages; a switcher in the header). Browsing,
 search, collections and the **quick types** under the search (Logos, Decks, Flyers, Videos, Photography, Social, Fonts,
 Colours, with counts) show that vertical plus everything universal. Who sets verticals: the same people who can edit the
-asset (the uploader on their own Draft/Review, Brand admins on anything), on the asset page, in Edit details, in bulk
-edit and on upload (defaulting to the vertical being browsed).
+asset: owners in Manage asset; the uploader (own Draft) and Brand admins (Draft/Review) in Edit details and bulk edit;
+on upload (defaulting to the vertical being browsed). The asset page shows them read-only.
 
 **Links to one asset**: `/a/<id>/<slug>` (older `/a/<id>` links still work). *Copy link* on every asset page and tile.
 Signed out, the link goes through the Yondr sign-in and back to the same asset. Anyone who can't see it (not published,
 rights ended, archived) gets a "This asset isn't available" page. On an asset page the feedback widget is told the
 asset, so feedback items carry it and the feedback admin links back to it (*Open the asset*).
+
+**Asset page**: one download panel with choices that suit the asset (logos: colourway, format PNG/JPG/SVG + approved
+alternates, size, background; photos: format and size; decks, flyers, video: the file and approved alternates; fonts:
+family ZIP, desktop font, web font, embed code), one Download button and a plain summary. Plus *Copy link*, *Add to my
+collection*, *Brand guidelines* (a modal) and, for owners, *Manage*. Drafts and items in review keep their review
+buttons in the status banner.
+
+**Brand guidelines**: D1 `guidelines`, per asset, per curated collection or per asset type; the modal shows the most
+specific level that has any, else "Coming soon". Owners edit them (menu → Brand guidelines, and Manage asset). Seeded
+only from existing material (logos, fonts, colours, photos).
+
+**Home page**: exactly three sections: **Featured assets** (flagged by Brand admins and owners in Review & manage or
+Manage asset), **Your collections** (each person's own, private; *Add to my collection* on asset pages and tile menus),
+**Browse assets** (search, quick types, filters and sort, incl. *Recently added*). The brand team's curated collections
+are no longer on home; `/collections` still works.
 
 **Requests ("Can't find it?")**: any signed-in person asks for an asset (what, details, type, needed by). Brand admins
 see all requests and set the status (open → in progress → done / declined), a response, optionally the asset that
@@ -100,11 +120,15 @@ Every change is also in the audit log.
 | See expired and archived assets | – | – | yes | yes |
 | Download, make a request, see own requests | yes | yes | yes | yes |
 | Create (upload) an asset, import | – | yes | yes | yes |
-| Edit, new version, extra files, restore a version | – | own Draft/Review | any | any |
+| Edit details | – | own Draft | Draft and Review | any |
+| New version, restore a version, extra files, Manage asset | – | – | – | yes |
 | Submit / withdraw | – | own | yes | yes |
-| Approve, return, unpublish, archive, restore | – | – | yes (approve only from In review when review is required) | yes |
-| Feature or order assets | – | – | yes | yes |
-| Set an asset's verticals | – | own Draft/Review | any | any |
+| Approve, return | – | – | yes (approve only from In review when review is required) | yes |
+| Unpublish, archive, restore | – | – | – | yes |
+| Feature assets on home | – | – | yes | yes |
+| Set an asset's verticals | – | own Draft | Draft and Review | any |
+| Brand guidelines: read / change | yes / – | yes / – | yes / – | yes / yes |
+| Personal collections (own only) | yes | yes | yes | yes |
 | Create a collection / change a collection | – / – | yes / – | yes / yes | yes / yes |
 | Answer requests, Insights, People & roles | – | – | yes | yes |
 | Add, change or remove an owner | – | – | – | yes |
@@ -115,7 +139,10 @@ Every change is also in the audit log.
 | Rule | File |
 | --- | --- |
 | Roles and owners | `src/auth.js` |
-| Visibility (`canSee`), editing (`canEdit`), `TRANSITIONS`, versions, extra files, bulk | `src/assets.js` |
+| Visibility (`canSee`), editing (`canEdit`), managing (`canManage`, setting `owner_only_management`), `TRANSITIONS`, versions, extra files, Featured, bulk | `src/assets.js`, `src/settings.js` |
+| Brand guidelines (lookup, owners' editing; seed in `src/guidelines-seed.js`) | `src/guidelines.js` |
+| Personal collections | `src/mine.js` |
+| Download panel per asset kind, Recently added | `public/js/detail.js`, `public/js/rules.js` |
 | Verticals (universal rule), quick types, brand palette, asset links | `public/js/verticals.js` (used by the page and `src/assets.js`) |
 | Collections, requests (`REQ_STATUSES`, `marketingRequestUrl`), Insights, roles | `src/library.js` |
 | Notifications, daily rights-expiry job | `src/notify.js`, `src/daily.js` |
@@ -129,10 +156,11 @@ Every change is also in the audit log.
 
 1. Asset lifecycle: `TRANSITIONS`, `canSee`, `canEdit` in `src/assets.js`. Requests: `REQ_STATUSES` and
    `updateRequest` in `src/library.js`.
-2. Tests: `test/worker.test.js` (roles, visibility, workflow through the Worker), `test/notify.test.js` (who is
+2. Tests: `test/worker.test.js` (roles, visibility, workflow through the Worker), `test/rework.test.js` (owner-only
+   management, guidelines, personal collections, Featured, Recently added), `test/notify.test.js` (who is
    told, the review setting, requests), `test/staging.test.js`. Run `npm run check`, `npm test`, `npm run deploy:dry`.
 3. Staging first: `npm run deploy:staging`, then `npm run e2e:staging` (`e2e/journey.spec.mjs`,
-   `e2e/permissions.spec.mjs`); then update the README, the handbook and this map in the same PR.
+   `e2e/permissions.spec.mjs`, `e2e/rework.spec.mjs`); then update the README, the handbook and this map in the same PR.
 
 ## Known gaps and friction
 
