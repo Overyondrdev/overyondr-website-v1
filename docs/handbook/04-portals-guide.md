@@ -92,7 +92,7 @@ icons, templates, video, product shots and documents coming.
 - **Pick your vertical** (Education, Entertainment or Commercial; or everything) on the first visit, then switch in the
   header. Logos, fonts and colours are in every vertical. Under the search, **quick types** jump to Logos, Decks,
   Flyers, Videos, Photography, Social, Fonts and Colours, with counts for your vertical.
-- **Home**: **Featured assets** (chosen by Brand admins and owners), **Your collections** (your own sets: *Add to my
+- **Home**: the header with the search and quick types, then **Featured assets** (chosen by Brand admins and owners), **Your collections** (your own sets: *Add to my
   collection* on any asset or tile; only you see them) and **Browse assets**.
 - **Find**: search names, tags, colours and collections; filter by type, background, orientation, format and
   **Recently added**; sort by most used, recently added or A–Z.
@@ -108,8 +108,8 @@ icons, templates, video, product shots and documents coming.
   alternate (EPS, PDF…); fonts as the family ZIP, a desktop or web font, or the embed code.
 - **Typography**: live type tester, font ZIPs with the OFL licence, web snippet.
 - **Roles**: everyone can browse published assets; **Contributors** upload; **Brand admins** review, approve and
-  feature assets and see **Insights**; **owners** manage assets (versions, extra files, published assets, archive) and
-  the brand guidelines. Assets move Draft → In review → Published → Archived, with version history. Nothing is ever
+  feature assets, manage them (versions, extra files, published assets, archive; in *Manage*, not on the asset page)
+  and see **Insights**; **owners** decide who is a Brand admin and edit the brand guidelines. Assets move Draft → In review → Published → Archived, with version history. Nothing is ever
   deleted.
 - **Notifications** by email (from `assets@overyondrdev.com`, once the owner adds the Resend key): Brand admins hear
   about new submissions and requests; uploaders when their asset is published or returned (with the note); people who
