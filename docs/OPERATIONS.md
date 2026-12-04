@@ -197,8 +197,9 @@ V1 and V2 must not be confused: V2 is on its way to becoming the public main web
   the feedback tool reports every item to Ops; Ops triages (type, project → repo, objective/subjective by Workers AI,
   where *unsure = subjective*; admins can override with **Mark objective / Mark subjective**) and, for an objective bug,
   opens a GitHub issue labelled `autofix` in the target repo (critical: at once; others: at most 3 an hour, setting).
-  `.github/workflows/autofix.yml` (in this repo and `overyondr-website-v2`; other repos are added later and until then
-  their bugs go to a person) lets Claude edit files and run the build only; a separate step checks the change
+  `.github/workflows/autofix.yml` (in this repo and `overyondr-website-v2`; the portals ads, assets, cards, requests and
+  feedback get it once the owner merges their workflow PRs, 4 Dec 2026; Ops never; until then their bugs go to a person;
+  handbook 07 "Which repositories have the builder") lets Claude edit files and run the build only; a separate step checks the change
   mechanically (no sign-in/`auth/`/`src/worker/`, Wrangler, CI, migrations, dependencies, `_headers`/`_redirects`;
   ≤ 10 files, ≤ 200 lines) and opens the PR; `autofix-guard.yml` checks again and reports the fix to Ops as **waiting
   for approval** (it never turns on auto-merge). After the owner's **Approve and publish** in Ops, Ops turns on
