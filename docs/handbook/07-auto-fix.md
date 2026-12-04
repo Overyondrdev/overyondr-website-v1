@@ -26,8 +26,9 @@ dashboard (see [Owner decisions](#owner-decisions-implement-deny-later-reject)),
 1. Someone reports a bug with the feedback widget.
 2. The feedback tool sends it to Ops. Ops **triages**: type, which project and repository, and objective or subjective
    (Workers AI classifier; admins can override with *Mark objective* / *Mark subjective*).
-3. For an objective bug, Ops opens a GitHub issue labelled `autofix` in the right repository (website V1 or V2 today;
-   other repositories go to a person until they get the workflows).
+3. For an objective bug, Ops opens a GitHub issue labelled `autofix` in the right repository (website V1 and V2; each
+   portal once its workflow is merged, see [Which repositories](#which-repositories-have-the-builder); until then, and
+   always for Ops, a person fixes it).
 4. The `autofix.yml` workflow runs Claude, which may **only edit files and run the build**. A separate step checks the
    change mechanically:
    - **no sign-in code, Worker routing, Wrangler config, CI, migrations, dependencies, `_headers` or `_redirects`**;
@@ -102,11 +103,30 @@ build that fails goes back to **Planned** for a person.
 ![Implement: the questions on the item](images/feedback-implement-questions.png)
 ![Implement: ready for your approval](images/feedback-implement-progress.png)
 
-**Which repositories can be built automatically:** the website V1 (with the Dev Portal) and V2, which have the auto-fix
-workflows. Anything else (ad library, Asset Library, Marketing Requests, Christmas cards, the feedback tool, Ops) gets
-"Send it to the team instead?" and a normal issue. Non-bug requests need the workflow update that lets the builder read
-the owner-request marker (owner review: changes to `.github/` go through the owner); until it is merged, Ops offers to
-send those to the team.
+### Which repositories have the builder
+
+The owner approved the builder for the portals too (4 Dec 2026). Each repository's workflow change goes through the
+owner (`.github/` is owner-reviewed), and **Ops only uses a builder once its workflow is merged** (it checks `main` once
+an hour); until then the item gets "Send it to the team instead?" and a normal issue.
+
+| Repository | Builder | It runs | After the merge | It may never change (besides workflows, dependencies, Wrangler, scripts, migrations/schema, staging, e2e tests) |
+| --- | --- | --- | --- | --- |
+| Website V1 + Dev Portal | yes | build, link check | Workers Builds | `auth/`, the Worker, `_headers`/`_redirects`, Squarespace CSS |
+| Website V2 | yes | build, link check, Prettier | Workers Builds | the Worker (`worker/`) |
+| Ad Campaigns (`digital-ads-portal`) | once its workflow PR is merged | check, tests, bundle | Workers Builds | sign-in, roles, seed data |
+| Asset Library (`asset-library`) | once merged | check, tests, bundle | **someone runs `npm run deploy`**; Ops reminds the owners | sign-in, routing, CSP, CSRF, file sandbox, Images cost cap |
+| Christmas cards (`christmass-cards`) | once merged | verify | Workers Builds | sign-in and its public pages, the address template |
+| Marketing Requests (`marketing-request-portal`) | once merged | check (types, Prettier, tests, bundle) | the Worker's next deployment | sign-in, route gate, CSRF, permissions and roles |
+| Feedback tool (`yondr-feedback`) | once merged | check, tests, bundle | **someone runs `npm run deploy`**; Ops reminds the owners | sign-in, CORS/CSRF, everything that talks to Ops or carries owner decisions, error redaction |
+| Yondr Ops | **never** | — | — | a builder must not change the system that watches and approves it |
+
+For the portals, **staging first** still holds: Approve and publish asks the owner to confirm they tried the fix's
+branch on the portal's staging twin (`npm run deploy:staging` on `autofix/ops-<id>`). Ops verifies against each
+portal's sign-in and database checks; for portals deployed by hand it waits for the deployment (alert
+`autofix_deploy_needed`) and never marks a fix live before it. Each portal needs the org secrets `OPS_INGEST_TOKEN`,
+`ANTHROPIC_API_KEY`, `AUTOFIX_PR_TOKEN` and the variable `AUTOFIX_ACTORS`; without them its workflow does nothing.
+Non-bug requests need the owner-request marker in the workflow (the portals have it from the start; V1 and V2 get it
+with their workflow update).
 
 ## Still valid?
 
