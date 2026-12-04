@@ -48,12 +48,22 @@ Sign-in only proves you're Yondr staff. Each tool has its own roles:
 
 | Tool | Roles | Managed in |
 | --- | --- | --- |
-| Feedback + Ops (one shared admin list) | Owner, Admin; everyone can leave feedback; staff see Ops' Status page | Feedback → **People & access** (Ops → People & permissions changes it through Feedback) |
-| Marketing Requests | Requester, Approver, Marketing team, Admin/Owner | Marketing Requests → **People & routing** (and the roles sheet in Drive) |
-| Ad Campaigns | Viewer, Editor, Admin, Owner | Ad Campaigns → **People** |
-| Christmas cards | Staff (own list), Admin | Christmas cards → **/admin → Admins** |
+| Feedback + Ops (one shared admin list) | Owner, Admin; everyone can leave feedback; staff see Ops' Status page | Feedback → **People & access**, or **Ops → People & roles** |
+| Asset Library | Viewer, Contributor, Brand admin, Owner | Asset Library → **People & roles**, or **Ops → People & roles** |
+| Marketing Requests | Requester, Approver, Marketing team, Marketing lead, Admin/Owner | Marketing Requests → **People & routing** (and the roles sheet in Drive); roles also in **Ops → People & roles** (approvers stay in the portal) |
+| Ad Campaigns | Viewer, Editor, Admin, Owner | Ad Campaigns → **People**, or **Ops → People & roles** |
+| Christmas cards | Staff (own list), Admin, Owner | Christmas cards → **/admin → Admins**, or **Ops → People & roles** |
 
 Owner lists are secrets or database rows, never committed files.
+
+**One place for every portal's roles: Ops → People & roles** (owners only; owner's decision, 4 Dec 2026). Owners see
+everyone's role in every portal and grant or remove them there. **Each portal still enforces its own roles**: Ops sends
+each change to that portal's own `/api/ops/roles` with the owner's own sign-in, so the portal's rules apply (e.g. only
+owners make Brand admins in the Asset Library); Ops never writes another tool's database. Every change is logged in the
+portal ("via Ops") and in the Ops audit log. Nobody can change their own role from Ops, owners set in a portal's
+settings (`OWNER_EMAILS`) can't be changed there, and every portal keeps its last owner or admin. Who may use a portal's
+endpoint is the portal's top role: owners of Feedback, the Asset Library and Christmas cards; admins of Ad Campaigns and
+Marketing Requests (their settings owners are always admins).
 
 **Staging twins** (e.g. `staging-requests.overyondrdev.com`) also accept a **test sign-in** for fictional test people,
 so the automatic tests (and owners trying another role) can act as any role. It works only on staging and production
