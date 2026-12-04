@@ -10,10 +10,10 @@
 | Check | How often | Alert |
 | --- | --- | --- |
 | Every site answers a signed-out visit with the sign-in page (never content) | 5 min | `site_exposed` (critical) / `site_down` |
-| `auth` sign-in page, feedback widget, APIs answer as expected | 5 min | `site_down` |
+| `auth` sign-in page, feedback widget, APIs answer as expected; the people directory API (`auth./api/people`) and the Ops dashboard itself refuse signed-out visitors | 5 min | `site_down` / `site_exposed` |
 | overyondr.com still Squarespace (until cutover) | 5 min | `config_drift` |
 | Server errors per Worker: real 5xx answers (handled 500s too, from Workers Observability) plus crashes. Alerts on **2 or more in 15 minutes whatever the traffic**, a new one in two runs in a row, or > 2 % of ≥ 20 requests (high above 10 %); staging Workers show but never page. Browser error spikes; a deploy that makes things worse | 5 min | `error_rate`, `client_errors_spike`, `deploy_regression` |
-| **Deep checks**: each portal's database answers within 5 s (read-only `SELECT 1` for every portal database, the feedback tool's 5-minute Ops call; Asset Library's token-only usage endpoint once its read token is set) | 5 min | `site_down` (high) |
+| **Deep checks**: each portal's database answers within 5 s, both directly (read-only `SELECT 1` for every portal database, `db:*`) and **through the portal's own Worker** (`deep:*`): `deep:ads`, `deep:requests`, `deep:cards` (token-only `GET /api/ops/health`, `{ ok, db_ms }` only), `deep:assets` (token-only usage endpoint), `deep:feedback` (the feedback tool's 5-minute Ops call). Each token is a pair of Worker secrets with one random value (names in [Rotate a key](09-runbooks.md#rotate-a-key)) | 5 min | `site_down` (high) |
 | Latest deploy of `main` per Worker succeeded | 5 min | `deploy_failed` |
 | Cloudflare Access: every site in a Bypass rule; **no seat-costing Access rule anywhere**; seats in use | hourly / daily | `config_drift` (seat rule = high), `access_seats_used` |
 | Inventory: Workers, D1, KV, R2 match the expected list | hourly | config drift |
