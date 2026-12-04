@@ -31,6 +31,26 @@ const GOOGLE_ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
 let googleKeys = null;
 let googleKeysAt = 0;
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/**
+ * fetch with a time limit, tried again on a network error, a timeout or a 5xx (a passing hiccup at Google or on the
+ * way there). `tries` is 3 for reads; the code exchange gets 2 (a used code is refused by Google with a 400, which
+ * shows the friendly "try again" page, so a repeat can't sign anyone in twice or as someone else).
+ */
+export async function fetchRetry(url, init = {}, { tries = 3, timeoutMs = 8000, wait = sleep, fetchFn = fetch } = {}) {
+  for (let i = 1; ; i++) {
+    try {
+      const res = await fetchFn(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+      if (res.status < 500 || i >= tries) return res;
+      console.warn('google', new URL(url).pathname, res.status, `(try ${i} of ${tries}); retrying`);
+    } catch (e) {
+      if (i >= tries) throw e;
+      console.warn('google', new URL(url).pathname, String(e?.message || e), `(try ${i} of ${tries}); retrying`);
+    }
+    await wait(200 * i * i);
+  }
+}
+
 const domains = (env) =>
   String(env.ALLOWED_EMAIL_DOMAINS || 'overyondr.com')
     .split(',')
@@ -76,10 +96,16 @@ function publicJwk(env) {
 
 async function googleCerts(force = false) {
   if (!force && googleKeys && Date.now() - googleKeysAt < 3600_000) return googleKeys;
-  const res = await fetch(GOOGLE_CERTS);
-  if (!res.ok) throw new Error('google certs ' + res.status);
-  googleKeys = (await res.json()).keys || [];
-  googleKeysAt = Date.now();
+  try {
+    const res = await fetchRetry(GOOGLE_CERTS);
+    if (!res.ok) throw new Error('google certs ' + res.status);
+    googleKeys = (await res.json()).keys || [];
+    googleKeysAt = Date.now();
+  } catch (e) {
+    // Google's keys change rarely: keys we already have keep sign-in working until Google answers again.
+    if (!googleKeys?.length) throw e;
+    console.warn('google certs unavailable; using the keys from', new Date(googleKeysAt).toISOString(), String(e?.message || e));
+  }
   return googleKeys;
 }
 
@@ -182,24 +208,43 @@ async function callback(request, env, url) {
   if (url.searchParams.get('state') !== flow.state || !url.searchParams.get('code')) {
     return signIn(env, flow.r, { heading: 'Let’s try that again', notice: { tone: 'bad', html: 'Something didn’t match. Please continue again.' } }, 400, { 'set-cookie': clearFlow });
   }
-  const tokenRes = await fetch(GOOGLE_TOKEN, {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      code: url.searchParams.get('code'),
-      client_id: env.GOOGLE_CLIENT_ID,
-      client_secret: env.GOOGLE_CLIENT_SECRET,
-      redirect_uri: `${AUTH_ORIGIN}/callback`,
-      grant_type: 'authorization_code',
-      code_verifier: flow.v,
-    }),
-  });
+  const retryPage = (status = 502) =>
+    signIn(env, flow.r, { heading: 'Let’s try that again', notice: { tone: 'bad', html: 'Google didn’t answer in time. Please continue again.' } }, status, { 'set-cookie': clearFlow });
+  let tokenRes;
+  try {
+    tokenRes = await fetchRetry(
+      GOOGLE_TOKEN,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          code: url.searchParams.get('code'),
+          client_id: env.GOOGLE_CLIENT_ID,
+          client_secret: env.GOOGLE_CLIENT_SECRET,
+          redirect_uri: `${AUTH_ORIGIN}/callback`,
+          grant_type: 'authorization_code',
+          code_verifier: flow.v,
+        }),
+      },
+      { tries: 2 },
+    );
+  } catch (e) {
+    console.error('google token unreachable', String(e?.message || e));
+    return retryPage();
+  }
   const tokens = await tokenRes.json().catch(() => ({}));
   if (!tokenRes.ok || !tokens.id_token) {
     console.error('google token', tokenRes.status, tokens.error);
     return signIn(env, flow.r, { heading: 'Let’s try that again', notice: { tone: 'bad', html: 'Google didn’t finish signing you in. Please continue again.' } }, 502, { 'set-cookie': clearFlow });
   }
-  const who = await checkIdToken(tokens.id_token, { clientId: env.GOOGLE_CLIENT_ID, nonce: flow.nonce, allowed: domains(env), workspaces: workspaces(env) });
+  let who;
+  try {
+    who = await checkIdToken(tokens.id_token, { clientId: env.GOOGLE_CLIENT_ID, nonce: flow.nonce, allowed: domains(env), workspaces: workspaces(env) });
+  } catch (e) {
+    // Google's signing keys couldn't be fetched: nothing is wrong with the person's account.
+    console.error('google certs unreachable', String(e?.message || e));
+    return retryPage();
+  }
   if (who.error) {
     // Logged without the person's name; `hd` shows which Workspace an account belongs to, if a setting needs fixing.
     console.warn('sign-in refused', who.error, who.email ? who.email.replace(/^[^@]*/, '***') : '', 'hd=' + (who.hd || 'none'));
@@ -268,11 +313,16 @@ function json(request, body, status = 200, extra = {}) {
 }
 const STALE_MS = 7 * 3600_000;
 /** Self-healing: if the scheduled update hasn't run for a while (or never ran), update in the background. */
+// Housekeeping only: it never fails or delays the answer (a KV hiccup here is logged and skipped).
 async function refreshIfStale(env, ctx) {
   if (!env.DIRECTORY || !ctx) return;
-  const meta = (await env.DIRECTORY.get(KV_META, 'json')) || {};
-  const last = Date.parse(meta.last_attempt || 0) || 0;
-  if (Date.now() - last > STALE_MS) ctx.waitUntil(syncDirectory(env));
+  try {
+    const meta = (await env.DIRECTORY.get(KV_META, 'json')) || {};
+    const last = Date.parse(meta.last_attempt || 0) || 0;
+    if (Date.now() - last > STALE_MS) ctx.waitUntil(syncDirectory(env).catch((e) => console.error('directory refresh failed', e)));
+  } catch (e) {
+    console.error('directory freshness check failed; carrying on', String(e?.message || e));
+  }
 }
 async function people(request, env, url, ctx) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(request) });
@@ -301,7 +351,13 @@ async function pickerScript() {
 
 export default {
   async scheduled(event, env, ctx) {
-    if (env.DIRECTORY) ctx.waitUntil(syncDirectory(env).then((m) => console.log('directory sync', m.ok ? 'ok' : 'failed', m.active ?? 0, m.error || '')));
+    if (env.DIRECTORY)
+      ctx.waitUntil(
+        syncDirectory(env).then(
+          (m) => console.log('directory sync', m.ok ? 'ok' : 'failed', m.active ?? 0, m.error || ''),
+          (e) => console.error('directory sync failed', e), // the next run (or a stale-check) tries again
+        ),
+      );
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -330,7 +386,13 @@ export default {
       }
     } catch (e) {
       console.error('auth error', url.pathname, e);
-      return html(messagePage({ title: 'Something went wrong', heading: 'Something went wrong', html: 'Please try again in a moment.' }), 500);
+      if (url.pathname.startsWith('/api/people')) return json(request, { error: 'The directory couldn’t load. Please try again.' }, 503);
+      // Never a blank page: a Try again button. From /callback (a one-time Google code) it starts the sign-in again.
+      const again = url.pathname === '/callback' ? '/login' : url.pathname + url.search;
+      return html(
+        messagePage({ title: 'Something went wrong', heading: 'Something went wrong', html: 'That didn’t work on our side. Please try again.', button: { href: again, label: 'Try again' } }),
+        500,
+      );
     }
   },
 };

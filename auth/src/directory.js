@@ -178,22 +178,38 @@ export function teamCounts(people) {
 /** The fields every API answer gives per person. team/manager are '' until the sheet has those columns. */
 const card = ({ name, email, title, team, manager }) => ({ name, email, title: title || '', team: team || '', manager: manager || '' });
 
+/**
+ * The stored directory. A read, so a passing KV hiccup is tried again (3 tries, 100/400 ms) before the API answers
+ * with an error: every site's people picker asks for it.
+ */
+export async function storedDirectory(env, { tries = 3, wait = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  for (let i = 1; ; i++) {
+    try {
+      return (await env.DIRECTORY.get(KV_DATA, 'json')) || { people: [] };
+    } catch (e) {
+      if (i >= tries) throw e;
+      console.warn('directory read failed; retrying', String(e?.message || e));
+      await wait(100 * i * i);
+    }
+  }
+}
+
 /** What the picker gets: active people only, the fields it shows. */
 export async function activePeople(env) {
-  const d = (await env.DIRECTORY.get(KV_DATA, 'json')) || { people: [] };
+  const d = await storedDirectory(env);
   return { updated: d.updated || null, people: d.people.filter((p) => p.active !== false).map(card) };
 }
 
 /** Names for known addresses, former staff included (so old records still show a name). */
 export async function lookup(env, emails) {
   const want = new Set(emails.map((e) => String(e).trim().toLowerCase()).filter(Boolean).slice(0, 100));
-  const d = (await env.DIRECTORY.get(KV_DATA, 'json')) || { people: [] };
+  const d = await storedDirectory(env);
   return d.people.filter((p) => want.has(p.email)).map((p) => ({ ...card(p), active: p.active !== false }));
 }
 
 /** Teams of active people with member counts (largest first), and how many people have no team yet. */
 export async function teams(env) {
-  const d = (await env.DIRECTORY.get(KV_DATA, 'json')) || { people: [] };
+  const d = await storedDirectory(env);
   const active = d.people.filter((p) => p.active !== false);
   const byKey = new Map();
   for (const p of active) {
