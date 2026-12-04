@@ -163,5 +163,6 @@ icons, templates, video, product shots and documents coming.
 ![Yondr Ops overview](images/ops-overview.png)
 
 The control room: site health, incidents, issues, deploys and rollback, errors, backups, auto-fixes, keys, alerts,
-people and permissions, audit log. Staff who aren't admins see the read-only **Status** page. Full guide:
+people and permissions, audit log. **Owners** also get **People & roles** (`ops.overyondrdev.com/roles`): everyone's
+role in every portal in one table, changed there through each portal's own rules ([Sign-in and access → roles](03-sign-in-and-access.md#who-can-do-what-roles)). Staff who aren't admins see the read-only **Status** page. Full guide:
 [Operations](06-operations.md).

@@ -70,6 +70,16 @@ Ops alerts **on change** (and again when resolved). Critical problems re-alert h
   service account key, and the offsite backup token and encryption key.
 - **Quarterly access review**: on the first weekday of January, April, July and October, Ops opens an issue listing who has admin or elevated roles in every tool and when they were last seen (90+ days unseen are flagged), for an owner to confirm.
 
+## People & roles (owners)
+
+Owners manage every portal's roles in one place: **Ops → People & roles** (`/roles`). A row per person, a column per
+portal (Feedback, Asset Library, Ad Campaigns, Marketing Requests, Christmas Cards); pick a role in a cell, confirm
+admin- or owner-level changes. Each change is made **by that portal**, through its own API with the owner's own sign-in,
+so the portal's rules apply; Ops never writes another tool's database. A portal that's down or refuses shows its reason
+in its own column or cell, and the rest keeps working. Every change is logged in the portal ("via Ops") and in the Ops
+audit log (`roles.set`). Safety: no changing your own role from Ops; settings owners (`OWNER_EMAILS`) are read-only;
+every portal keeps its last owner or admin. Details: `yondr-ops` README "People & roles". Admins don't see this page.
+
 ## The daily report and the weekly hygiene report
 
 - **Daily status report** (07:47 New York): a Claude scheduled task writes *where we are, where we need to go, what
