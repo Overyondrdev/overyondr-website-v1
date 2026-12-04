@@ -24,6 +24,14 @@ It replaces Cloudflare Access logins, which cost a Zero Trust seat for every per
 
 `/logout?return=<url>` ends the session everywhere. `/.well-known/jwks.json` publishes the public key.
 
+**Brief hiccups.** Every call to Google has an 8-second limit. It is tried again on a network error, a timeout or a
+5xx: 3 tries for Google's keys, 2 for the code exchange. A used code is refused with a 400, so a repeat can't sign
+anyone in twice. If Google's keys can't be fetched, the keys already held keep working. If Google still doesn't answer,
+the person sees "Let's try that again" with **Continue**, which starts again and returns to their site. Any other
+failure shows "Something went wrong" with **Try again**. Never a blank page. Directory reads from KV are tried 3 times,
+and the freshness check and the sync never fail a request. The people picker retries twice on a network error or a 5xx
+and never caches a failure (`test/resilience.test.mjs`).
+
 ## Setup (once)
 
 1. **Google Cloud** (a Google Workspace admin for overyondr.com):

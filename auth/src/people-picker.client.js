@@ -57,8 +57,9 @@
       var c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
       if (c && Date.now() - c.at < CACHE_MS && c.people) return Promise.resolve(ready(c.people));
     } catch (e) {}
-    loading = fetch(SRC, { credentials: 'include', headers: { accept: 'application/json' } })
-      .then(function (r) { return r.ok ? r.json() : { people: [] }; })
+    // Tried again twice on a network error or a 5xx. A failure is never cached: the field works as a plain input and
+    // the next focus asks again.
+    loading = get(1)
       .then(function (d) {
         var list = (d && d.people) || [];
         try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), people: list })); } catch (e) {}
@@ -67,6 +68,17 @@
       })
       .catch(function () { loading = null; return []; });
     return loading;
+  }
+  function get(i) {
+    var again = function () { return new Promise(function (ok) { setTimeout(ok, 400 * i); }).then(function () { return get(i + 1); }); };
+    return fetch(SRC, { credentials: 'include', headers: { accept: 'application/json' } }).then(function (r) {
+      if (r.ok) return r.json();
+      if (r.status >= 500 && i < 3) return again();
+      throw new Error('people ' + r.status);
+    }, function (e) {
+      if (i < 3) return again();
+      throw e;
+    });
   }
   /** Rank: whole name starts with the query, a first/last name starts with it, the email starts with it, then title
    *  or team. `teams` (optional) limits the results to those teams. */
