@@ -107,6 +107,18 @@ Agents can't do this: the Cloudflare connection used by sessions has no access t
 
 Use the picker: script tag + `data-people` + CSP. See [People directory](05-people-directory.md#adding-the-picker-to-a-field-developers-and-agents).
 
+## Server errors alert (`error_rate`) or a database check fails
+
+1. Open the alert's link (Ops → **Errors**): which Worker, how many 5xx, since when, and the first line of the error.
+   Two errors in 15 minutes are enough to alert, even on a quiet portal (the Asset Library incident of 4 Dec 2026 was
+   two 500s in five requests).
+2. Cloudflare → Workers → the Worker → **Logs** shows every failing request. `D1_ERROR: internal error` that stops by
+   itself is a database blip: the portal should retry it (see asset-library PR #11); if it doesn't, fix it there.
+3. Started right after a deploy? **Roll back** (below). A `deep:*` / `db:*` check failing means the database doesn't
+   answer at all: check Cloudflare status and the D1 dashboard. Staging Workers show here but never page anyone.
+4. To make the portal itself prove its database works, give it a token-only `GET /api/ops/health` and a shared read
+   token (owner creates the secret), then add it to `DEEP` in `yondr-ops/src/checks.js`.
+
 ## Roll back a bad deploy
 
 - **Fastest:** Ops → **Deploys** → the Worker → **Roll back** (owners; confirmed and audited).
