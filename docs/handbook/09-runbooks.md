@@ -116,8 +116,9 @@ Use the picker: script tag + `data-people` + CSP. See [People directory](05-peop
    itself is a database blip: the portal should retry it (see asset-library PR #11); if it doesn't, fix it there.
 3. Started right after a deploy? **Roll back** (below). A `deep:*` / `db:*` check failing means the database doesn't
    answer at all: check Cloudflare status and the D1 dashboard. Staging Workers show here but never page anyone.
-4. To make the portal itself prove its database works, give it a token-only `GET /api/ops/health` and a shared read
-   token (owner creates the secret), then add it to `DEEP` in `yondr-ops/src/checks.js`.
+4. A new portal: give it a token-only `GET /api/ops/health` (as in the ad library, requests and cards), a token pair
+   (below), then one line in `DEEP` in `yondr-ops/src/checks.js`. A `deep:*` check that answers **401** means the two
+   halves of its token pair differ: set both again (below).
 
 ## Roll back a bad deploy
 
@@ -147,6 +148,30 @@ Ops → **Keys** shows where each key lives and its notes.
 4. Update the expiry date in Ops → Keys.
 
 Never paste keys into chat, email or files.
+
+### Ops deep-check tokens
+
+Four pairs, each one random value on two Workers (Ops → Keys lists them, names only):
+
+| On `yondr-ops` | On the portal's Worker | Check |
+| --- | --- | --- |
+| `ASSETS_OPS_READ_TOKEN` | `OPS_READ_TOKEN` on `yondr-asset-library` | `deep:assets` |
+| `ADS_OPS_HEALTH_TOKEN` | `OPS_HEALTH_TOKEN` on `yondr-ad-portal` | `deep:ads` |
+| `REQUESTS_OPS_HEALTH_TOKEN` | `OPS_HEALTH_TOKEN` on `yondr-marketing-requests` | `deep:requests` |
+| `CARDS_OPS_HEALTH_TOKEN` | `OPS_HEALTH_TOKEN` on `yondr-christmas-cards` | `deep:cards` |
+
+To rotate one pair, set both halves straight after each other (the check fails until they match), from a shell, never
+printing the value:
+
+```sh
+T=$(openssl rand -hex 32)
+printf %s "$T" | npx wrangler secret put OPS_HEALTH_TOKEN --name yondr-ad-portal
+printf %s "$T" | npx wrangler secret put ADS_OPS_HEALTH_TOKEN --name yondr-ops
+unset T
+```
+
+Then wait for the next 5-minute run: the check shows fine again in Ops. Staging Workers have no token (their endpoint
+always answers 401).
 
 ## The people directory isn't updating
 

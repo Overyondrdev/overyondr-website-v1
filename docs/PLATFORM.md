@@ -118,6 +118,11 @@ removed in November 2026, risk R8).
 
 - Never commit secrets or personal email addresses. Owner/admin lists are secrets (`OWNER_EMAILS`). Tests and seed
   data use fictional `@overyondr.com` people.
+- **Ops deep-check tokens** (names only; values never in chat, files or commits): `OPS_HEALTH_TOKEN` on
+  `yondr-ad-portal`, `yondr-marketing-requests`, `yondr-christmas-cards` and `OPS_READ_TOKEN` on `yondr-asset-library`,
+  each paired with `ADS_`/`REQUESTS_`/`CARDS_OPS_HEALTH_TOKEN` and `ASSETS_OPS_READ_TOKEN` on `yondr-ops`. They open
+  only the token-only `GET /api/ops/health` (`/api/ops/usage` on assets): no session, no personal data, 401 otherwise.
+  Rotation: handbook 09 "Rotate a key".
 - `DEV_EMAIL` (sign in as someone without Google) is **local only** (`.dev.vars`); it must never be set on a deployed
   Worker: it would skip sign-in.
 - All five repositories (`overyondr-website-v1`, `overyondr-website-v2`, `marketing-request-portal`,
