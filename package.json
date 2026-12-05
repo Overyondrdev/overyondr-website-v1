@@ -14,11 +14,11 @@
   },
   "license": "UNLICENSED",
   "dependencies": {
-    "astro": "^7.4.13"
+    "astro": "^7.4.14"
   },
   "devDependencies": {
     "linkinator": "^8.1.0",
-    "wrangler": "^4.168.0"
+    "wrangler": "^4.170.0"
   },
   "private": true,
   "type": "module",
