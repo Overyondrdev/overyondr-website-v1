@@ -38,6 +38,33 @@ function serve(env, request, path) {
 }
 
 
+// Licensed webfonts (205TF): the font licence covers one website (overyondr.com, which V1 replicates) but not a public
+// repository, so these files live in the private R2 bucket `yondr-v1-licensed-fonts` (binding LICENSED_FONTS, key = the
+// path without its leading slash) and are served here at the URLs the Squarespace CSS uses. Exactly these paths, GET
+// and HEAD only, behind the same sign-in as every other file. Same caching as the other fonts (the static-assets
+// default: revalidate with the ETag); no CORS. Font licence, 5 Dec 2026 (docs/handbook/10-decisions-log.md).
+const LICENSED_FONTS = new Set([
+  '/fonts/205tf-milling-triplex1mm-98ffbd27.woff2',
+  '/fonts/205tf-milling-triplex1mmitalic-98ffbd27.woff2',
+  '/fonts/205tf-exposure-30-eff83a20.woff2',
+]);
+async function licensedFont(request, env, url) {
+  if (!LICENSED_FONTS.has(url.pathname) || !env.LICENSED_FONTS) return null;
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
+  const obj = await env.LICENSED_FONTS.get(url.pathname.slice(1), { onlyIf: request.headers });
+  if (!obj) return null; // not uploaded (e.g. a fresh local bucket): the normal 404 page
+  const headers = new Headers({
+    'content-type': 'font/woff2',
+    'cache-control': 'public, max-age=0, must-revalidate',
+    etag: obj.httpEtag,
+  });
+  if (DEV_HOST.test(url.hostname)) headers.set('X-Robots-Tag', 'noindex'); // as public/_headers does for the dev hosts
+  if (!('body' in obj)) return new Response(null, { status: 304, headers }); // If-None-Match matched
+  if (request.method === 'HEAD') obj.body.cancel();
+  headers.set('content-length', String(obj.size));
+  return new Response(request.method === 'HEAD' ? null : obj.body, { status: 200, headers });
+}
+
 // Squarespace served some pages only via query strings (blog authors, older-posts pages, RSS).
 function queryRoute(url) {
   if (!url.search) return site.queryRoutes[url.pathname] || null; // e.g. /blog/tag/Yondr
@@ -71,6 +98,8 @@ function withWidget(res, url) {
 async function route(request, env) {
   const url = new URL(request.url);
   const host = url.hostname;
+  const font = await licensedFont(request, env, url);
+  if (font) return font;
 
   if (PORTAL_HOSTS.has(host)) {
     if (url.pathname === '/') return portalPage(env, request, '/portal');

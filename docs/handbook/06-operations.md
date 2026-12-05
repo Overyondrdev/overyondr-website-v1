@@ -16,7 +16,7 @@
 | **Deep checks**: each portal's database answers within 5 s, both directly (read-only `SELECT 1` for every portal database, `db:*`) and **through the portal's own Worker** (`deep:*`): `deep:ads`, `deep:requests`, `deep:cards` (token-only `GET /api/ops/health`, `{ ok, db_ms }` only), `deep:assets` (token-only usage endpoint), `deep:feedback` (the feedback tool's 5-minute Ops call). Each token is a pair of Worker secrets with one random value (names in [Rotate a key](09-runbooks.md#rotate-a-key)) | 5 min | `site_down` (high) |
 | Latest deploy of `main` per Worker succeeded | 5 min | `deploy_failed` |
 | Cloudflare Access: every site in a Bypass rule; **no seat-costing Access rule anywhere**; seats in use | hourly / daily | `config_drift` (seat rule = high), `access_seats_used` |
-| Inventory: Workers, D1, KV, R2 match the expected list | hourly | config drift |
+| Inventory: Workers, D1, KV, R2 match the expected list (`EXPECTED_INVENTORY` in yondr-ops `src/checks.js`; R2 includes V1's private font bucket `yondr-v1-licensed-fonts`) | hourly | config drift |
 | Cloudflare usage (requests, D1 rows, Workers AI) vs plan | hourly | `usage_limit` |
 | People directory synced in the last 13 hours (and by which source: service account or the owner's connection) | hourly | `config_drift` |
 | Backups ran; monthly restore drill passed | daily | `backup_failed`, `restore_drill_failed` |

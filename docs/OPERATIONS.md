@@ -30,7 +30,7 @@ All seven are **public** on GitHub, by decision (GitHub free plan). Treat every 
 ### Cloudflare (account `3fac6c19097c5692e17198cffa818085`)
 | Worker | Hosts | Data | Deploys from |
 | --- | --- | --- | --- |
-| `overyondr-website-v1` | `overyondrdev.com`, `www`, `v1` | none (static assets) | Workers Builds on merge to `main` |
+| `overyondr-website-v1` | `overyondrdev.com`, `www`, `v1` | static assets; private R2 `yondr-v1-licensed-fonts` (the licensed 205TF webfonts Milling and Exposure, served at their old `/fonts/205tf-…woff2` URLs behind the sign-in; never in the public repo; font licence, 5 Dec 2026) | Workers Builds on merge to `main` |
 | `overyondr-website-v2` | `v2` | none (static assets) | Workers Builds on merge to `main` (repo `overyondr-website-v2`) |
 | `yondr-feedback` | `feedback` | D1 `yondr-feedback`, KV `yondr-feedback-screenshots`, Workers AI | `npm run deploy` in `yondr-feedback` |
 | `yondr-ops` | `ops` (+ crons: every 5 min monitoring, every 5 min auto-fix, 03:17 UTC backups) | D1 `yondr-ops`, D1 `yondr-ops-restore-drill` (scratch for the monthly restore test; emptied after), R2 `yondr-ops-backups`, offsite R2 `yondr-backups-offsite` in the **second** Cloudflare account `daaee4f62a02d2fa043f8e3c9eb4348c` (weekly encrypted backup copies over the S3 API, bucket-scoped token; Sundays on the backup cron), Workers AI, deep-check token secrets `ASSETS_OPS_READ_TOKEN`, `ADS_/REQUESTS_/CARDS_OPS_HEALTH_TOKEN` (pairs with the portals' `OPS_READ_TOKEN`/`OPS_HEALTH_TOKEN`; handbook 09 "Rotate a key"), service binding to `yondr-feedback` (role changes as the signed-in admin; the auto-fix ↔ feedback loop with the ingest token); reads the other four D1 databases (read-only) | `npm run deploy` in `yondr-ops` |
