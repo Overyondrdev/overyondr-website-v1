@@ -45,6 +45,7 @@ Workers. Don't put V2 code in V1 or the other way round.
 | D1 `yondr-christmas-cards-staging` | Christmas cards staging | Fictional people and clients; emptied by every test run; not backed up | No (fictional only) |
 | KV `yondr-directory` | Sign-in (`yondr-auth`) | People directory: name, email, title only | Staff |
 | R2 `yondr-brand-public` | Brand | Public brand files | No |
+| R2 `yondr-v1-licensed-fonts` (private, no public access) | Website V1 | The licensed 205TF webfonts (Milling, Exposure) that the Squarespace CSS loads from `/fonts/205tf-…woff2`; the V1 Worker serves them behind the sign-in. Licensed for one website, so **never in a repository** (the build fails if one is committed). If lost, re-upload the Squarespace webfonts from the Drive folder "03 Font Files - Do Not Share" (handbook [10](10-decisions-log.md)) | No |
 
 **Never delete live data** without the owner's say-so. Databases change only additively (new tables/columns).
 Backups: [Operations → Backups](06-operations.md#backups-and-the-restore-drill).
