@@ -1,4 +1,6 @@
-# Auto-fix: fixes ONE objective bug that Yondr Ops (ops.overyondrdev.com) filed as an issue labelled `autofix`.
+# Auto-fix: fixes ONE objective bug that Yondr Ops (ops.overyondrdev.com) filed as an issue labelled `autofix`, or builds ONE
+# owner request (an owner's Implement: line 2 of the issue is `<!-- yondr-ops:mode=implement -->`; owner's decision 4 Dec 2026).
+# Same guardrails and the same owner approval in Ops either way.
 # How it all fits together, setup and rules: Overyondrdev/yondr-ops README, "Auto-fix". Owner's rules: docs/OPERATIONS.md §6.3.
 #
 # This repository is PUBLIC, so who can start this and what each step may touch is locked down:
@@ -55,6 +57,7 @@ jobs:
     outputs:
       ops_id: ${{ steps.g.outputs.ops_id }}
       enabled: ${{ steps.g.outputs.enabled }}
+      mode: ${{ steps.g.outputs.mode }}
     steps:
       - name: Ops id (first line of the issue) and kill switch
         id: g
@@ -69,6 +72,11 @@ jobs:
           if [ -z "$id" ]; then echo "::error::The issue's first line is not a Yondr Ops marker; not an ops issue."; exit 1; fi
           if [ -z "$OPS_TOKEN" ]; then echo "::error::The OPS_INGEST_TOKEN secret is not set."; exit 1; fi
           echo "ops_id=$id" >> "$GITHUB_OUTPUT"
+          # Line 2 = an owner's Implement (Yondr Ops src/implement.js): the owner approved a brief for any type of change.
+          # Only the ops account can open these issues, and ops escapes "<" in quoted text, so the marker can't be faked.
+          second=$(printf '%s\n' "$BODY" | sed -n 2p | tr -d '\r')
+          if [ "$second" = '<!-- yondr-ops:mode=implement -->' ]; then mode=implement; else mode=bug; fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
           cfg=$(curl -fsS --max-time 20 -H "X-Ops-Token: $OPS_TOKEN" "$OPS_URL/api/autofix/config")
           enabled=$(printf '%s' "$cfg" | jq -r '.autofix_enabled == true')
           reason=$(printf '%s' "$cfg" | jq -r '.reason // ""')
@@ -137,10 +145,7 @@ jobs:
             4. At most 10 files and 200 changed lines in total. No binary files, no symlinks.
             5. Verify: run `npm run build` (it must pass). Run `npm run check:links` when the bug is about links.
             6. Don't commit, push, open pull requests or comment: the workflow does that after checking your change.
-            7. If this is not clearly an OBJECTIVE bug (verifiable: an error, a broken link, a form that fails, broken layout
-               at 375 px, text differing from its source, a sign-in failure, a missing image), or the expected behaviour is
-               unclear, or you can't find or verify a fix, or you are not confident: undo your edits and answer
-               decision "needs_human" with the reason.
+            7. ${{ needs.gate.outputs.mode == 'implement' && 'This issue is an OWNER REQUEST: an owner chose Implement in Yondr Ops and approved the brief under "What to build" (it may be a design, copy or content change, not only a bug). Build exactly that brief, the smallest change that does it well. If the brief is unclear, would need a path from rule 3, does not fit rule 4, or you cannot verify it: undo your edits and answer decision "needs_human" with the reason.' || 'If this is not clearly an OBJECTIVE bug (verifiable: an error, a broken link, a form that fails, broken layout at 375 px, text differing from its source, a sign-in failure, a missing image), or the expected behaviour is unclear, or you can''t find or verify a fix, or you are not confident: undo your edits and answer decision "needs_human" with the reason.' }}
             8. Finish with the structured output: decision ("fixed" or "needs_human"), reason, root_cause, summary (what you
                changed), test_evidence (the commands you ran and their results). No personal data: this repository is public.
           claude_args: |
