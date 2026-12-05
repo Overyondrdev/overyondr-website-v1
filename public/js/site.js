@@ -835,7 +835,37 @@
     });
   }
 
+  /* ---- Video blocks: Squarespace stores the player as escaped markup in .sqs-video-wrapper[data-html] and its
+     video-component script turned it into the iframe. Without that script the block was an empty box. The markup is
+     never parsed or inserted as HTML: we read attribute values out of the first <iframe ...> tag as plain text,
+     accept only an https Vimeo/YouTube player URL, and build a fresh iframe with setAttribute from a short list.
+     loading="lazy" defers the player. */
+  function videoBlocks() {
+    var HOSTS = { 'player.vimeo.com': /^\/video\/\d+$/, 'www.youtube.com': /^\/embed\/[\w-]+$/,
+      'youtube.com': /^\/embed\/[\w-]+$/, 'www.youtube-nocookie.com': /^\/embed\/[\w-]+$/ };
+    var COPY = ['title', 'allow', 'referrerpolicy', 'width', 'height', 'frameborder'];
+    $$('.sqs-video-wrapper[data-html]').forEach(function (wrap) {
+      if ($('iframe', wrap)) return;
+      var tag = /<iframe\b([^>]*)>/i.exec(wrap.getAttribute('data-html') || '');
+      if (!tag) return;
+      var attrs = {}, re = /([a-z-]+)\s*=\s*"([^"]*)"/gi, m;
+      while ((m = re.exec(tag[1]))) attrs[m[1].toLowerCase()] = m[2];
+      var url;
+      try { url = new URL(attrs.src, location.href); } catch (e) { return; }
+      var path = HOSTS[url.hostname];
+      if (url.protocol !== 'https:' || !path || !path.test(url.pathname)) return;
+      var frame = document.createElement('iframe');
+      frame.src = url.href;
+      COPY.forEach(function (a) { if (attrs[a] != null) frame.setAttribute(a, attrs[a]); });
+      if (!frame.title) frame.title = 'Video';
+      frame.setAttribute('allowfullscreen', '');
+      frame.setAttribute('loading', 'lazy');
+      wrap.appendChild(frame);
+      wrap.removeAttribute('data-config-loading');
+    });
+  }
+
   function run(fn) { try { fn(); } catch (e) { if (window.console) console.warn('site.js', fn.name, e); } }
   [footerPlacement, headerHeight, centredHeaderNav, desktopFolders, mobileMenu, accordions, marquees, logoStrips,
-    listItemLinks, slideshows, galleryReels, fullscreenSlideshows, legacyGalleries, galleryStrips, lazyImages, textHighlights, blogLists, lightbox, scrollAnimations, linkTargets, contactRouting, siteSearch, cookieBanner].forEach(run);
+    listItemLinks, slideshows, galleryReels, fullscreenSlideshows, legacyGalleries, galleryStrips, lazyImages, textHighlights, blogLists, videoBlocks, lightbox, scrollAnimations, linkTargets, contactRouting, siteSearch, cookieBanner].forEach(run);
 })();
