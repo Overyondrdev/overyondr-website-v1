@@ -18,8 +18,33 @@ Ops for auto-fix triage.
 | Admin | A row in `admins` | See and change everything, internal notes, stats, AI summary, export, browser errors, manage admins |
 | Owner | A row in `admins` with role `owner` | Same, plus make or remove owners |
 
-**Where the widget is embedded today:** the Dev Portal (`portal`), V1 (`v1`), V2 (`v2`) and Marketing Requests
+**Where the widget is embedded today:** the Dev Portal (`portal`), V1 (`v1`), V2 (`v2`), the Asset Library (`assets`, with pinned comments) and Marketing Requests
 (`requests`). Each item records its **project**, and optionally an **asset** (one item inside it) and a **topic**.
+
+## Comments pinned to an asset
+
+Owner's decision, 7 Dec 2026 ([10](../10-decisions-log.md)): "I want to see the feedback on the flyer itself. I want to see what part of the asset a comment was left on, who left it and what it is. It's important that we know the exact spot where something was left. We need to design the feedback tool to accommodate this type of feedback so it's easy for the responsible party to address it. Admins and owners see everyones feedback. Regular users see their own feedback and any followup questions that someone left to clarify. People see their feedback based on their login and the permissions that have been given per subdomain portal. Feedback can be store on a master admin page for archives, but the majority of interaction needs to be done on the asset itself."
+
+- **Where**: any page can mark an image as commentable (`data-yfb-annotate="<asset id>"` plus page and version) and add
+  a list (`data-yfb-comments`); the widget draws the pins, the composer and the threads (yondr-feedback README
+  "Comments pinned to an asset"). First used by the Asset Library (flyer pages, photos, logos).
+- **What is stored**: the item as usual (project, asset), plus its **anchor** (page, x and y from 0 to 1 of the image,
+  an optional area, the asset version) and a short text ("Page 1, top-left (18%, 22%)"). Items without one are general
+  comments (all items from before 7 Dec 2026).
+- **Who sees what** (enforced by the API, `src/portals.js`):
+
+| Person | Sees | Can |
+| --- | --- | --- |
+| Feedback admins and owners | everything (also in the dashboard) | everything they can today; owners decide (Implement, Later, Deny, Reject) on the pin's thread too |
+| The portal's admins and owners (Asset Library: Brand admins, owners) | everyone's comments on that portal's assets | reply, ask a follow-up question, mark done / reopen |
+| Everyone else | their own comments, with the replies and follow-up questions on them | reply / answer on their own; edit or withdraw while New (as today) |
+
+  The feedback tool asks the portal **as the person**: a service binding to the portal's Worker, the portal's own role
+  endpoint (Asset Library: `GET /api/ops/my-role`), **only the person's own session cookie**, no token; cached 60 s;
+  if the portal can't be reached the answer is "own only".
+- **Follow-up questions** are replies marked as a question; the author is emailed ("A question about your feedback
+  #n", one email per item per hour, opt-out honoured) with a link that opens the asset at the pin
+  (`?comment=<id>`), and sees "Question for you" on the asset.
 
 ## The process
 
@@ -79,6 +104,7 @@ flowchart LR
 | Change status, topic, assignee, tags | – | yes | yes |
 | Withdraw (delete) an item | own, while New | any | any |
 | Comment / vote | own items (+1 on others' items when the setting below is on) | any | any |
+| Pinned comments on a portal's assets: see everyone's, reply, ask a question, mark done / reopen | only if they are an admin or owner **of that portal** (asked from the portal, as them) | yes | yes |
 | See others' feedback on the same page (names, no emails) | when *Staff can see everyone's feedback on a page* is on | yes | yes |
 | Change settings | – | – (sees them) | yes |
 | Internal notes, activity log, votes of others | – | yes | yes |
@@ -97,12 +123,13 @@ State changes need `X-Yondr-Feedback: 1` and an allowed `Origin` (`*.overyondrde
 | What Ops may change (`/api/ops/*`: verified → Done, reverted/rejected → In review) | `src/opsync.js` |
 | Emails to authors (one per item per hour, opt-out) | `src/notify.js` |
 | Settings (`page_visibility`), names for "On this page" | `src/settings.js`, `src/people.js` |
+| Pinned comments: the anchor (`cleanAnchor`, `describeAnchor`), who sees everyone's per portal (`PORTALS`, `portalAccess`), the list and counts (`annotations`), portal admins' status changes (`PORTAL_STATUSES`) | `src/anchors.js`, `src/portals.js`, `src/api.js` |
 | Staging twin (test sign-in, reset, Outbox, test page) | `src/staging.js`, `e2e/` |
 | Browser errors | `src/client-errors.js` |
 | Who is admin | `src/auth.js` |
 | CORS and CSRF | `src/http.js` |
 | Status names on screen | `public/admin.js` (`STATUS`), `public/widget.js` |
-| Where the widget is embedded | each site: V1 `src/worker/index.js` (`withWidget`), V2 `worker/index.js`, Marketing Requests `public/index.html` |
+| Where the widget is embedded | each site: V1 `src/worker/index.js` (`withWidget`), V2 `worker/index.js`, Marketing Requests `public/index.html`, Asset Library `public/index.html` (pins: `public/js/annotate.js`) |
 
 ## How to change this process
 
@@ -119,5 +146,5 @@ State changes need `X-Yondr-Feedback: 1` and an allowed `Origin` (`*.overyondrde
   (off) adds the widget's *On this page* tab with +1; until it is on, duplicates are likely.
 - **Admins are not emailed about new feedback**; it waits in the dashboard. Author emails need the Resend key.
 - **The assignee is free text** with no notification; Ops issues have real assignment.
-- **The widget isn't on the Asset Library**, so feedback about it has no channel.
+- **Pinned comments only on the Asset Library so far**: other portals can opt in (an attribute on the image, a role endpoint and a line in `PORTALS`); until then their items are page or asset feedback without a spot.
 - **Admins can hard-delete** any item (screenshots, comments and votes go too; the activity log keeps a short excerpt).

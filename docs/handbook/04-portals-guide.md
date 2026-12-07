@@ -116,6 +116,12 @@ icons, templates, video, product shots and documents coming.
   asked when their request is answered; uploaders and Brand admins 14 days before an asset's rights end.
 - **Require review before publishing** (owner setting, off by default): every asset passes through In review.
 - **Can't find it?** asks the brand team; when something has to be made, it links to a new Marketing Request.
+- **Comments on the asset**: on a flyer's pages, a photo or a logo, choose **Comment on this** and click the exact spot
+  (or drag over an area), then write your comment. Comments show as numbered pins on the asset; select a pin (or its
+  line in the **Comments** list beside the preview) to read the thread and reply. **Brand admins and owners** see
+  everyone's comments, ask follow-up questions and mark them done; **everyone else** sees their own comments and the
+  replies and questions on them, and answers right there. **Hide pins** clears the view; **General comment** is for the
+  asset as a whole. The compare view of flyer options shows Brand admins how many comments each option has.
 - Feedback tab on every page. Staging twin: https://staging-assets.overyondrdev.com (fictional data;
   [08](08-how-we-work.md#every-change-goes-to-staging-first)).
 - **Bulk import** (Contributor+): drag whole folders in, and the folder names become collections. Then review and
@@ -152,7 +158,9 @@ icons, templates, video, product shots and documents coming.
 ![Feedback: People & access](images/feedback-people.png)
 
 - **Inbox** and **Board** of everything people sent from the website pages and Marketing Requests, with screenshots and
-  the exact page spot. Pick the project *Marketing requests* to filter by **part of the portal** too.
+  the exact page spot. Comments pinned to an asset show their **spot** (a small drawing of the page with the pin, and
+  "Page 1, top-left (18%, 22%)") and **Open on the asset**, which opens it with that pin highlighted: the dashboard is
+  the master archive; most of the conversation happens on the asset. Pick the project *Marketing requests* to filter by **part of the portal** too.
 - **Themes & summary** groups similar feedback. **Errors** shows browser errors the pages reported.
 - Assign an **Owner** (anyone in the directory), set status and priority, and mark bugs objective or subjective
   ([Auto-fix](07-auto-fix.md)).
