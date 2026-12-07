@@ -1,6 +1,6 @@
 # 11 · Status and roadmap
 
-_Updated 2 December 2026. The daily status report is the live view; this page is the summary._
+_Updated 7 December 2026. The daily status report is the live view; this page is the summary._
 
 ## Live and working
 
@@ -81,6 +81,18 @@ _Updated 2 December 2026. The daily status report is the live view; this page is
   and Access fallback were removed on 30 Nov 2026 (R8 closed).
 - **Clean-up**: about 20 fully merged branches across the repositories need deleting. Cloud sessions can't delete branches, so the
   hub session does it through the owner's desktop app (Remote Control) once that is connected.
+
+- **Cutover prep for V2** (7 Dec 2026, from the cutover readiness audit; all behind the sign-in, nothing public
+  changed): the 46 `/s/` downloads self-hosted at the same paths; favicon.ico and apple-touch icon; 301s for every
+  indexed or linked old URL, the old Squarespace redirects restored, and 16 customer resource pages (school, court,
+  event and venue resources, LAUSD, parent survey) ported at their old URLs; the 8 blog posts published on Squarespace
+  after the V1 snapshot added; and the Worker made cutover-ready (`/sitemap.xml`, RSS at `/blog?format=rss`, 301 for
+  trailing slashes, and, only once the hosts are in `PUBLIC_HOSTS`: apex → www 301, HSTS, an enforced CSP and the
+  production robots.txt; `npm run check:worker` simulates the flipped state). Overyondrdev/overyondr-website-v2
+  #23–#26. **Still the owner's:** the DNS move (zone not on Cloudflare yet; export it first, email depends on it),
+  where forms go (R7), analytics + consent + privacy policy, the campaign landers (P3) and events gallery, the
+  `BLOCK_AI_CRAWLERS` switch (default mirrors the live robots.txt, which does not actually block AI crawlers), and
+  sign-off.
 
 ## Later
 
