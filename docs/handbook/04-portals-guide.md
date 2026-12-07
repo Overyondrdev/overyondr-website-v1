@@ -116,13 +116,16 @@ icons, templates, video, product shots and documents coming.
   asked when their request is answered; uploaders and Brand admins 14 days before an asset's rights end.
 - **Require review before publishing** (owner setting, off by default): every asset passes through In review.
 - **Can't find it?** asks the brand team; when something has to be made, it links to a new Marketing Request.
-- **Comments on the asset**: on a flyer's pages, a photo or a logo, choose **Comment on this** and click the exact spot
-  (or drag over an area), then write your comment. Comments show as numbered pins on the asset; select a pin (or its
-  line in the **Comments** list beside the preview) to read the thread and reply. **Brand admins and owners** see
-  everyone's comments, ask follow-up questions and mark them done; **everyone else** sees their own comments and the
-  replies and questions on them, and answers right there. **Hide pins** clears the view; **General comment** is for the
-  asset as a whole. The compare view of flyer options shows Brand admins how many comments each option has.
-- Feedback tab on every page. Staging twin: https://staging-assets.overyondrdev.com (fictional data;
+- **Asset review** (comments on the asset itself): on a flyer's pages, a photo or a logo, **click the spot** (or drag
+  over an area; **Arrow** and **Draw** add a shape) and write your comment. Each comment shows as its author's avatar on
+  the asset; close ones stack. If someone already said it, **Comments near here** offers it first: **Agree** or
+  **Disagree** instead of repeating it. Threads take replies, a **question** for the author, **@mentions** and
+  **Resolve**; owners decide (Implement / Later / Deny / Reject) right there. The toolbar has zoom, pages, **Show
+  markup** (a clean view), versions and **Compare**; the panel filters Open / Mine / Questions / Resolved / All. Brand
+  admins and owners see everyone's comments and set the asset's **review state** (In review → Changes requested →
+  Approved); everyone else sees their own and threads they were mentioned in. *On staging for the owner to try first
+  (7 Dec 2026); live: the earlier pinned comments.*
+- Feedback tab on every page (on asset pages: *Feedback about this site* in the viewer's More menu and the footer). Staging twin: https://staging-assets.overyondrdev.com (fictional data;
   [08](08-how-we-work.md#every-change-goes-to-staging-first)).
 - **Bulk import** (Contributor+): drag whole folders in, and the folder names become collections. Then review and
   approve in bulk.

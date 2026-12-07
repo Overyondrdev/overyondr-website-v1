@@ -127,12 +127,15 @@ about their own action. On staging, every email goes to the Outbox.
 
 Every change is also in the audit log.
 
-**Comments on the asset** (owner's decision, 7 Dec 2026; [Feedback](feedback.md#comments-pinned-to-an-asset)): every
-flyer page, photo and logo preview can take comments pinned to the exact spot (**Comment on this**, click the spot or
-drag an area). The **Comments** list sits beside the preview (under it on narrower screens). Brand admins and owners
-see everyone's comments, ask follow-up questions and mark them done; Viewers and Contributors see their own and the
-replies and questions on them. The feedback tool asks this library `GET /api/ops/my-role` as the person to decide.
-Comments from before have no spot (*General (no exact spot)*); the compare view shows Brand admins a count per option.
+**Asset review** (owner, 7 Dec 2026: "Feedback is for assets, not the asset library … a world class asset feedback
+system"; [Feedback](feedback.md#asset-review); asset-library README "Asset review"; **on staging for the owner to try
+first**): every flyer page, photo and logo preview is a review viewer: click to comment, avatars on the asset, *Comments
+near here* with Agree / Disagree, threads (reply, question, @mention, resolve, owners' decisions), a review toolbar,
+versions and compare, a side panel, and the asset's review state. Brand admins and owners see everyone's comments;
+Viewers and Contributors their own (plus threads they were mentioned in). The feedback tool asks this library
+`GET /api/ops/my-role` as the person to decide. Comments from before have no spot (*General (no exact spot)*); Brand
+admins can place them. The compare view shows Brand admins a count per option. The site's Feedback tab steps aside on
+asset pages (*Feedback about this site* in the viewer's More menu).
 
 ## Permissions (enforced by the Worker)
 
@@ -159,8 +162,10 @@ Comments from before have no spot (*General (no exact spot)*); the compare view 
 | Give or remove Contributor | – | – | yes | yes |
 | Give, change or remove Brand admin or Owner | – | – | – (read-only) | yes |
 | See Settings / change Settings (incl. *Require review before publishing*) | – | – | yes / – | yes / yes |
-| Pinned comments on an asset: see | own (+ replies, questions) | own (+ replies, questions) | everyone's | everyone's |
-| Pinned comments: reply, ask a follow-up question, mark done / reopen | on own | on own | any | any |
+| Comments on an asset: see | own (+ replies, questions, threads they're @mentioned in) | own (+ replies, questions, mentioned) | everyone's | everyone's |
+| Comments: reply, ask a question, @mention, Agree / Disagree | on what they see | on what they see | any | any |
+| Comments: resolve / reopen; place a general comment; carry forward | own | own | any | any |
+| Asset review state (In review / Changes requested / Approved), digest | see the state | see the state | set; digest | set; digest |
 
 ## Where the rules live
 
@@ -179,7 +184,7 @@ Comments from before have no spot (*General (no exact spot)*); the compare view 
 | Routes, Settings (owners) | `src/api.js` |
 | Cost cap for image transformations | `src/render.js`, `src/usage.js`, `src/settings.js` |
 | Database | `src/schema.js` (additive only) |
-| Comments on the asset: what can be commented on, the Comments slot, the compare counts, the role the feedback tool asks for (`GET /api/ops/my-role`) | `public/js/annotate.js`, `public/js/detail.js`, `public/js/compare.js`, `src/api.js` |
+| Asset review: the viewer (`public/js/review.js`), its rules (`review-model.js`), the feedback tool's API (`review-api.js`), which assets get it (`annotate.js`), per-version pages (`reviewVersions` in `src/assets.js`), the compare counts, the role the feedback tool asks for (`GET /api/ops/my-role`) | `public/js/review*.js`, `public/js/annotate.js`, `public/js/detail.js`, `public/js/compare.js`, `src/assets.js`, `src/api.js` |
 
 ## How to change this process
 

@@ -18,8 +18,21 @@ Ops for auto-fix triage.
 | Admin | A row in `admins` | See and change everything, internal notes, stats, AI summary, export, browser errors, manage admins |
 | Owner | A row in `admins` with role `owner` | Same, plus make or remove owners |
 
-**Where the widget is embedded today:** the Dev Portal (`portal`), V1 (`v1`), V2 (`v2`), the Asset Library (`assets`, with pinned comments) and Marketing Requests
+**Where the widget is embedded today:** the Dev Portal (`portal`), V1 (`v1`), V2 (`v2`), the Asset Library (`assets`; its asset review keeps comments here) and Marketing Requests
 (`requests`). Each item records its **project**, and optionally an **asset** (one item inside it) and a **topic**.
+
+## Asset review
+
+Owner, 7 Dec 2026, on the pinned comments below: *"This interface isn't working. Users need to be able to click on a
+specific area and leave feedback … I should see avatars on the asset … so that i'm not leaving the same feedback twice
+and so I can agree or disagree … Feedback is specific to the asset … a world class asset feedback system."* **On
+staging for the owner to try first.** A portal draws its own review on its assets (the Asset Library: asset-library
+README "Asset review") and keeps the comments here, the master archive. This tool adds (yondr-feedback README "Asset
+review"): avatars (initials and a stable colour; no emails), shapes (area, arrow, highlight), **Agree / Disagree**
+(stored as votes, so *Most agreed* counts them), **@mentions** (the colleague can then see and reply to that thread,
+and gets one email), authors resolving their own asset comments, placing a general comment, carrying a thread forward
+to a later version, and an asset's **review state** (In review / Changes requested / Approved) with a digest (counts,
+plus one Workers AI sentence; no names in the prompt). Who sees what is unchanged (below).
 
 ## Comments pinned to an asset
 
@@ -124,12 +137,13 @@ State changes need `X-Yondr-Feedback: 1` and an allowed `Origin` (`*.overyondrde
 | Emails to authors (one per item per hour, opt-out) | `src/notify.js` |
 | Settings (`page_visibility`), names for "On this page" | `src/settings.js`, `src/people.js` |
 | Pinned comments: the anchor (`cleanAnchor`, `describeAnchor`), who sees everyone's per portal (`PORTALS`, `portalAccess`), the list and counts (`annotations`), portal admins' status changes (`PORTAL_STATUSES`) | `src/anchors.js`, `src/portals.js`, `src/api.js` |
+| Asset review: avatars, reactions, mentions, carry forward, review state and digest | `src/review.js`, `src/api.js` (`react`, `reviews`) |
 | Staging twin (test sign-in, reset, Outbox, test page) | `src/staging.js`, `e2e/` |
 | Browser errors | `src/client-errors.js` |
 | Who is admin | `src/auth.js` |
 | CORS and CSRF | `src/http.js` |
 | Status names on screen | `public/admin.js` (`STATUS`), `public/widget.js` |
-| Where the widget is embedded | each site: V1 `src/worker/index.js` (`withWidget`), V2 `worker/index.js`, Marketing Requests `public/index.html`, Asset Library `public/index.html` (pins: `public/js/annotate.js`) |
+| Where the widget is embedded | each site: V1 `src/worker/index.js` (`withWidget`), V2 `worker/index.js`, Marketing Requests `public/index.html`, Asset Library `public/index.html` (its review: `public/js/review.js`) |
 
 ## How to change this process
 
