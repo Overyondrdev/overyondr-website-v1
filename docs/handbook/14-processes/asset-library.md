@@ -127,6 +127,13 @@ about their own action. On staging, every email goes to the Outbox.
 
 Every change is also in the audit log.
 
+**Comments on the asset** (owner's decision, 7 Dec 2026; [Feedback](feedback.md#comments-pinned-to-an-asset)): every
+flyer page, photo and logo preview can take comments pinned to the exact spot (**Comment on this**, click the spot or
+drag an area). The **Comments** list sits beside the preview (under it on narrower screens). Brand admins and owners
+see everyone's comments, ask follow-up questions and mark them done; Viewers and Contributors see their own and the
+replies and questions on them. The feedback tool asks this library `GET /api/ops/my-role` as the person to decide.
+Comments from before have no spot (*General (no exact spot)*); the compare view shows Brand admins a count per option.
+
 ## Permissions (enforced by the Worker)
 
 | Action | Viewer | Contributor | Brand admin | Owner |
@@ -152,6 +159,8 @@ Every change is also in the audit log.
 | Give or remove Contributor | – | – | yes | yes |
 | Give, change or remove Brand admin or Owner | – | – | – (read-only) | yes |
 | See Settings / change Settings (incl. *Require review before publishing*) | – | – | yes / – | yes / yes |
+| Pinned comments on an asset: see | own (+ replies, questions) | own (+ replies, questions) | everyone's | everyone's |
+| Pinned comments: reply, ask a follow-up question, mark done / reopen | on own | on own | any | any |
 
 ## Where the rules live
 
@@ -170,6 +179,7 @@ Every change is also in the audit log.
 | Routes, Settings (owners) | `src/api.js` |
 | Cost cap for image transformations | `src/render.js`, `src/usage.js`, `src/settings.js` |
 | Database | `src/schema.js` (additive only) |
+| Comments on the asset: what can be commented on, the Comments slot, the compare counts, the role the feedback tool asks for (`GET /api/ops/my-role`) | `public/js/annotate.js`, `public/js/detail.js`, `public/js/compare.js`, `src/api.js` |
 
 ## How to change this process
 
