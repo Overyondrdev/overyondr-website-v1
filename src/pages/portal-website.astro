@@ -15,9 +15,15 @@ const versions = [
     blurb: 'The Loba redesign, a work in progress on the way to our new website. Explore it and tell us what works and what doesn’t.',
     facts: ['90 pages', 'New information architecture'],
   },
+  {
+    key: '3', href: 'https://v3.overyondrdev.com/', name: 'V3', variant: 'v3',
+    tag: 'Design concept',
+    blurb: 'V3: new design concept, in progress. The “Be Here Now” homepage, dynamic and animated, with Yondr photography.',
+    facts: ['Home page only', 'New design concept'],
+  },
 ];
 ---
-<Portal title="Website Review · Yondr Dev Portal" section="website" description="Review Yondr Website V1 and V2 and leave feedback.">
+<Portal title="Website Review · Yondr Dev Portal" section="website" description="Review Yondr Website V1, V2 and V3 and leave feedback.">
   <style>
     /* One Dark Green statement panel holds the choice (guidelines §4, §6). */
     .statement { background: var(--yondr-forest); color: var(--yondr-offwhite); border-radius: var(--yondr-radius); padding: clamp(28px, 5vw, 64px); }
@@ -25,7 +31,7 @@ const versions = [
     h1 em { font-style: normal; color: var(--yondr-lichen); }
     .lede { margin: 0 0 40px; max-width: 56ch; font-size: 18px; line-height: 1.5; color: var(--yondr-sage); }
 
-    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; }
     .card {
       display: flex; flex-direction: column; border-radius: var(--yondr-radius); overflow: hidden; text-decoration: none;
       background: var(--yondr-forest-deep); color: var(--yondr-offwhite);
@@ -53,14 +59,14 @@ const versions = [
 
     .hint { margin: 20px 0 0; font-size: 14px; color: var(--yondr-moss); }
     .hint kbd { margin: 0 2px; border-color: var(--yondr-stone); color: var(--yondr-forest); background: var(--yondr-offwhite); }
-    @media (max-width: 860px) { .cards { grid-template-columns: 1fr; } .lede { font-size: 16px; margin-bottom: 28px; } .body { padding: 24px; } }
+    @media (max-width: 860px) { .lede { font-size: 16px; margin-bottom: 28px; } .body { padding: 24px; } }
     @media (hover: none) { .hint, .card kbd { display: none; } }
   </style>
 
   <section class="statement dark rise" aria-labelledby="choose">
     <p class="eyebrow">Website review</p>
     <h1 id="choose">Choose a version <em>to explore.</em></h1>
-    <p class="lede">Both versions are private to the Yondr team. Use Give feedback in the top bar, here or on any page, to tell us what works and what doesn’t.</p>
+    <p class="lede">All three versions are private to the Yondr team. Use Give feedback in the top bar, here or on any page, to tell us what works and what doesn’t.</p>
 
     <div class="cards">
       {versions.map((v, i) => (
@@ -85,7 +91,7 @@ const versions = [
       ))}
     </div>
   </section>
-  <p class="hint">Tip: press <kbd>1</kbd> or <kbd>2</kbd> to jump straight in.</p>
+  <p class="hint">Tip: press <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd> to jump straight in.</p>
 
   <script is:inline>
     (function () {
