@@ -131,8 +131,14 @@ Every change is also in the audit log.
 system"; [Feedback](feedback.md#asset-review); asset-library README "Asset review"; **on staging for the owner to try
 first**): every flyer page, photo and logo preview is a review viewer: click to comment, avatars on the asset, *Comments
 near here* with Agree / Disagree, threads (reply, question, @mention, resolve, owners' decisions), a review toolbar,
-versions and compare, a side panel, and the asset's review state. Brand admins and owners see everyone's comments;
-Viewers and Contributors their own (plus threads they were mentioned in). The feedback tool asks this library
+versions and compare, a side panel, and the asset's review state. **Everyone signed in sees all comments** (owner, 7 Dec
+2026: "for now … allow everyone to see everyones comments and feedback. We will create a hierarchy later"; the feedback
+tool's setting, `own` brings the hierarchy back). Comments are handled by people: assign, Open → In progress → Done,
+Won't change (with a reason). **Only Brand admins and owners approve; only owners publish.** **Publish** (only when
+Approved, one confirmed step, *Publish anyway* recorded when comments are still open): the approved version becomes the
+official asset (published, downloadable by the normal rules, no longer open for feedback), the review is frozen (who
+approved, who published, when, which version) and its comments become read-only history. *Reopen review* (owners)
+starts a new round. The feedback tool asks this library
 `GET /api/ops/my-role` as the person to decide. Comments from before have no spot (*General (no exact spot)*); Brand
 admins can place them. The compare view shows Brand admins a count per option. The site's Feedback tab steps aside on
 asset pages (*Feedback about this site* in the viewer's More menu).
@@ -162,10 +168,13 @@ asset pages (*Feedback about this site* in the viewer's More menu).
 | Give or remove Contributor | – | – | yes | yes |
 | Give, change or remove Brand admin or Owner | – | – | – (read-only) | yes |
 | See Settings / change Settings (incl. *Require review before publishing*) | – | – | yes / – | yes / yes |
-| Comments on an asset: see | own (+ replies, questions, threads they're @mentioned in) | own (+ replies, questions, mentioned) | everyone's | everyone's |
+| Comments on an asset: see | everyone's (setting; *own* = own, mentioned, assigned) | everyone's (same) | everyone's | everyone's |
+| Comments: assign; Won't change | – | – | yes | yes |
+| Comments: In progress / Done | when assigned | when assigned | any | any |
 | Comments: reply, ask a question, @mention, Agree / Disagree | on what they see | on what they see | any | any |
 | Comments: resolve / reopen; place a general comment; carry forward | own | own | any | any |
-| Asset review state (In review / Changes requested / Approved), digest | see the state | see the state | set; digest | set; digest |
+| Asset review state (In review / Changes requested / Approved), digest | see | see | set | set |
+| Publish an Approved asset (freezes the review); Reopen review | – | – | – | yes |
 
 ## Where the rules live
 

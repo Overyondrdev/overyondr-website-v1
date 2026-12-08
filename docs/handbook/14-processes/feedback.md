@@ -32,7 +32,12 @@ review"): avatars (initials and a stable colour; no emails), shapes (area, arrow
 (stored as votes, so *Most agreed* counts them), **@mentions** (the colleague can then see and reply to that thread,
 and gets one email), authors resolving their own asset comments, placing a general comment, carrying a thread forward
 to a later version, and an asset's **review state** (In review / Changes requested / Approved) with a digest (counts,
-plus one Workers AI sentence; no names in the prompt). Who sees what is unchanged (below).
+plus one Workers AI sentence; no names in the prompt). Then the owner's decisions (7 Dec 2026): **everyone sees
+everyone's comments on a portal's assets** for now (setting `review_visibility_<portal>`, default `everyone`; `own` keeps
+the rule below for the later hierarchy); asset comments are **handled by people** (assign; Open → In progress → Done;
+Won't change with a reason; the code-oriented Implement / Later / Deny / Reject stay for site feedback); **only admins
+and owners approve, only owners publish**: Publish (only when Approved) freezes the review and makes its comments
+read-only history, and the portal publishes the asset (`src/workflow.js`).
 
 ## Comments pinned to an asset
 

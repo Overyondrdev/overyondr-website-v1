@@ -120,10 +120,12 @@ icons, templates, video, product shots and documents coming.
   over an area; **Arrow** and **Draw** add a shape) and write your comment. Each comment shows as its author's avatar on
   the asset; close ones stack. If someone already said it, **Comments near here** offers it first: **Agree** or
   **Disagree** instead of repeating it. Threads take replies, a **question** for the author, **@mentions** and
-  **Resolve**; owners decide (Implement / Later / Deny / Reject) right there. The toolbar has zoom, pages, **Show
-  markup** (a clean view), versions and **Compare**; the panel filters Open / Mine / Questions / Resolved / All. Brand
-  admins and owners see everyone's comments and set the asset's **review state** (In review → Changes requested →
-  Approved); everyone else sees their own and threads they were mentioned in. *On staging for the owner to try first
+  **Resolve**. Comments are handled by people: Brand admins and owners **assign** them (the person is emailed and sees
+  *Assigned to you*) and move them **Open → In progress → Done**, or **Won't change** with a reason the author sees. The toolbar has zoom, pages, **Show
+  markup** (a clean view), versions and **Compare**; the panel filters Open / Mine / For me / Questions / Resolved / All.
+  **Everyone signed in sees all comments** (for now; a hierarchy comes later). Brand admins and owners set the asset's
+  **review state** (In review → Changes requested → Approved); **owners Publish** an Approved asset: it becomes the
+  official, downloadable asset and its feedback closes (comments stay as history); *Reopen review* starts a new round. *On staging for the owner to try first
   (7 Dec 2026); live: the earlier pinned comments.*
 - Feedback tab on every page (on asset pages: *Feedback about this site* in the viewer's More menu and the footer). Staging twin: https://staging-assets.overyondrdev.com (fictional data;
   [08](08-how-we-work.md#every-change-goes-to-staging-first)).
