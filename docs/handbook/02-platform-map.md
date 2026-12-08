@@ -12,6 +12,7 @@ Everything runs on **Cloudflare** (one account, `3fac6c19097c5692e17198cffa81808
 | `overyondrdev.com`, `www.` | Dev Portal home; `/website` = Website Review | `overyondr-website-v1` | `overyondr-website-v1` | Workers Builds on merge |
 | `v1.overyondrdev.com` | Website V1: overyondr.com rebuilt off Squarespace | `overyondr-website-v1` | `overyondr-website-v1` | Workers Builds on merge |
 | `v2.overyondrdev.com` | Website V2: the redesign (future overyondr.com) | `overyondr-website-v2` | `overyondr-website-v2` | Workers Builds on merge |
+| `v3.overyondrdev.com` | Website V3: a new design concept (the "Be Here Now" homepage, dynamic and animated; home page only; never public) | `overyondr-website-v3` | `overyondr-website-v3` | Workers Builds on merge |
 | `auth.overyondrdev.com` | Yondr Google sign-in + people directory + picker | `yondr-auth` | `overyondr-website-v1` (`auth/`) | `npm run deploy` in `auth/` |
 | `requests.overyondrdev.com` | Marketing Requests | `yondr-marketing-requests` | `marketing-request-portal` | `npm run deploy` (migrations first) |
 | `staging-requests.overyondrdev.com` | Marketing Requests **staging twin**: fictional data, red STAGING ribbon, no email ([08](08-how-we-work.md#every-change-goes-to-staging-first)) | `yondr-marketing-requests-staging` | `marketing-request-portal` | `npm run deploy:staging` |
@@ -25,8 +26,8 @@ Everything runs on **Cloudflare** (one account, `3fac6c19097c5692e17198cffa81808
 | `staging-feedback.overyondrdev.com` | Feedback tool **staging twin**: fictional people and feedback, test page with the widget, red STAGING ribbon, emails in an Outbox, nothing sent to Ops; answers only `staging-*` portals | `yondr-feedback-staging` | `yondr-feedback` | `npm run deploy:staging` |
 | `ops.overyondrdev.com` | Yondr Ops: monitoring, alerts, backups, issues, auto-fix | `yondr-ops` | `yondr-ops` | `npm run deploy` |
 
-**V1 and V2 are completely separate** (owner decision): different designers, different repositories, different
-Workers. Don't put V2 code in V1 or the other way round.
+**V1, V2 and V3 are completely separate** (owner decision): different designers, different repositories, different
+Workers. Don't put one version's code in another's repository.
 
 ## Data: where it lives
 

@@ -1,5 +1,5 @@
 // Routes requests by hostname; all content is static assets in dist/.
-//   overyondrdev.com, www.  -> the Dev Portal: home (/) with every portal, and Website Review (/website, V1 / V2)
+//   overyondrdev.com, www.  -> the Dev Portal: home (/) with every portal, and Website Review (/website, V1 / V2 / V3)
 //   v2.overyondrdev.com     -> NOT here: V2 is its own Worker (repo Overyondrdev/overyondr-website-v2)
 //   anything else (v1.overyondrdev.com, and overyondr.com after cutover) -> the V1 site
 import site from '../v1/site.json';
