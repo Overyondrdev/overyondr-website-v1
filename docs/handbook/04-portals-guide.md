@@ -118,13 +118,24 @@ icons, templates, video, product shots and documents coming.
   asked when their request is answered; uploaders and Brand admins 14 days before an asset's rights end.
 - **Require review before publishing** (owner setting, off by default): every asset passes through In review.
 - **Can't find it?** asks the brand team; when something has to be made, it links to a new Marketing Request.
-- **Comments on the asset**: on a flyer's pages, a photo or a logo, choose **Comment on this** and click the exact spot
-  (or drag over an area), then write your comment. Comments show as numbered pins on the asset; select a pin (or its
-  line in the **Comments** list beside the preview) to read the thread and reply. **Brand admins and owners** see
-  everyone's comments, ask follow-up questions and mark them done; **everyone else** sees their own comments and the
-  replies and questions on them, and answers right there. **Hide pins** clears the view; **General comment** is for the
-  asset as a whole. The compare view of flyer options shows Brand admins how many comments each option has.
-- Feedback tab on every page. Staging twin: https://staging-assets.overyondrdev.com (fictional data;
+- **Asset review** (comments on the asset itself): on a flyer's pages, a photo or a logo, **click the spot** (the
+  cursor is a comment bubble over the asset; drag, or the **Area** tool, for an area) and a small box opens there with
+  **Post** and **Cancel**. Each comment shows as its author's avatar with its number; close ones stack. If someone
+  already said it, **Comments near here** offers it first: **Agree** instead of repeating it. **Every conversation is in
+  the comments panel** beside the asset (a bottom sheet on phones): click a marker or a card and the thread opens there,
+  with the reply box always at the bottom; **← Comments** or Escape goes back. **Resolve** is the one main button; the
+  status chip's menu has **Mark in progress** and **Won't change…** (with a reason the author sees); **Assign** is a chip
+  that opens the people picker. Filters: Open / Mine / For me / Resolved / All. **Everyone signed in sees all comments**
+  (for now; a hierarchy comes later). Each version is a **review round** (a one-line header: round, version, state, due
+  date, how many reviewers have decided, open comments; *Details* for reviewers, decisions and history). Brand admins
+  and owners set its state (In review → Changes requested → Approved) and can require the named reviewers' approval;
+  **owners Publish** an Approved asset: it becomes the official, downloadable asset and its
+  feedback closes (comments stay as history); *Reopen review* starts a new round. **Live since 8 Dec 2026** (reworked twice that day after the owner's
+  reviews). **Every asset type** has it, drafts and published alike: pages, photos, logos, social, decks, a video's
+  poster frame, a typeface's specimen, a colour's swatch sheet; the toolbar **floats** at the bottom of the window while
+  the asset is on screen. Comments left earlier with the site's feedback tab stay, as pins or as *General (no exact spot)*. A five-step tutorial shows
+  first-time users around (replay: *Tutorial* in the toolbar). **Nothing unpublished can be downloaded**, by anyone.
+- Feedback tab on every page except asset pages, where the review takes its place (*Feedback about this site* in the footer). Staging twin: https://staging-assets.overyondrdev.com (fictional data;
   [08](08-how-we-work.md#every-change-goes-to-staging-first)).
 - **Bulk import** (Contributor+): drag whole folders in, and the folder names become collections. Then review and
   approve in bulk.
