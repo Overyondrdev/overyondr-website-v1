@@ -129,11 +129,14 @@ Every change is also in the audit log.
 
 **Asset review** (owner, 7 Dec 2026: "Feedback is for assets, not the asset library … a world class asset feedback
 system"; [Feedback](feedback.md#asset-review); asset-library README "Asset review"; **on staging for the owner to try
-first**): every flyer page, photo and logo preview is a review viewer: click to comment, avatars on the asset, *Comments
-near here* with Agree / Disagree, threads (reply, question, @mention, resolve, owners' decisions), a review toolbar,
-versions and compare, a side panel, and the asset's review state. **Everyone signed in sees all comments** (owner, 7 Dec
+first**; reworked 8 Dec 2026 after the owner's review): every flyer page, photo and logo preview is a review viewer:
+click the spot to comment (a small composer with Post and Cancel), avatars on the asset, *Comments near here* with
+Agree, a review toolbar, versions and compare, the asset's review state, and **one conversation place**: the comments
+panel (a bottom sheet on phones), where every thread opens with its reply box always visible, **Resolve** as the one
+primary action and In progress / Won't change in the status chip's menu. Real-use tests click every control in a real
+browser, as every persona and as an owner of the library who is not an owner of the feedback tool. **Everyone signed in sees all comments** (owner, 7 Dec
 2026: "for now … allow everyone to see everyones comments and feedback. We will create a hierarchy later"; the feedback
-tool's setting, `own` brings the hierarchy back). Comments are handled by people: assign, Open → In progress → Done,
+tool's setting, `own` brings the hierarchy back). Comments are handled by people: assign, Open → In progress → Resolved,
 Won't change (with a reason). **Only Brand admins and owners approve; only owners publish.** **Publish** (only when
 Approved, one confirmed step, *Publish anyway* recorded when comments are still open): the approved version becomes the
 official asset (published, downloadable by the normal rules, no longer open for feedback), the review is frozen (who

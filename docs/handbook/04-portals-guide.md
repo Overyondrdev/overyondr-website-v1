@@ -116,17 +116,18 @@ icons, templates, video, product shots and documents coming.
   asked when their request is answered; uploaders and Brand admins 14 days before an asset's rights end.
 - **Require review before publishing** (owner setting, off by default): every asset passes through In review.
 - **Can't find it?** asks the brand team; when something has to be made, it links to a new Marketing Request.
-- **Asset review** (comments on the asset itself): on a flyer's pages, a photo or a logo, **click the spot** (or drag
-  over an area; **Arrow** and **Draw** add a shape) and write your comment. Each comment shows as its author's avatar on
-  the asset; close ones stack. If someone already said it, **Comments near here** offers it first: **Agree** or
-  **Disagree** instead of repeating it. Threads take replies, a **question** for the author, **@mentions** and
-  **Resolve**. Comments are handled by people: Brand admins and owners **assign** them (the person is emailed and sees
-  *Assigned to you*) and move them **Open → In progress → Done**, or **Won't change** with a reason the author sees. The toolbar has zoom, pages, **Show
-  markup** (a clean view), versions and **Compare**; the panel filters Open / Mine / For me / Questions / Resolved / All.
-  **Everyone signed in sees all comments** (for now; a hierarchy comes later). Brand admins and owners set the asset's
-  **review state** (In review → Changes requested → Approved); **owners Publish** an Approved asset: it becomes the
-  official, downloadable asset and its feedback closes (comments stay as history); *Reopen review* starts a new round. *On staging for the owner to try first
-  (7 Dec 2026); live: the earlier pinned comments.*
+- **Asset review** (comments on the asset itself): on a flyer's pages, a photo or a logo, **click the spot** (the
+  cursor is a comment bubble over the asset; drag, or the **Area** tool, for an area) and a small box opens there with
+  **Post** and **Cancel**. Each comment shows as its author's avatar with its number; close ones stack. If someone
+  already said it, **Comments near here** offers it first: **Agree** instead of repeating it. **Every conversation is in
+  the comments panel** beside the asset (a bottom sheet on phones): click a marker or a card and the thread opens there,
+  with the reply box always at the bottom; **← Comments** or Escape goes back. **Resolve** is the one main button; the
+  status chip's menu has **Mark in progress** and **Won't change…** (with a reason the author sees); **Assign** is a chip
+  that opens the people picker. Filters: Open / Mine / For me / Resolved / All. **Everyone signed in sees all comments**
+  (for now; a hierarchy comes later). Brand admins and owners set the asset's **review state** (In review → Changes
+  requested → Approved); **owners Publish** an Approved asset: it becomes the official, downloadable asset and its
+  feedback closes (comments stay as history); *Reopen review* starts a new round. *On staging for the owner to try first
+  (reworked 8 Dec 2026 after the owner's review); live: the earlier pinned comments.*
 - Feedback tab on every page (on asset pages: *Feedback about this site* in the viewer's More menu and the footer). Staging twin: https://staging-assets.overyondrdev.com (fictional data;
   [08](08-how-we-work.md#every-change-goes-to-staging-first)).
 - **Bulk import** (Contributor+): drag whole folders in, and the folder names become collections. Then review and
