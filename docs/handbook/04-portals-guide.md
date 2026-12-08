@@ -28,11 +28,13 @@ Adding a portal: [Runbooks](09-runbooks.md#add-a-new-site-or-portal).
 
 ## Website Review (overyondrdev.com/website)
 
-![Website Review: choose V1 or V2](images/website-review.png)
+![Website Review: choose V1, V2 or V3](images/website-review.png)
 
 - **V1**: today's overyondr.com, rebuilt off Squarespace (same pages and URLs, faster, self-hosted).
 - **V2**: the redesign, work in progress, on its way to becoming overyondr.com.
-- **Give feedback** (top bar, and on every V1/V2 page): click it, then **Screenshot** or **Point at it** to mark a
+- **V3**: a new design concept, in progress: the "Be Here Now" homepage, dynamic and animated, with Yondr
+  photography (home page only; v3.overyondrdev.com).
+- **Give feedback** (top bar, and on every V1/V2/V3 page): click it, then **Screenshot** or **Point at it** to mark a
   spot, choose bug/idea/question, and send. **Take the tour** shows how in a few steps. Bug reports may be shared
   publicly for auto-fix, so don't include personal or confidential details ([Auto-fix](07-auto-fix.md)).
 

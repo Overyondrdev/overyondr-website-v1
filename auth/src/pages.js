@@ -10,6 +10,7 @@ const SITES = [
   { host: /^(www\.)?overyondrdev\.com$/, name: 'Yondr Dev Portal', about: 'one place for Website Review, Marketing Requests, Ad Campaigns, the Asset Library and Christmas Card Requests' },
   { host: /^v1\./, name: 'Website V1 preview', about: 'overyondr.com as it is today, moved to its new home' },
   { host: /^v2\./, name: 'Website V2 preview', about: 'the redesign of overyondr.com, in progress' },
+  { host: /^v3\./, name: 'Website V3 preview', about: 'a new design concept for overyondr.com, in progress' },
   { host: /^assets\./, name: 'Asset Library', about: 'where you find approved logos, fonts and photos, and download them the right size' },
   { host: /^ads\./, name: 'Ad library', about: 'where Yondr ads are found, reviewed and downloaded' },
   { host: /^requests\./, name: 'Marketing requests', about: 'where you ask marketing for work and follow it to delivery' },
