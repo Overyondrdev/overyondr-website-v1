@@ -70,7 +70,7 @@ flowchart LR
   a -->|restore: Brand admin / owner| d
   p -.->|14 days before: uploader + Brand admins emailed| w[Rights end soon]
   p -.->|rights expire: hidden from viewers| x[Expired]
-  d -.->|open for feedback: Brand admin / owner| f[Draft open for feedback: all staff see and comment, no download]
+  d -.->|open for feedback: Brand admin / owner| f[Draft open for feedback: all staff see and comment; nobody downloads]
   f -->|approve: Brand admin| p
 ```
 
@@ -134,7 +134,11 @@ click the spot to comment (a small composer with Post and Cancel), avatars on th
 Agree, a review toolbar, versions and compare, the asset's review state, and **one conversation place**: the comments
 panel (a bottom sheet on phones), where every thread opens with its reply box always visible, **Resolve** as the one
 primary action and In progress / Won't change in the status chip's menu. Real-use tests click every control in a real
-browser, as every persona and as an owner of the library who is not an owner of the feedback tool. **Everyone signed in sees all comments** (owner, 7 Dec
+browser, as every persona and as an owner of the library who is not an owner of the feedback tool. Second review (8 Dec
+2026): **review rounds** in a one-line header with a details drawer (reviewers and decisions, due date, rounds history),
+every tool on the toolbar, real zoom (Fit to screen / Fit width / 50–400 %), fine 2 px marks, the site's dropdowns, a
+five-step tutorial, Reply · Ask a question with "Waiting for answer", search, filters, groups and bulk actions in the
+panel, and **no downloads of anything unpublished, for anyone** (`canDownload`). **Everyone signed in sees all comments** (owner, 7 Dec
 2026: "for now … allow everyone to see everyones comments and feedback. We will create a hierarchy later"; the feedback
 tool's setting, `own` brings the hierarchy back). Comments are handled by people: assign, Open → In progress → Resolved,
 Won't change (with a reason). **Only Brand admins and owners approve; only owners publish.** **Publish** (only when
@@ -152,7 +156,7 @@ asset pages (*Feedback about this site* in the viewer's More menu).
 | --- | --- | --- | --- | --- |
 | See published, unexpired assets | yes | yes | yes | yes |
 | See own drafts and items in review | – | yes | all | all |
-| See and comment on drafts open for feedback (no download) | yes | yes | yes (and download) | yes (and download) |
+| See and comment on drafts open for feedback (no download for anyone until published; owner, 8 Dec 2026) | yes | yes | yes | yes |
 | Open / close a draft for feedback | – | – | yes | yes |
 | See expired and archived assets | – | – | yes | yes |
 | Download, make a request, see own requests | yes | yes | yes | yes |

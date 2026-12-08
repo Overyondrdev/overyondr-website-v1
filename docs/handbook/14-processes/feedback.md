@@ -37,7 +37,12 @@ everyone's comments on a portal's assets** for now (setting `review_visibility_<
 the rule below for the later hierarchy); asset comments are **handled by people** (assign; Open → In progress → Done;
 Won't change with a reason; the code-oriented Implement / Later / Deny / Reject stay for site feedback); **only admins
 and owners approve, only owners publish**: Publish (only when Approved) freezes the review and makes its comments
-read-only history, and the portal publishes the asset (`src/workflow.js`).
+read-only history, and the portal publishes the asset (`src/workflow.js`). After the owner's second review (8 Dec 2026:
+*"we need a system that scales and can work in multiple complex scenarios"*): **review rounds** (`src/rounds.js`: one
+round per version, a due date, named reviewers with their own decision, optional "require these reviewers to approve",
+the rounds history; `asset_reviews` stays the current state, existing reviews get round 1 when first read), a **daily
+digest** email per person instead of one email per update, "due soon" reminders to reviewers who haven't decided, and
+the assignee may reopen what they resolved and put In progress back to Open.
 
 ## Comments pinned to an asset
 

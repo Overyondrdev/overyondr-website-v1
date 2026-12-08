@@ -124,10 +124,13 @@ icons, templates, video, product shots and documents coming.
   with the reply box always at the bottom; **← Comments** or Escape goes back. **Resolve** is the one main button; the
   status chip's menu has **Mark in progress** and **Won't change…** (with a reason the author sees); **Assign** is a chip
   that opens the people picker. Filters: Open / Mine / For me / Resolved / All. **Everyone signed in sees all comments**
-  (for now; a hierarchy comes later). Brand admins and owners set the asset's **review state** (In review → Changes
-  requested → Approved); **owners Publish** an Approved asset: it becomes the official, downloadable asset and its
+  (for now; a hierarchy comes later). Each version is a **review round** (a one-line header: round, version, state, due
+  date, how many reviewers have decided, open comments; *Details* for reviewers, decisions and history). Brand admins
+  and owners set its state (In review → Changes requested → Approved) and can require the named reviewers' approval;
+  **owners Publish** an Approved asset: it becomes the official, downloadable asset and its
   feedback closes (comments stay as history); *Reopen review* starts a new round. *On staging for the owner to try first
-  (reworked 8 Dec 2026 after the owner's review); live: the earlier pinned comments.*
+  (reworked twice on 8 Dec 2026 after the owner's reviews); live: the earlier pinned comments.* A five-step tutorial shows
+  first-time users around (replay: *Tutorial* in the toolbar). **Nothing unpublished can be downloaded**, by anyone.
 - Feedback tab on every page (on asset pages: *Feedback about this site* in the viewer's More menu and the footer). Staging twin: https://staging-assets.overyondrdev.com (fictional data;
   [08](08-how-we-work.md#every-change-goes-to-staging-first)).
 - **Bulk import** (Contributor+): drag whole folders in, and the folder names become collections. Then review and
