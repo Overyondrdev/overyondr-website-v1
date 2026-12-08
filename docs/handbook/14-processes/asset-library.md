@@ -128,8 +128,10 @@ about their own action. On staging, every email goes to the Outbox.
 Every change is also in the audit log.
 
 **Asset review** (owner, 7 Dec 2026: "Feedback is for assets, not the asset library … a world class asset feedback
-system"; [Feedback](feedback.md#asset-review); asset-library README "Asset review"; **on staging for the owner to try
-first**; reworked 8 Dec 2026 after the owner's review): every flyer page, photo and logo preview is a review viewer:
+system"; [Feedback](feedback.md#asset-review); asset-library README "Asset review"; reworked twice on 8 Dec 2026 after the owner's reviews; **live since 8 Dec 2026**): every asset of every type is a
+review viewer (pages, photos, logos, social, decks, a video's poster frame; a typeface's specimen and a colour's swatch
+sheet drawn in the browser), with a floating toolbar (owner: *"the tool bar for commenting needs to be floating and
+available for all assets all of the time"*):
 click the spot to comment (a small composer with Post and Cancel), avatars on the asset, *Comments near here* with
 Agree, a review toolbar, versions and compare, the asset's review state, and **one conversation place**: the comments
 panel (a bottom sheet on phones), where every thread opens with its reply box always visible, **Resolve** as the one

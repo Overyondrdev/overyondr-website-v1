@@ -130,10 +130,12 @@ icons, templates, video, product shots and documents coming.
   date, how many reviewers have decided, open comments; *Details* for reviewers, decisions and history). Brand admins
   and owners set its state (In review → Changes requested → Approved) and can require the named reviewers' approval;
   **owners Publish** an Approved asset: it becomes the official, downloadable asset and its
-  feedback closes (comments stay as history); *Reopen review* starts a new round. *On staging for the owner to try first
-  (reworked twice on 8 Dec 2026 after the owner's reviews); live: the earlier pinned comments.* A five-step tutorial shows
+  feedback closes (comments stay as history); *Reopen review* starts a new round. **Live since 8 Dec 2026** (reworked twice that day after the owner's
+  reviews). **Every asset type** has it, drafts and published alike: pages, photos, logos, social, decks, a video's
+  poster frame, a typeface's specimen, a colour's swatch sheet; the toolbar **floats** at the bottom of the window while
+  the asset is on screen. Comments left earlier with the site's feedback tab stay, as pins or as *General (no exact spot)*. A five-step tutorial shows
   first-time users around (replay: *Tutorial* in the toolbar). **Nothing unpublished can be downloaded**, by anyone.
-- Feedback tab on every page (on asset pages: *Feedback about this site* in the viewer's More menu and the footer). Staging twin: https://staging-assets.overyondrdev.com (fictional data;
+- Feedback tab on every page except asset pages, where the review takes its place (*Feedback about this site* in the footer). Staging twin: https://staging-assets.overyondrdev.com (fictional data;
   [08](08-how-we-work.md#every-change-goes-to-staging-first)).
 - **Bulk import** (Contributor+): drag whole folders in, and the folder names become collections. Then review and
   approve in bulk.

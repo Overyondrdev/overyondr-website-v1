@@ -25,8 +25,7 @@ Ops for auto-fix triage.
 
 Owner, 7 Dec 2026, on the pinned comments below: *"This interface isn't working. Users need to be able to click on a
 specific area and leave feedback … I should see avatars on the asset … so that i'm not leaving the same feedback twice
-and so I can agree or disagree … Feedback is specific to the asset … a world class asset feedback system."* **On
-staging for the owner to try first.** A portal draws its own review on its assets (the Asset Library: asset-library
+and so I can agree or disagree … Feedback is specific to the asset … a world class asset feedback system."* **Live since 8 Dec 2026.** A portal draws its own review on its assets (the Asset Library: asset-library
 README "Asset review") and keeps the comments here, the master archive. This tool adds (yondr-feedback README "Asset
 review"): avatars (initials and a stable colour; no emails), shapes (area, arrow, highlight), **Agree / Disagree**
 (stored as votes, so *Most agreed* counts them), **@mentions** (the colleague can then see and reply to that thread,
