@@ -126,6 +126,14 @@ is allowed from every open status.)
   5, 2–30; admins change it) while pending approval, queued or in production. Cards say *No update for n days* and
   offer *Ask for an update*; the reminders cron sends whoever has it one reminder, at most once a week.
 
+## Trying each role on staging (owners)
+
+On https://staging-requests.overyondrdev.com an owner signed in with their own account sees a staging-only bar at the
+top: **Requester · Approver · Worker** switch the whole portal to Sam Requester, Morgan Manager or Dana Designer
+(fictional people; a 2-hour test session, the owner's own session kept), **Back to me** returns, and **Walkthrough**
+(`/__staging/flows`) lists each role's flow step by step, with **Reset the demo**. None of it exists in production
+(`src/lib/staging-roles.ts`; README "Staging").
+
 ## Who is told, and what needs action
 
 Every notification goes to the in-app bell. Email (Resend) goes out only when `EMAIL_ENABLED` is `on` and the
