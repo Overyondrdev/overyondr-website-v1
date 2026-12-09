@@ -1,7 +1,8 @@
 # Marketing Requests: process map
 
 `requests.overyondrdev.com` · repo `Overyondrdev/marketing-request-portal` · checked against `main` after the
-approver, ownership and deactivation rules and the process settings (3 Dec 2026).
+approver, ownership and deactivation rules and the process settings (3 Dec 2026); intake and tracking redesign
+(marketing-request-portal PR #21, 9 Dec 2026).
 
 ## Purpose and who uses it
 
@@ -37,8 +38,12 @@ There are 25 request types in 8 categories (`public/js/shared/catalog.js`). Two 
 
 ## The process
 
-1. **Draft.** The requester picks a type and fills the brief. The draft is private to them. They can delete it (a hard
-   delete, files included).
+1. **Draft.** The requester says what they need on Home ("What do you need from Marketing?": the intent search suggests
+   the type, or they pick a card or *Something else*) and fills the brief in six focused steps (Goal, Details, Message,
+   Timing, References, Summary; `FLOW_STEPS` in `catalog.js`). Optionally they *describe it in their own words* and
+   accept, edit or skip suggested answers (Workers AI, grounded by the Worker; a local pass without AI; nothing is
+   filled in without their click). The draft autosaves and is private to them. They can delete it (a hard delete,
+   files included). The page records the time spent on the brief (Reports → *Time to submit a brief*).
 2. **Submit.** The server checks the brief's required answers, a title of 3+ characters, a due date that is not in the
    past, and an approver who is not the requester and may approve (flag, lead or admin; active). It scores the brief
    (`brief_score`).
@@ -177,7 +182,9 @@ A deactivated person has none of these, except reading their own requests.
 | Rule | File |
 | --- | --- |
 | Statuses, stages, roles, every action's from-statuses and who may take it, visibility, brief editing | `public/js/shared/workflow.js` (shared by browser and Worker) |
-| Request types, fields, required answers, brief score, business days, default "needs approval" | `public/js/shared/catalog.js` |
+| Request types, fields, required answers, brief score, business days, default "needs approval"; the brief's steps (`FLOW_STEPS`), Home's cards (`FEATURED`), the intent search (`suggestTypes()`), department/vertical tags (`typesFor()`) | `public/js/shared/catalog.js` |
+| The five-step tracker people see (`TRACKER`, `trackerOf()`) and each person's next action (`nextAction()`) | `public/js/shared/workflow.js` |
+| "Describe it in your own words" suggestions (Workers AI binding `AI`, grounding checks, no-AI fallback) | `src/api/assist.ts` |
 | Action handlers, submit checks, routing after approval, watchers, list scopes | `src/api/requests.ts` |
 | Comments, questions, blocking/unblocking, internal notes | `src/api/conversation.ts` |
 | Files (reference vs deliverable, removal) | `src/api/files.ts` |
