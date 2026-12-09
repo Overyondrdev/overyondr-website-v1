@@ -43,7 +43,8 @@ There are 25 request types in 8 categories (`public/js/shared/catalog.js`). Two 
    Timing, References, Summary; `FLOW_STEPS` in `catalog.js`). Optionally they *describe it in their own words* and
    accept, edit or skip suggested answers (Workers AI, grounded by the Worker; a local pass without AI; nothing is
    filled in without their click). The draft autosaves and is private to them. They can delete it (a hard delete,
-   files included). The page records the time spent on the brief (Reports → *Time to submit a brief*).
+   files included). The page records the time spent on the brief (Reports → *Time to submit a brief*). *Part of a
+   project?* (optional, first step) files it in one of their projects or creates one inline.
 2. **Submit.** The server checks the brief's required answers, a title of 3+ characters, a due date that is not in the
    past, and an approver who is not the requester and may approve (flag, lead or admin; active). It scores the brief
    (`brief_score`).
@@ -108,6 +109,23 @@ flowchart LR
 (On hold and Question for requester return to the status they came from; the chart shows the most common one. Cancel
 is allowed from every open status.)
 
+## Projects, "Your work" and follow-ups
+
+- **Projects** group related requests (e.g. *Back-to-school 2027*: a flyer, a parent email, social posts): D1
+  `projects` (migration `0005`), `requests.project_id`. A requester sees their own projects and files their own open
+  requests into them; marketing, leads and admins see every project (filters by requester, department, status); the
+  owner and leads edit one (`canViewProject`, `canEditProject`, `canFileRequest` in `workflow.js`). A project page shows
+  progress, each request with the tracker and next action, and one timeline; *Add a request to this project* starts a
+  brief with the project's goal, audiences and date prefilled. Collaborators on a project are not built yet.
+- **Your work** is a right-hand column on Home, the brief, request pages and projects (a sheet on smaller screens):
+  *Waiting on you* pinned on top, then projects, then *Other requests*; marketing also sees follow-ups and overdue work.
+- **Ask for an update** (`follow_up`): the requester, while the request is with the approver or marketing, once a day
+  per request. It posts a flagged note in the conversation and tells the approver (while awaiting approval), the
+  assignee, or every lead if unassigned (*action*). Any reply from them answers it.
+- **Quiet requests**: no update from anyone but the requester for `stale_days` working days (process setting, default
+  5, 2–30; admins change it) while pending approval, queued or in production. Cards say *No update for n days* and
+  offer *Ask for an update*; the reminders cron sends whoever has it one reminder, at most once a week.
+
 ## Who is told, and what needs action
 
 Every notification goes to the in-app bell. Email (Resend) goes out only when `EMAIL_ENABLED` is `on` and the
@@ -134,6 +152,8 @@ Slack. The person who acted is never notified of their own action.
 | On hold, resumed | Requester | Update |
 | Cancelled, reopened | Everyone involved | Update / **action** for reopen |
 | Rated | Assignee | Update |
+| Asked for an update (requester) | The approver while awaiting approval, else the assignee, else every lead | **Action** |
+| Quiet for `stale_days` working days (cron, at most weekly) | The same people | **Action** |
 | Added as a watcher by someone else | That person | Update |
 
 **Reminders** (cron on weekdays at 14:05 and 19:05 UTC, at most once a day per request and kind; `src/cron.ts`):
@@ -169,6 +189,10 @@ asked; in review 3+ days → requester; due within 2 business days → assignee 
 | Add reference files / deliverables | reference | reference | – | both | both | both |
 | Remove a file | own | own | own | own | any | any |
 | Add other watchers | yes | – | – | yes | yes | yes |
+| Ask for an update | while with the approver or marketing | – | – | – | – | – |
+| See projects | own | – | – | all | all | all |
+| Put a request in a project | own open requests, own projects | – | – | any open | any open | any open |
+| Edit a project | own | – | – | – | yes | yes |
 | Reports and export | – | – | – | own rows only | all | all |
 | People: approver flag, manager, department, active | – | – | – | – | yes (deactivate requesters only) | yes (not owners) |
 | People: change roles | – | – | – | – | – | yes (not own, not owners) |
@@ -185,6 +209,8 @@ A deactivated person has none of these, except reading their own requests.
 | Request types, fields, required answers, brief score, business days, default "needs approval"; the brief's steps (`FLOW_STEPS`), Home's cards (`FEATURED`), the intent search (`suggestTypes()`), department/vertical tags (`typesFor()`) | `public/js/shared/catalog.js` |
 | The five-step tracker people see (`TRACKER`, `trackerOf()`) and each person's next action (`nextAction()`) | `public/js/shared/workflow.js` |
 | "Describe it in your own words" suggestions (Workers AI binding `AI`, grounding checks, no-AI fallback) | `src/api/assist.ts` |
+| Projects, who sees and files into them, "Your work" | `src/api/projects.ts`, `public/js/shared/workflow.js` |
+| Follow-ups ("Ask for an update"), quiet requests (`quietDays()`, `stale_days`) | `src/api/requests.ts`, `public/js/shared/workflow.js`, `src/cron.ts` |
 | Action handlers, submit checks, routing after approval, watchers, list scopes | `src/api/requests.ts` |
 | Comments, questions, blocking/unblocking, internal notes | `src/api/conversation.ts` |
 | Files (reference vs deliverable, removal) | `src/api/files.ts` |
