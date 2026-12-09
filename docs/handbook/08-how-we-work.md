@@ -46,6 +46,9 @@ the docs.
     - essential reads (D1, KV, R2, role lookups, Google) retry briefly (3 tries, short backoff); writes are never
       retried blindly;
     - the per-isolate schema check retries and, for ordinary requests, never fails the request (`ensureSchemaSoft`);
+    - start-up schema work is gated behind a stored schema version (`schema_meta`, `SCHEMA_VERSION`): a cold start
+      reads one row and runs the DDL only when the database is older (feedback tool and Asset Library since 9 Dec 2026,
+      after ~30 sequential D1 round trips per cold start set off false "Site down" alerts);
     - side effects after a saved change (activity/audit log, notifications, stats, Slack/Resend, daily jobs) never
       turn a saved change into an error: `ctx.waitUntil` and log;
     - the page retries reads (GET/HEAD) twice on a network error or a 5xx, and any error state offers **Try again**;
