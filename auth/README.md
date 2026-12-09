@@ -57,16 +57,17 @@ Every name/email field on overyondrdev.com autofills from the **Yondr Team Conta
 
 - **Sync** (`src/directory.js`): 4 times a day (cron `23 1,7,13,19 * * *`, UTC) and, as a safety net, in the background
   when someone uses the picker and the last attempt is over 7 hours old. It reads the sheet with a **read-only Google
-  service account** and stores in KV `yondr-directory` only first name, last name, email and title, plus `team` and
-  `manager` (an @overyondr.com email) when the sheet has the optional **Team**/**Department** and **Manager**/**Manager
-  E-Mail** columns (headers matched case-insensitively; without them records are exactly as before) — **never phone
-  numbers or locations**. Rows without a valid @overyondr.com email are skipped and listed (by row number) in the
+  service account** and stores in KV `yondr-directory` only first name, last name, email and title, plus `team`,
+  `manager` (an @overyondr.com email), `vertical` and `region` when the sheet has the optional **Team**/**Department**,
+  **Manager**/**Manager E-Mail**, **Vertical** and **Region**/**Sales Region** columns (headers matched
+  case-insensitively; without them records are exactly as before) — **never phone numbers or locations** (Region is the
+  sales or account region someone covers; Marketing Requests uses vertical and region on requesters' profiles). Rows without a valid @overyondr.com email are skipped and listed (by row number) in the
   status. An update that would remove more than **20 %** of people at once is **not applied** (a filter or sorting slip
   in the sheet can't wipe the directory) and the status says why. People removed from the sheet stay as inactive:
   not suggested any more, but `/api/people/lookup` still names them on old records.
 - **API** (signed-in staff only; credentialed CORS for `https://*.overyondrdev.com`; GET only):
-  `GET /api/people` → `{ updated, people: [{ name, email, title, team, manager }] }` (active people; `team` and
-  `manager` are `""` when not set);
+  `GET /api/people` → `{ updated, people: [{ name, email, title, team, manager, vertical, region }] }` (active people;
+  `team`, `manager`, `vertical` and `region` are `""` when not set);
   `GET /api/people/lookup?emails=a,b` → the same fields for known addresses (inactive included, with `active`);
   `GET /api/people/teams` → `{ updated, teams: [{ name, count }], without_team }` (active people, largest team first;
   team names compared case-insensitively);

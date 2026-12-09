@@ -3,8 +3,9 @@
 //
 // - Read with a read-only Google service account (secret DIRECTORY_SA_KEY = its JSON key; the sheet is shared with
 //   it as Viewer). Sheet id: var DIRECTORY_SHEET_ID.
-// - Only first name, last name, @overyondr.com email and title are kept, plus team and manager (an @overyondr.com
-//   email) when the sheet has those optional columns. Phone numbers and locations never leave the sheet.
+// - Only first name, last name, @overyondr.com email and title are kept, plus team, manager (an @overyondr.com email),
+//   vertical and sales region when the sheet has those optional columns. Phone numbers and locations (city, state,
+//   country) never leave the sheet; "Region" is the sales or account region a person covers, not where they live.
 // - Safety: rows without a valid work email are skipped (and counted); an update that would remove more than 20 % of
 //   people at once is not applied (a sorting or filtering slip in the sheet can't wipe the directory). People who leave
 //   the sheet are kept as inactive, so existing records can still show their name, but they are no longer suggested.
@@ -22,7 +23,8 @@ const clean = (v, max = 120) => String(v ?? '').replace(/\s+/g, ' ').trim().slic
 const key = (h) => String(h || '').toLowerCase().replace(/[^a-z]/g, '');
 
 /** Which column holds what, by header name ("First", "Last Name", "E-Mail", "Title", and the optional "Team" /
- *  "Department" and "Manager" / "Manager E-Mail"); case-insensitive and tolerant of small renames. -1 = not there.
+ *  "Department", "Manager" / "Manager E-Mail", "Vertical" and "Region" / "Sales Region"); case-insensitive and
+ *  tolerant of small renames. -1 = not there.
  *  Only these columns are ever read: never phone numbers or locations. */
 export function columns(header) {
   const k = (header || []).map(key);
@@ -30,6 +32,7 @@ export function columns(header) {
   const cols = {
     first: find('first', 'firstname', 'givenname'), last: find('last', 'lastname', 'surname', 'familyname'), email: find('email', 'emailaddress', 'workemail'), title: find('title', 'jobtitle', 'role', 'position'),
     team: find('team', 'department', 'dept', 'teamdepartment'), manager: find('manager', 'manageremail', 'manageremailaddress', 'managersemail', 'manageremails'),
+    vertical: find('vertical', 'businessvertical', 'verticalmarket'), region: find('region', 'salesregion', 'territory', 'salesterritory'),
   };
   return cols.first < 0 || cols.email < 0 ? null : cols;
 }
@@ -64,6 +67,8 @@ export function parseRows(values, domains = ['overyondr.com']) {
       const m = workEmail(r[cols.manager], domains);
       p.manager = m && m !== email ? m : '';
     }
+    if (cols.vertical >= 0) p.vertical = clean(r[cols.vertical], 60);
+    if (cols.region >= 0) p.region = clean(r[cols.region], 60);
     people.set(email, p);
   });
   return { people: [...people.values()].sort((a, b) => a.name.localeCompare(b.name)), skipped };
@@ -84,7 +89,7 @@ export function merge(previous, fresh, now = new Date().toISOString()) {
   for (const p of fresh) {
     const old = prev.get(p.email);
     if (!old || old.active === false) added.push(p.email);
-    else if (old.name !== p.name || old.title !== p.title || (old.team || '') !== (p.team || '') || (old.manager || '') !== (p.manager || '')) changed.push(p.email);
+    else if (['name', 'title', 'team', 'manager', 'vertical', 'region'].some((k) => (old[k] || '') !== (p[k] || ''))) changed.push(p.email);
     out.push({ ...p, active: true, since: old && old.active !== false ? old.since || now : now });
   }
   for (const p of prev.values()) if (!next.has(p.email)) out.push({ ...p, active: false, left: p.active === false ? p.left || now : now });
@@ -175,8 +180,10 @@ export function teamCounts(people) {
   return { with_team: withTeam.length, teams: new Set(withTeam.map((p) => p.team.toLowerCase())).size };
 }
 
-/** The fields every API answer gives per person. team/manager are '' until the sheet has those columns. */
-const card = ({ name, email, title, team, manager }) => ({ name, email, title: title || '', team: team || '', manager: manager || '' });
+/** The fields every API answer gives per person. team/manager/vertical/region are '' until the sheet has those columns. */
+const card = ({ name, email, title, team, manager, vertical, region }) => ({
+  name, email, title: title || '', team: team || '', manager: manager || '', vertical: vertical || '', region: region || '',
+});
 
 /**
  * The stored directory. A read, so a passing KV hiccup is tried again (3 tries, 100/400 ms) before the API answers
