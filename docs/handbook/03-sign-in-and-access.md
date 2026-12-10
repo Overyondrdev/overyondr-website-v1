@@ -19,6 +19,27 @@ account** at `auth.overyondrdev.com` and stay signed in to every site for **12 h
 The Google client is an **Internal** OAuth app in the Google Cloud project used for the sign-in. Its ID/secret and the
 session signing key are secrets on `yondr-auth`. Key rotation: `auth/README.md`.
 
+## The one exception: guests on the Brand Schedule
+
+`schedule.overyondrdev.com` is shared with one person outside Yondr (an external designer with a personal Gmail).
+The Yondr sign-in can't accept them: its Google client is Internal, so only @overyondr.com accounts can sign in. So
+the Brand Schedule has its own sign-in page, `/signin`, with two options:
+
+- **Yondr staff: Sign in with Google**, the normal path above. @overyondr.com addresses can never use the email box.
+- **Guest: your email address.** If the address is a guest on the schedule's own member list, that browser is
+  signed in. Otherwise: "This email doesn't have access. Ask Chad's team to add you." Attempts are rate-limited per
+  network address.
+
+**The owner's decision (10 Dec 2026), accepting the risk ("this is not that secret of a page")**: there is no email
+check, so anyone who knows a guest's email address can view and comment as them (never edit). Every guest sign-in is
+in the schedule's History and arrives in the owner's Inbox as a new device. The owner can sign any device out, or
+remove the guest, in the schedule's Members page. An "Ask guests to confirm their email" setting exists, off by
+default; it needs an email service.
+
+The guest's cookie belongs to that host only (`__Host-` prefix, no Domain), so **no other site ever receives it**. It
+is rolling: renewed on every visit, it ends after 90 days without a visit. `yondr-auth` and `session.js` are
+unchanged: nothing about who can sign in anywhere else changed.
+
 ## Why no Cloudflare seats
 
 ![Sign-in without Cloudflare seats](images/diagram-sign-in-no-seats.png)

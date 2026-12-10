@@ -53,6 +53,11 @@ The Google client is an **Internal** OAuth app in Google Cloud project `overyond
 secrets on `yondr-auth` (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`), with `SESSION_PRIVATE_JWK` (the signing key).
 Details and key rotation: `auth/README.md`. Estate inventory, session rules and risks: `docs/OPERATIONS.md`. How the switch from Access was done: `auth/CUTOVER.md`.
 
+One site also has guests: the Brand Schedule (`schedule.`) signs in its one external guest by email address on its
+own `/signin` page, with a host-only cookie that no other site receives. It is the owner's decision; see handbook 03
+"The one exception". Its signed-out pages redirect to that `/signin` page (which links to the Yondr sign-in), not
+straight to `auth.overyondrdev.com`.
+
 No site accepts a Cloudflare Access token any more: the Yondr session is the only way in (the last fallbacks were
 removed in November 2026, risk R8).
 
@@ -119,8 +124,8 @@ removed in November 2026, risk R8).
 - Never commit secrets or personal email addresses. Owner/admin lists are secrets (`OWNER_EMAILS`). Tests and seed
   data use fictional `@overyondr.com` people.
 - **Ops deep-check tokens** (names only; values never in chat, files or commits): `OPS_HEALTH_TOKEN` on
-  `yondr-ad-portal`, `yondr-marketing-requests`, `yondr-christmas-cards`, `yondr-tasks` and `OPS_READ_TOKEN` on
-  `yondr-asset-library`, each paired with `ADS_`/`REQUESTS_`/`CARDS_`/`TASKS_OPS_HEALTH_TOKEN` and
+  `yondr-ad-portal`, `yondr-marketing-requests`, `yondr-christmas-cards`, `yondr-tasks`, `yondr-schedule` and
+  `OPS_READ_TOKEN` on `yondr-asset-library`, each paired with `ADS_`/`REQUESTS_`/`CARDS_`/`TASKS_`/`SCHEDULE_OPS_HEALTH_TOKEN` and
   `ASSETS_OPS_READ_TOKEN` on `yondr-ops`. They open
   only the token-only `GET /api/ops/health` (`/api/ops/usage` on assets): no session, no personal data, 401 otherwise.
   Rotation: handbook 09 "Rotate a key".

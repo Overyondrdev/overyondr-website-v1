@@ -148,6 +148,23 @@ icons, templates, video, product shots and documents coming.
 - **Linked to tasks in Yondr Tasks**: a task can show an asset's thumbnail, version, review state and comment count,
   read as the person (only what they may see here); an Approved review moves the task to Done (see Yondr Tasks below).
 
+## Brand Schedule (schedule.overyondrdev.com), private
+
+The brand team's asset delivery schedule, as a live tool (repository `Overyondrdev/schedule`, README for everything).
+Private to four people: the VP of Brand (the only Editor), two Yondr staff and one external designer (a guest). It is
+deliberately **not** in the Dev Portal; anyone else signed in sees a polite "You don't have access" page.
+
+- **Timeline**: every asset follows Round 1 → feedback day → Round 2 → feedback day → Final. Each date comes from a
+  scheduling engine (half-days, priorities per person, dependencies across lanes, office closures). It recalculates
+  when a round is delivered, feedback comes back late, or a priority or effort changes. Loud warning when someone is
+  overbooked. Requested vs planned, Today, Website V2 plan, History, What-if, print and CSV.
+- **Only the VP of Brand changes the schedule**, with a ripple preview (which dates move, by how much) before saving.
+  Designers on their own lane propose "delivered" (confirmed with one click) and attach files or links. Everyone
+  comments and asks questions on any item, round or feedback window, with @mentions. **Questions** is the owner's
+  inbox, and "Adjust this item" turns a question into a change and resolves it with a link to History.
+- Sign-in: Yondr staff with Google; the guest by typing their email (owner's choice, see
+  [03](03-sign-in-and-access.md#the-one-exception-guests-on-the-brand-schedule)).
+
 ## Yondr Tasks (tasks.overyondrdev.com), coming soon
 
 The marketing team's task manager: plan projects and run your day. Shown as **coming soon** on the Dev Portal until the
