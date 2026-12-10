@@ -56,6 +56,9 @@ Adding a portal: [Runbooks](09-runbooks.md#add-a-new-site-or-portal).
   (filled in from the screen you're on). Add a screenshot or point at the spot if it helps. Only the screen is
   recorded (e.g. "Request MR-311"), never a request's title or contents; please keep client details out of bug reports.
 
+- **Yondr Tasks** (with the redesign, PR #21; staging only until "ship it"): once approved, a request becomes a project
+  in Yondr Tasks, and the request page shows its progress in a *Yondr Tasks* box (see Yondr Tasks below).
+
 Roles and permissions are listed in the Drive sheet *Marketing request portal: roles and permissions*. Help: the
 **Help & how it works** link in the app.
 
@@ -142,6 +145,8 @@ icons, templates, video, product shots and documents coming.
 - **Resizing cost guard**: resizes use Cloudflare Images (free up to 5,000 new sizes a month). Each size is made once
   and reused. Admins are warned at 80 %, and new sizes pause at the monthly cap until an Owner raises it.
 - **Can't find it?** sends a request to the Brand admins.
+- **Linked to tasks in Yondr Tasks**: a task can show an asset's thumbnail, version, review state and comment count,
+  read as the person (only what they may see here); an Approved review moves the task to Done (see Yondr Tasks below).
 
 ## Yondr Tasks (tasks.overyondrdev.com), coming soon
 
@@ -163,6 +168,24 @@ owner says "ship it"; the staging twin (`staging-tasks.overyondrdev.com`) has a 
 - **Who sees what**: workspace members see every project except private ones; guests only what they're added to;
   project viewers read and comment. Nothing is deleted for good: the trash keeps it.
 - **Desktop app**: install it from Chrome (Help or Settings → *Install the app*).
+- **More planning** (phase 2): **Workload** (each person's effort per week against their capacity), the team
+  **Content calendar** (by channel and region), **Portfolio** with weekly project **status updates**, **automations**
+  per project (ten presets, never in a loop), **custom fields**, dependency arrows on the Timeline, **bulk edit** with
+  Undo, moving tasks between projects, desktop notifications, and **AI help** (owner switch). **Slack** and a private
+  **calendar link** are built and switched off until IT connects them (tasks-portal `docs/INTEGRATIONS.md`).
+- **From Marketing Requests**: when a request is **approved**, it becomes a project here automatically, in the
+  workspace and template an owner or admin chose (Settings → *Integrations*, a template per request type). It carries
+  the brief (read only, *Brief from Marketing Requests* at the top of the project), the files as links, the due date,
+  the requester (viewer) and the person doing the work (assigned the *Deliver* task). The request page in Marketing
+  Requests shows the project's progress (status, % done, next due date, *Open in Tasks*) to people who can see it in
+  Tasks. When every task is done, the request is marked **ready to deliver** and its assignee sends the work for
+  review there as usual.
+- **Asset Library reviews on tasks**: on a task, **Link an asset** (paste its link or pick one you can see). The task
+  shows the asset's thumbnail, version, review state and comments, and **Review in Asset Library** opens the review.
+  When the version is **Approved** in the library, the task moves to **Done**; **Changes requested** moves it back to
+  **Doing** and tells the assignee. If you move the task yourself afterwards, it stays where you put it.
+- **Launch order**: Yondr Tasks production must be deployed before the Marketing Requests redesign (its PR #21, which
+  carries the connection to Tasks) goes live, or the Requests deploy fails on its link to Tasks.
 
 ## Christmas Card Request (cards.overyondrdev.com), seasonal
 
