@@ -67,7 +67,7 @@ Two shells, one look.
 bottom border and a soft shadow (stronger once scrolled is fine), **72 px** tall on desktop (16 px padding + 40 px
 controls), one row of **56 px** on phones (a second row only if the tool's controls need it, as in Ad Campaigns).
 
-**Side nav** (Marketing Requests, Feedback dashboard, Yondr Ops: tools with many sections): a 248 px forest sidebar;
+**Side nav** (Marketing Requests, Feedback dashboard, Yondr Ops, Yondr Tasks: tools with many sections): a 248 px forest sidebar;
 nav items 40 px (44 px on phones), radius 12 px, active item = lichen text on `rgb(218 255 107 / .14)`. On phones it
 becomes a sticky header with a **Menu** button (Feedback, Ops) or a slide-out drawer (Requests).
 
@@ -153,7 +153,7 @@ Bottom centre, fixed, max 480–520 px wide, forest background, off-white text, 
   helper is overyondr-website-v1 `scripts/layout.mjs`** (no app imports, no dependencies; `root: '#yondr-feedback'`
   checks inside the widget's Shadow DOM). Every other repository keeps a **byte-identical copy** (yondr-ops
   and overyondr-website-v2 `scripts/layout.mjs`; asset-library, digital-ads-portal, yondr-feedback,
-  marketing-request-portal and christmass-cards `e2e/layout.mjs`): change it here first, then copy it unchanged.
+  marketing-request-portal, christmass-cards and tasks-portal `e2e/layout.mjs`): change it here first, then copy it unchanged.
   Where it runs: Asset Library, ad library (viewer, editor and admin), feedback tool (the admin, and the widget's tab,
   panel, toolbar and tour), Marketing Requests (requester and owner pages, every brief step) and Christmas Cards (open
   and closed seasons, admin, and the public `/holiday` card at each stage) in their staging e2e suites
@@ -171,5 +171,6 @@ Bottom centre, fixed, max 480–520 px wide, forest background, off-white text, 
 | Ad Campaigns (digital-ads-portal) | `public/app.css` | `.btn` `.forest` `.lime` `.line` `.sm` | `.input`, `.toolbar`, `.chip`, `.tb-search` | Top bar |
 | Asset Library (asset-library) | `public/app.css` | `.btn` `.primary` `.lichen` `.danger` `.sm` | `.input`, `.toolbar`, `.chip`, `.search-in` | Top bar |
 | Christmas cards (christmass-cards) | `public/app.css` | `.btn` `.btn-primary` `.btn-lichen` `.btn-danger` `.btn-sm` | `.field`, `.filters`, `.f-search`, `.chip` | Top bar |
+| Yondr Tasks (tasks-portal) | `public/app.css` | `.btn` `.primary` `.lichen` `.danger` `.sm` | `.input`, `.filterbar`, `.chip`, `.search-pill` | Side nav (drawer on phones) |
 | Feedback (yondr-feedback) | `public/admin.css`; widget CSS inside `public/widget.js` (Shadow DOM, self-contained) | `.btn` `.primary` `.lichen` `.danger` | `.input`, `.toolbar`, `.controls` | Side nav |
 | Yondr Ops (yondr-ops) | `public/app.css` | `.btn` `.primary` `.lichen` `.danger` | `.input`, `.filters` | Side nav |

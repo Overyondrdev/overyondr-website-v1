@@ -143,6 +143,27 @@ icons, templates, video, product shots and documents coming.
   and reused. Admins are warned at 80 %, and new sizes pause at the monthly cap until an Owner raises it.
 - **Can't find it?** sends a request to the Brand admins.
 
+## Yondr Tasks (tasks.overyondrdev.com), coming soon
+
+The marketing team's task manager: plan projects and run your day. Shown as **coming soon** on the Dev Portal until the
+owner says "ship it"; the staging twin (`staging-tasks.overyondrdev.com`) has a sample workspace to try.
+
+- **My Tasks** is your home: everything assigned to you, in every project, grouped Overdue, Today, Next 7 days, Later.
+- **Projects** in a workspace, seen as a **Board** (columns by status or by section), **List** (edit in place),
+  **Calendar** (month or week) or **Timeline**. **Drag** cards to move them (press and hold on a phone); with a
+  keyboard: Space, arrows, Space. Start a project blank or from a template (Campaign launch, Event, Content calendar),
+  or save your own.
+- **Open a task** for dates, assignee and collaborators (the people picker), priority, status, tags, a checklist,
+  subtasks, files, "waits for" other tasks, repeating, and comments with **@mentions** and reactions.
+- **Quick add**: press **Q** and type it as you'd say it ("Send the deck fri #sales !high"). **Ctrl/Cmd+K** finds
+  anything or creates a task. Saved filters sit in the sidebar.
+- **Inbox**: only what needs you (assigned to you, @mentions, replies on tasks you follow, your due dates, work you
+  can now start), one row per task. Email only when something needs you and you haven't seen it in the app within 10
+  minutes, never in your quiet hours; a daily digest if you want one (Settings).
+- **Who sees what**: workspace members see every project except private ones; guests only what they're added to;
+  project viewers read and comment. Nothing is deleted for good: the trash keeps it.
+- **Desktop app**: install it from Chrome (Help or Settings → *Install the app*).
+
 ## Christmas Card Request (cards.overyondrdev.com), seasonal
 
 ![Christmas cards admin](images/cards-admin.png)

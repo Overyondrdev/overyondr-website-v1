@@ -17,6 +17,8 @@ Everything runs on **Cloudflare** (one account, `3fac6c19097c5692e17198cffa81808
 | `requests.overyondrdev.com` | Marketing Requests | `yondr-marketing-requests` | `marketing-request-portal` | `npm run deploy` (migrations first) |
 | `staging-requests.overyondrdev.com` | Marketing Requests **staging twin**: fictional data, red STAGING ribbon, no email ([08](08-how-we-work.md#every-change-goes-to-staging-first)) | `yondr-marketing-requests-staging` | `marketing-request-portal` | `npm run deploy:staging` |
 | `assets.overyondrdev.com` | Asset Library: approved logos, typography, photography; download in any size/format | `yondr-asset-library` | `asset-library` | `npm run deploy` |
+| `tasks.overyondrdev.com` | **Yondr Tasks** (not live yet: production stays empty until the owner's "ship it"): the marketing team's projects and day-to-day tasks as board, list, calendar and timeline; My Tasks; Inbox; installable desktop app | `yondr-tasks` | `tasks-portal` | `npm run deploy` |
+| `staging-tasks.overyondrdev.com` | Yondr Tasks **staging twin** (live since 10 Dec 2026): fictional people and a sample workspace, red STAGING ribbon, emails kept in an Outbox | `yondr-tasks-staging` | `tasks-portal` | `npm run deploy:staging` |
 | `staging-assets.overyondrdev.com` | Asset Library **staging twin**: fictional people, sample library, red STAGING ribbon, emails kept in an Outbox, Images cap 100/month | `yondr-asset-library-staging` | `asset-library` | `npm run deploy:staging` |
 | `ads.overyondrdev.com` | Ad Campaigns (display ad library) | `yondr-ad-portal` | `digital-ads-portal` | Workers Builds on merge |
 | `staging-ads.overyondrdev.com` | Ad Campaigns **staging twin**: fictional people, sample campaigns, red STAGING ribbon, Slack kept in an Outbox | `yondr-ad-portal-staging` | `digital-ads-portal` | `npm run deploy:staging` |
@@ -39,6 +41,8 @@ Workers. Don't put one version's code in another's repository.
 | D1 `yondr-ops-restore-drill` | Ops | Scratch copy for the monthly restore test, emptied afterwards | Briefly |
 | D1 `yondr-marketing-requests-db`, R2 `yondr-marketing-requests-files` | Marketing Requests | Requests, briefs, approvals, files | Staff |
 | D1 `yondr-marketing-requests-staging`, R2 `yondr-marketing-requests-staging-files` | Marketing Requests staging | Fictional people and requests, the staging Outbox; emptied by every test run; not backed up | No (fictional only) |
+| D1 `yondr-tasks`, R2 `yondr-tasks` (private) | Yondr Tasks (created 10 Dec 2026; empty until launch) | Workspaces, projects, tasks, comments, Inbox, attachments, roles | Task content and comments by staff; no client data expected |
+| D1 `yondr-tasks-staging`, R2 `yondr-tasks-staging` | Yondr Tasks staging twin | Fictional sample data only, reset by the end-to-end tests | None (fictional people) |
 | D1 `yondr-asset-library`, R2 `yondr-asset-library` (private) | Asset Library | Assets, versions, cached renditions, collections, rights, downloads, requests, roles | Photos may show people (consent notes) |
 | D1 `yondr-ad-portal-db`, R2 `yondr-ad-portal-assets` | Ad Campaigns | Ads, campaigns, roles, reviews, process settings; deleted items kept (`removed_at`) | Staff |
 | D1 `yondr-ad-portal-db-staging`, R2 `yondr-ad-portal-assets-staging` | Ad Campaigns staging | Fictional people, sample campaigns and ads, the staging Outbox; emptied by every test run; not backed up | No (fictional only) |

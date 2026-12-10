@@ -119,8 +119,9 @@ removed in November 2026, risk R8).
 - Never commit secrets or personal email addresses. Owner/admin lists are secrets (`OWNER_EMAILS`). Tests and seed
   data use fictional `@overyondr.com` people.
 - **Ops deep-check tokens** (names only; values never in chat, files or commits): `OPS_HEALTH_TOKEN` on
-  `yondr-ad-portal`, `yondr-marketing-requests`, `yondr-christmas-cards` and `OPS_READ_TOKEN` on `yondr-asset-library`,
-  each paired with `ADS_`/`REQUESTS_`/`CARDS_OPS_HEALTH_TOKEN` and `ASSETS_OPS_READ_TOKEN` on `yondr-ops`. They open
+  `yondr-ad-portal`, `yondr-marketing-requests`, `yondr-christmas-cards`, `yondr-tasks` and `OPS_READ_TOKEN` on
+  `yondr-asset-library`, each paired with `ADS_`/`REQUESTS_`/`CARDS_`/`TASKS_OPS_HEALTH_TOKEN` and
+  `ASSETS_OPS_READ_TOKEN` on `yondr-ops`. They open
   only the token-only `GET /api/ops/health` (`/api/ops/usage` on assets): no session, no personal data, 401 otherwise.
   Rotation: handbook 09 "Rotate a key".
 - `DEV_EMAIL` (sign in as someone without Google) is **local only** (`.dev.vars`); it must never be set on a deployed
@@ -142,6 +143,7 @@ revoked without touching the others. Don't add Cloudflare Email Service (`send_e
 | `alerts@overyondrdev.com` ("Yondr Ops") | ops alerts and digests | **Resend** (secret `RESEND_API_KEY` on `yondr-ops`) | No inbox. |
 | `ads@overyondrdev.com` ("Yondr Ad Library") | ad library review emails and the daily review reminder | **Resend** (secret `RESEND_API_KEY` on `yondr-ad-portal`; nothing is sent until it is set) | No inbox: replies go to the person who acted. Needs the Gmail approved-senders exception like `alerts@`/`marketing@`. |
 | `assets@overyondrdev.com` ("Yondr Asset Library") | Asset Library notifications (review, published/returned, requests, rights expiring) | **Resend** (secret `RESEND_API_KEY` on `yondr-asset-library`; nothing is sent until it is set) | No inbox: replies go to the person who acted. Needs the Gmail approved-senders exception like `alerts@`/`marketing@`. |
+| `tasks@overyondrdev.com` ("Yondr Tasks") | Yondr Tasks: an email only when something needs you (assigned, @mentioned) and is still unread after 10 minutes, outside quiet hours; optional daily digest | **Resend** (secret `RESEND_API_KEY` on `yondr-tasks`, set at launch; nothing is sent until it is set; staging keeps an Outbox) | No inbox. Needs the Gmail approved-senders exception like `alerts@`/`marketing@`. |
 | `cards@overyondrdev.com` | Christmas cards | Cloudflare Email Service today → **moving to Resend** (cards repo) | The `cf-bounce` records can go once cards has moved (ask first: DNS). |
 
 `overyondrdev.com` has DMARC `p=reject`; Resend's DKIM (`resend._domainkey`) satisfies it.

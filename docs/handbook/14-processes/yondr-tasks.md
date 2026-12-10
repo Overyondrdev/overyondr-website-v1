@@ -1,0 +1,63 @@
+# Yondr Tasks: process map
+
+`tasks.overyondrdev.com` (not live yet; staging twin: `staging-tasks.overyondrdev.com`) · repo
+`Overyondrdev/tasks-portal` · written from the phase-1 code ([tasks-portal #1](https://github.com/Overyondrdev/tasks-portal/pull/1),
+10 Dec 2026). Product spec: `docs/SPEC.md` in that repository.
+
+## Purpose and who uses it
+
+The marketing team plans projects and runs its day: tasks on a board, a list, a calendar or a timeline; My Tasks as
+everyone's home; an Inbox that only says what needs you.
+
+**Roles** (enforced in the Worker, `src/access.js`):
+
+| Layer | Role | Can |
+| --- | --- | --- |
+| App (`roles` table, `OWNER_EMAILS`, Yondr Ops) | Owner | Everything in every workspace; app roles |
+| | Admin | Create workspaces; manage any workspace's members |
+| Workspace | Owner / Admin | Manage members and settings; manage every project in it, private ones too. Only owners make owners; the last owner stays |
+| | Member | Edit every non-private project; create projects |
+| | Guest | Only the projects they are added to |
+| Project | Admin | Manage: settings, members, archive, trash, save as template |
+| | Member | Edit: create, change, move, complete and trash tasks, sections, checklists, files |
+| | Viewer | Read, comment, react, follow |
+
+Anyone signed in may start a workspace. Someone who can't see a project gets 404, never 403. A personal list ("My own
+tasks") is its owner's alone. An assignee or collaborator must be able to see the project.
+
+## The process
+
+1. A workspace owner adds people (shared people picker), or a project admin adds a guest to one project.
+2. Someone creates a project, blank or from a template (Campaign launch, Event, Content calendar, or a saved one); its
+   tasks get dates from the start date.
+3. Tasks move through **To do → Doing → Review → Done** (Done = completed; completing a repeating task creates the next
+   one once). Board columns are statuses or sections. "Waits for" links tasks; finishing the last one a task waits for
+   tells its assignee.
+4. People talk on the task: comments, @mentions, reactions. Commenting or being mentioned makes you a collaborator.
+5. Nothing is deleted: tasks and projects go to the workspace trash and can be restored; projects can be archived.
+
+## Who is told what
+
+The Inbox is the only alert channel; one unread row per person and task; never about your own actions.
+
+| Event | Who | Email |
+| --- | --- | --- |
+| Assigned | The new assignee | If unread after 10 minutes, outside quiet hours |
+| @mentioned | People mentioned who can see the task | Same |
+| Reply | Collaborators | No |
+| Due today/tomorrow, overdue | The assignee, once per task and date | No (daily digest, opt-in) |
+| Can start (unblocked) | The assignee | No |
+| Done | The person who created the task and gave it to someone else | No |
+
+## Where the rules live
+
+`src/access.js` (levels), `src/tasks.js` (tasks, recurrence, ordering), `src/projects.js` (workspaces, projects,
+members, templates, trash), `src/inbox.js` and `src/prefs.js` (alerts), `src/jobs.js` (due alerts, delayed email,
+digest). Tests: `test/api.test.js`, `test/pure.test.js`; end to end: `e2e/`.
+
+## Known gaps and friction
+
+- Not live: production waits for the owner's "ship it".
+- Browser notifications only while the app is open (no Web Push yet).
+- Marketing Requests → project (`POST /api/integrations/requests`) is designed but not wired.
+- No custom fields or per-project statuses; tasks can't move between projects yet.
