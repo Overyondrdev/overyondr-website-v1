@@ -15,6 +15,8 @@ const SITES = [
   { host: /^ads\./, name: 'Ad library', about: 'where Yondr ads are found, reviewed and downloaded' },
   { host: /^requests\./, name: 'Marketing requests', about: 'where you ask marketing for work and follow it to delivery' },
   { host: /^cards\./, name: 'Christmas cards', about: 'where you add the clients who should receive a Yondr card' },
+  { host: /^tasks\./, name: 'Yondr Tasks', about: 'where the marketing team plans projects and runs its day' },
+  { host: /^staging-tasks\./, name: 'Yondr Tasks (staging)', about: 'the test copy of Yondr Tasks, with fictional people and data' },
   { host: /^ops\./, name: 'Yondr Ops', about: 'where admins watch the sites, manage alerts, backups and auto-fixes' },
   { host: /^feedback\./, name: 'Feedback', about: 'where the team reviews feedback left on Yondr’s sites and work' },
 ];
