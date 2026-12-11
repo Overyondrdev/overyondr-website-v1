@@ -40,17 +40,19 @@ const portals = [
     cta: 'Add card recipients',
     icon: '<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12.5h18"/><path d="M12 8c-1.5-3.5-6-4-6-1.25C6 8 9 8 12 8Zm0 0c1.5-3.5 6-4 6-1.25C18 8 15 8 12 8Z"/>',
   },
+  {
+    // Live since 11 Dec 2026 (the owner's "put tasks live").
+    key: '6', id: 'tasks', href: 'https://tasks.overyondrdev.com/', host: 'tasks.overyondrdev.com',
+    name: 'Yondr Tasks', kicker: 'Marketing team projects',
+    blurb: 'Plan projects and run your day: boards, lists, calendars and timelines, with an Inbox that only tells you what needs you.',
+    cta: 'Open Yondr Tasks',
+    icon: '<rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M8 2.5v3M16 2.5v3M7.5 11l2 2 4-4M7.5 17h9"/>',
+  },
 ];
 const arrow = '<path d="M5 12h14M13 6l6 6-6 6"/>';
 
 // Announced but not built yet: shown as muted cards, not links. When one launches, move it into `portals` above.
 const comingSoon = [
-  // Yondr Tasks (tasks.overyondrdev.com): built, on staging; moves into `portals` at the owner's "ship it".
-  {
-    id: 'tasks', name: 'Yondr Tasks',
-    blurb: 'Plan projects and run your day: boards, lists, calendars and timelines, with an Inbox that only tells you what needs you.',
-    icon: '<rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M8 2.5v3M16 2.5v3M7.5 11l2 2 4-4M7.5 17h9"/>',
-  },
   {
     id: 'decks', name: 'Deck Builder',
     blurb: 'Build on-brand presentations from approved slides in minutes.',
@@ -63,7 +65,7 @@ const comingSoon = [
   },
 ];
 ---
-<Portal title="Yondr Dev Portal" description="The Yondr Dev Portal: Website Review, Marketing Requests, Ad Campaigns and Christmas Card Requests.">
+<Portal title="Yondr Dev Portal" description="The Yondr Dev Portal: Website Review, Marketing Requests, Ad Campaigns, Asset Library, Christmas Card Requests and Yondr Tasks.">
   <style>
     /* The page's one Dark Green statement panel (brand guidelines §4, §6), with a soft lichen light in the corner. */
     .hello { position: relative; overflow: hidden; isolation: isolate; margin-bottom: clamp(20px, 3vw, 28px);

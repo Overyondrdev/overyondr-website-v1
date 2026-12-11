@@ -1,6 +1,6 @@
 # Yondr Tasks: process map
 
-`tasks.overyondrdev.com` (not live yet; staging twin: `staging-tasks.overyondrdev.com`) · repo
+`tasks.overyondrdev.com` (**live since 11 Dec 2026**; staging twin: `staging-tasks.overyondrdev.com`) · repo
 `Overyondrdev/tasks-portal` · written from the phase-1 code ([tasks-portal #1](https://github.com/Overyondrdev/tasks-portal/pull/1),
 10 Dec 2026). Product spec: `docs/SPEC.md` in that repository.
 
@@ -57,7 +57,9 @@ digest). Tests: `test/api.test.js`, `test/pure.test.js`; end to end: `e2e/`.
 
 ## Known gaps and friction
 
-- Not live: production waits for the owner's "ship it".
-- Browser notifications only while the app is open (no Web Push yet).
-- Marketing Requests → project (`POST /api/integrations/requests`) is designed but not wired.
-- No custom fields or per-project statuses; tasks can't move between projects yet.
+- Live since 11 Dec 2026 (production: features only; the first owner's visit creates the "Marketing" workspace and
+  points Marketing Requests at it, `src/firstrun.js`). Email stays off until `RESEND_API_KEY` is set (alerts go to the
+  in-app Inbox); Slack and calendar links stay off until IT connects them.
+- Phase 2 and the integrations (merged at launch) added desktop notifications with the app closed (Web Push), custom
+  fields, moving tasks between projects, and Marketing Requests → projects over the `RequestsLink` binding.
+- No per-project statuses.

@@ -10,7 +10,7 @@ from here, then update the map in the same pull request as the code.
 | Marketing Requests (`requests.`) | [marketing-requests.md](marketing-requests.md) | Brief → manager approval → marketing queue → production → requester review → delivered |
 | Ad Campaigns (`ads.`) | [ad-campaigns.md](ad-campaigns.md) | Campaign → ads uploaded or re-rendered → in review → approved or needs changes |
 | Asset Library (`assets.`) | [asset-library.md](asset-library.md) | Draft → review → published → archived, plus "Can't find it?" requests |
-| Yondr Tasks (`tasks.`, not live yet) | [yondr-tasks.md](yondr-tasks.md) | Project → tasks on a board/list/calendar/timeline → done; Inbox alerts; recurring tasks |
+| Yondr Tasks (`tasks.`, live since 11 Dec 2026) | [yondr-tasks.md](yondr-tasks.md) | Project → tasks on a board/list/calendar/timeline → done; Inbox alerts; recurring tasks |
 | Christmas Card Request (`cards.`) | [christmas-cards.md](christmas-cards.md) | Staff add clients → address check → admins verify and export → close → digital card → retire |
 | Website Review (`overyondrdev.com/website`) | [website-review.md](website-review.md) | Review V1 / V2 → feedback → triage → fix (by a person or auto-fix) → sign-off |
 | Feedback (`feedback.`) | [feedback.md](feedback.md) | Widget → new → reviewing → agreed / planned → done or won't do; reports to Ops |
