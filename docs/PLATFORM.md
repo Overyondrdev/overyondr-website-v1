@@ -191,6 +191,21 @@ Teams come from the sheet's optional `Team` column (`GET https://auth.overyondrd
 with counts). Rules that route or approve should name a team (`team:Design`) or a person (`person:<email>`), never a
 hard-coded list of people (handbook 05, "Teams, managers and approvers").
 
+**Profile photos (avatars).** At sign-in, `auth` keeps each person's Google profile photo (verified Yondr accounts
+only; never in the session). `GET https://auth.overyondrdev.com/api/people/photos?emails=a,b` answers
+`{ photos: { email: url } }` (signed in only, credentialed CORS like the rest of the directory), and `/api/people` and
+`/api/people/lookup` carry a `photo` field (`""` when there is none). Fields are only ever added, so the picker
+contract is unchanged. To show photos in a portal (Marketing Requests did it first: `public/js/lib/ui.js` `avatar()`
+and `public/js/lib/photos.js`):
+1. Fetch the map once per page load from the browser (`credentials: 'include'`; `connect-src` already allows the auth
+   host). Cache it for the session at most; on any error carry on without photos.
+2. Render `<img src="<photo>" alt="" referrerpolicy="no-referrer" loading="lazy">` inside the existing initials
+   avatar, so the initials in a coloured circle show while it loads, when there is no photo (people who haven't signed
+   in since 11 Dec 2026, staging's fictional people) and if it fails (remove the image on `error`). Give the avatar
+   the person's name as its text alternative, or hide it (`aria-hidden`) when the name is written next to it.
+3. CSP: add exactly `https://lh3.googleusercontent.com` to `img-src`. `no-referrer` keeps the page's address from
+   Google.
+
 Don't add `<datalist>`s or custom staff dropdowns for people fields; replace any you find. Exception (owner, 30 Nov
 2026): a **filter** over existing records may be a dropdown of the people who appear in that data (e.g. Christmas
 cards' "Added by" filter), since it lists only those few people, with counts.

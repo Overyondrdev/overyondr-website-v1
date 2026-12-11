@@ -13,6 +13,12 @@ import { b64u } from './jwt.js';
 
 export const KV_DATA = 'directory:v1';
 export const KV_META = 'directory:meta';
+// People's Google profile photos (owner, Dec 2026: "so that when we see who is in the loop we can easily recognize
+// them"): { [email]: { url, at } }, written at sign-in (recordPhoto), never by the sheet sync. Its own key, so the sync
+// and a sign-in never overwrite each other.
+export const KV_PHOTOS = 'directory:photos';
+export const PHOTO_HOST = 'lh3.googleusercontent.com';
+const PHOTO_REFRESH_MS = 7 * 24 * 3600_000;
 export const MAX_REMOVED_SHARE = 0.2;
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly';
@@ -194,17 +200,65 @@ export async function storedDirectory(env, { tries = 3, wait = (ms) => new Promi
   }
 }
 
-/** What the picker gets: active people only, the fields it shows. */
+/** What the picker gets: active people only, the fields it shows, and `photo` ('' until they have signed in). */
 export async function activePeople(env) {
-  const d = await storedDirectory(env);
-  return { updated: d.updated || null, people: d.people.filter((p) => p.active !== false).map(card) };
+  const [d, photos] = await Promise.all([storedDirectory(env), storedPhotos(env)]);
+  return { updated: d.updated || null, people: d.people.filter((p) => p.active !== false).map((p) => ({ ...card(p), photo: photos[p.email]?.url || '' })) };
 }
 
 /** Names for known addresses, former staff included (so old records still show a name). */
 export async function lookup(env, emails) {
   const want = new Set(emails.map((e) => String(e).trim().toLowerCase()).filter(Boolean).slice(0, 100));
-  const d = await storedDirectory(env);
-  return d.people.filter((p) => want.has(p.email)).map((p) => ({ ...card(p), active: p.active !== false }));
+  const [d, photos] = await Promise.all([storedDirectory(env), storedPhotos(env)]);
+  return d.people.filter((p) => want.has(p.email)).map((p) => ({ ...card(p), photo: photos[p.email]?.url || '', active: p.active !== false }));
+}
+
+// ---------------------------------------------------------------- profile photos
+
+/** A Google profile photo URL we are willing to hand out: https on lh3.googleusercontent.com only, else ''. Pure. */
+export function cleanPhoto(value) {
+  try {
+    const u = new URL(String(value || ''));
+    return u.protocol === 'https:' && u.hostname === PHOTO_HOST && !u.username && !u.password && !u.port && u.href.length <= 1000 ? u.href : '';
+  } catch {
+    return '';
+  }
+}
+
+/** The stored photos ({} when there are none, or KV can't be read: photos are a nicety and never fail an answer). */
+export async function storedPhotos(env) {
+  try {
+    return (await env.DIRECTORY.get(KV_PHOTOS, 'json')) || {};
+  } catch (e) {
+    console.warn('photos read failed; answering without photos', String(e?.message || e));
+    return {};
+  }
+}
+
+/**
+ * At sign-in (an already verified @overyondr.com account): keep the person's Google profile photo, or forget it when
+ * Google no longer sends one. Written only when it changed or is a week old, so sign-ins cost no KV writes. Returns
+ * whether it wrote. Two sign-ins in the same moment can lose one update; the next sign-in puts it right.
+ */
+export async function recordPhoto(env, email, picture, { now = new Date().toISOString() } = {}) {
+  if (!env.DIRECTORY || !email) return false;
+  const url = cleanPhoto(picture);
+  const all = (await env.DIRECTORY.get(KV_PHOTOS, 'json')) || {};
+  const old = all[email];
+  if (url ? old?.url === url && Date.parse(now) - (Date.parse(old.at) || 0) < PHOTO_REFRESH_MS : !old) return false;
+  if (url) all[email] = { url, at: now };
+  else delete all[email];
+  await env.DIRECTORY.put(KV_PHOTOS, JSON.stringify(all));
+  return true;
+}
+
+/** Photos for these addresses (all signed-in staff when none are given): { email: url }, people without one left out. */
+export async function photosFor(env, emails = []) {
+  const all = await storedPhotos(env);
+  const want = new Set(emails.map((e) => String(e).trim().toLowerCase()).filter(Boolean).slice(0, 300));
+  const out = {};
+  for (const [email, p] of Object.entries(all)) if ((!want.size || want.has(email)) && cleanPhoto(p?.url)) out[email] = p.url;
+  return out;
 }
 
 /** Teams of active people with member counts (largest first), and how many people have no team yet. */

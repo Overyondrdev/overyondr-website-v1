@@ -12,6 +12,7 @@
 //   /api/people/teams     teams with member counts (from the sheet's optional Team column)
 //   /api/people/lookup?emails=a,b  names for known addresses (former staff included)
 //   /api/people/status    when the directory last updated and how many people it has (no personal data)
+//   /api/people/photos?emails=a,b  Google profile photos of people who have signed in ({ photos: { email: url } })
 //   cron (4× a day)       copies the Yondr Team Contact List sheet into KV (src/directory.js)
 //
 // The session is an ES256-signed token in a cookie for .overyondrdev.com (HttpOnly, Secure, SameSite=Lax), checked
@@ -20,7 +21,7 @@
 import { decode, randomString, sha256b64u, signES256, verifySignature } from './jwt.js';
 import { AUTH_ORIGIN, SESSION_AUDIENCE, SESSION_COOKIE, SESSION_ISSUER, verifySession } from './session.js';
 import { messagePage, signInPage } from './pages.js';
-import { activePeople, KV_META, lookup, syncDirectory, teams } from './directory.js';
+import { activePeople, KV_META, lookup, photosFor, recordPhoto, syncDirectory, teams } from './directory.js';
 
 const FLOW_COOKIE = 'yondr_auth_flow';
 const GOOGLE_AUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -126,7 +127,8 @@ export async function checkIdToken(idToken, { clientId, nonce, allowed, workspac
   if (claims.email_verified !== true || !hds.includes(String(claims.hd || '').toLowerCase()) || !allowed.includes(domain)) {
     return { error: 'domain', email, hd: claims.hd || null };
   }
-  return { email, name: claims.name || null, sub: claims.sub };
+  // `picture` is kept for the directory's photos (recordPhoto), never put in the session.
+  return { email, name: claims.name || null, sub: claims.sub, picture: claims.picture || null };
 }
 
 // ---------------------------------------------------------------- pages (markup in src/pages.js)
@@ -194,7 +196,7 @@ async function startGoogle(request, env, url) {
   return redirect(g.toString(), [cookie(FLOW_COOKIE, flow, { maxAge: 600, path: '/callback' })]);
 }
 
-async function callback(request, env, url) {
+async function callback(request, env, url, ctx) {
   const clearFlow = cookie(FLOW_COOKIE, '', { maxAge: 0, path: '/callback' });
   const flowToken = readCookie(request, FLOW_COOKIE);
   const flow = flowToken ? await verifySignature(flowToken, [publicJwk(env)], 'ES256') : null;
@@ -273,6 +275,10 @@ async function callback(request, env, url) {
     privateKey(env),
   );
   console.log('signed in', who.email.replace(/^[^@]*/, '***'));
+  // The person's Google photo for the directory (avatars across the sites). In the background: it never delays or
+  // fails a sign-in.
+  if (env.DIRECTORY && ctx)
+    ctx.waitUntil(recordPhoto(env, who.email, who.picture).catch((e) => console.warn('photo not recorded', String(e?.message || e))));
   return redirect(flow.r, [clearFlow, cookie(SESSION_COOKIE, session, { maxAge: hours * 3600, domain: siteDomain(env) })]);
 }
 
@@ -332,6 +338,8 @@ async function people(request, env, url, ctx) {
   if (url.pathname === '/api/people') return json(request, await activePeople(env));
   if (url.pathname === '/api/people/teams') return json(request, await teams(env));
   if (url.pathname === '/api/people/lookup') return json(request, { people: await lookup(env, String(url.searchParams.get('emails') || '').split(',')) });
+  if (url.pathname === '/api/people/photos')
+    return json(request, { photos: await photosFor(env, String(url.searchParams.get('emails') || '').split(',')) }, 200, { 'cache-control': 'private, max-age=300' });
   if (url.pathname === '/api/people/status') {
     const m = (await env.DIRECTORY.get(KV_META, 'json')) || {};
     return json(request, {
@@ -374,7 +382,7 @@ export default {
         case '/login/google':
           return await startGoogle(request, env, url);
         case '/callback':
-          return await callback(request, env, url);
+          return await callback(request, env, url, ctx);
         case '/logout':
           return logout(env, url);
         case '/.well-known/jwks.json':

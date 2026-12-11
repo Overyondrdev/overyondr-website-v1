@@ -65,9 +65,12 @@ Every name/email field on overyondrdev.com autofills from the **Yondr Team Conta
   in the sheet can't wipe the directory) and the status says why. People removed from the sheet stay as inactive:
   not suggested any more, but `/api/people/lookup` still names them on old records.
 - **API** (signed-in staff only; credentialed CORS for `https://*.overyondrdev.com`; GET only):
-  `GET /api/people` → `{ updated, people: [{ name, email, title, team, manager }] }` (active people; `team` and
-  `manager` are `""` when not set);
+  `GET /api/people` → `{ updated, people: [{ name, email, title, team, manager, photo }] }` (active people; `team`,
+  `manager` and `photo` are `""` when not set);
   `GET /api/people/lookup?emails=a,b` → the same fields for known addresses (inactive included, with `active`);
+  `GET /api/people/photos?emails=a,b` → `{ photos: { email: url } }`, the Google profile photos of those people (of
+  everyone who has one, without `emails`), including people who have signed in but aren't in the sheet; people
+  without a photo are left out (`cache-control: private, max-age=300`);
   `GET /api/people/teams` → `{ updated, teams: [{ name, count }], without_team }` (active people, largest team first;
   team names compared case-insensitively);
   `GET /api/people/status` → `{ ok, error, last_ok, last_attempt, active, inactive, skipped_rows, history, source,
@@ -78,6 +81,21 @@ Every name/email field on overyondrdev.com autofills from the **Yondr Team Conta
   `data-people-team="Design"` (comma-separated for several) limits a field to a team, and is ignored while nobody in
   the directory has a team. `people:select` carries `{ name, email, title, team, manager }`. Usage and rules:
   `docs/PLATFORM.md` §8; teams and approvers: handbook 05.
+
+### Profile photos (avatars)
+
+So people recognise each other across the sites (owner, 11 Dec 2026), `/callback` keeps each person's Google profile
+photo: the `picture` claim of the ID token, only after the account has passed the sign-in checks (verified,
+`hd` and email `overyondr.com`). It is stored in KV under its own key, `directory:photos` (`{ email: { url, at } }`,
+`src/directory.js` `recordPhoto`), apart from the sheet data, so the sync never touches it. Only `https` addresses on
+`lh3.googleusercontent.com` are kept. It is written in the background (`waitUntil`), so it never delays or fails a
+sign-in, and only when the photo changed or is a week old (no KV write on most sign-ins). When Google sends no picture
+any more, the stored one is removed. **The session is unchanged**: no picture in `yondr_session`, `session.js`
+untouched. People who haven't signed in since the change have no photo yet: sites show their initials. The sheet has
+no photo column, and there is no admin upload.
+
+A site shows a photo with `<img src="<photo>" alt="…" referrerpolicy="no-referrer">` and adds exactly
+`https://lh3.googleusercontent.com` to its CSP `img-src` (Marketing Requests does; `docs/PLATFORM.md` §8).
 
 ### Today: fed by the owner's Google Sheets connection (owner decision, 28 Nov 2026)
 

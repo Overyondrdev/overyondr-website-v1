@@ -71,7 +71,7 @@ test('sync: reads the sheet with a service account token and stores active peopl
   assert.equal(m.active, 2);
   assert.ok(calls[1].includes('/spreadsheets/sheet123/values/'));
   const out = await activePeople(env);
-  assert.deepEqual(out.people.map((p) => Object.keys(p).sort()), [['email', 'manager', 'name', 'team', 'title'], ['email', 'manager', 'name', 'team', 'title']]);
+  assert.deepEqual(out.people.map((p) => Object.keys(p).sort()), [['email', 'manager', 'name', 'photo', 'team', 'title'], ['email', 'manager', 'name', 'photo', 'team', 'title']]);
   assert.deepEqual([out.people[0].team, out.people[0].manager], ['', '']); // no Team column yet: empty, never missing
   assert.equal((await lookup(env, ['PAT@overyondr.com']))[0].name, 'Pat Kim');
 });
