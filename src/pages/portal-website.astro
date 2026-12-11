@@ -27,7 +27,7 @@ const versions = [
   <style>
     /* One Dark Green statement panel holds the choice (guidelines §4, §6). */
     .statement { background: var(--yondr-forest); color: var(--yondr-offwhite); border-radius: var(--yondr-radius); padding: clamp(28px, 5vw, 64px); }
-    h1 { font: 500 clamp(2.5rem, 5.6vw, 4.5rem)/1.04 var(--yondr-font-display); letter-spacing: -.02em; margin: 0 0 18px; color: var(--yondr-offwhite); }
+    h1 { font: var(--weight-h1) clamp(2.5rem, 5.6vw, 4.5rem)/1.04 var(--font-display); letter-spacing: var(--track-h1); margin: 0 0 18px; color: var(--yondr-offwhite); }
     h1 em { font-style: normal; color: var(--yondr-lichen); }
     .lede { margin: 0 0 40px; max-width: 56ch; font-size: 18px; line-height: 1.5; color: var(--yondr-sage); }
 
@@ -44,16 +44,16 @@ const versions = [
     .card:hover .media img { transform: scale(1.03); }
     .body { display: flex; flex-direction: column; gap: 14px; padding: 28px 32px 32px; flex: 1; }
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-    .tag { font: 700 12px/1 var(--yondr-font-text); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; padding: 7px 12px; border-radius: 999px; background: var(--yondr-lichen); color: var(--yondr-forest); }
+    .tag { font: 700 12px/1 var(--yondr-font-text); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; padding: 7px 10px; border-radius: 999px; background: var(--yondr-lichen); color: var(--yondr-forest); }
     .last { white-space: nowrap; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--yondr-sage); }
     .last[hidden] { display: none; }
     kbd { margin-left: auto; font: 600 12px/1 var(--yondr-font-text); padding: 5px 8px; border-radius: 6px; border: 1px solid var(--yondr-sage); color: var(--yondr-sage); }
-    h2 { font: 500 clamp(2.25rem, 3.6vw, 3rem)/1 var(--yondr-font-display); margin: 4px 0 0; letter-spacing: -.02em; color: var(--yondr-offwhite); }
-    h2 small { display: block; font: 600 12px/1.4 var(--yondr-font-text); letter-spacing: .14em; text-transform: uppercase; color: var(--yondr-sage); margin-bottom: 8px; }
+    h2 { font: var(--weight-h2) clamp(1.75rem, 2.8vw, 2.25rem)/1.1 var(--font-h2); margin: 4px 0 0; letter-spacing: 0; color: var(--yondr-offwhite); }
+    h2 small { display: block; font: var(--weight-eyebrow) 13px/1.4 var(--font-display); letter-spacing: var(--track-eyebrow); text-transform: uppercase; color: var(--yondr-sage); margin-bottom: 8px; }
     .blurb { margin: 0; font-size: 16px; color: var(--yondr-offwhite); }
     .facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; color: var(--yondr-sage); }
     .cta { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 10px;
-           font-weight: 700; font-size: 15px; padding: 13px 20px; border-radius: 999px; background: var(--yondr-offwhite); color: var(--yondr-forest); }
+           font: var(--weight-button) 15px/1.2 var(--font-button); padding: 13px 20px; border-radius: 999px; background: var(--yondr-offwhite); color: var(--yondr-forest); }
     .cta svg { transition: transform .25s var(--ease); }
     .card:hover .cta svg { transform: translateX(4px); }
 

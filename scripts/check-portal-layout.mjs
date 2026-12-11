@@ -4,6 +4,7 @@
 //
 //   npm run build && npm run check:layout            # exit 1 with a list of problems
 //   npm run check:layout -- --shots DIR              # also save 2x screenshots of each page and width into DIR
+//   YONDR_FONTS_DIR=DIR npm run check:layout          # with the brand fonts from DIR (outside the repository)
 //
 // No dependency in package.json: it uses a Playwright installed globally (`npm i -g playwright` and
 // `npx playwright install chromium`; Claude cloud sessions have one). Without one it says so and exits 0.
@@ -46,7 +47,12 @@ if (!existsSync('dist/portal.html')) {
 const PORTAL_PAGES = { '/': 'portal.html', '/website': 'portal-website.html', '/autofix-test': 'portal-autofix-test.html' };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.json': 'application/json' };
+// The brand type: the Worker serves /fonts/* from R2 to signed-in people. Locally, point YONDR_FONTS_DIR at a folder
+// holding the woff2 files (never in a repository) to check with them; without it the metric-matched fallbacks show.
+const FONTS_DIR = process.env.YONDR_FONTS_DIR;
 function portalResponse(path) {
+  if (FONTS_DIR && /^\/fonts\/205tf-[\w-]+\.woff2$/.test(path) && existsSync(join(FONTS_DIR, path.slice(7))))
+    return { status: 200, contentType: 'font/woff2', body: readFileSync(join(FONTS_DIR, path.slice(7))) };
   const file = PORTAL_PAGES[path] ? join('dist', PORTAL_PAGES[path]) : join('dist', decodeURIComponent(path));
   if (!file.startsWith('dist') || !existsSync(file)) return { status: 404, body: 'not found' };
   let body = readFileSync(file);

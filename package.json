@@ -4,7 +4,7 @@
   "description": "overyondr.com V1 \u2014 Squarespace migration replica (Astro + Cloudflare Workers)",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && cp scripts/shared/yondr-type.css dist/css/yondr-type.css",
     "postbuild": "node scripts/check-no-squarespace-cdn.mjs && node scripts/check-licensed-fonts.mjs && node scripts/check-shared-type.mjs",
     "preview": "npm run build && wrangler dev",
     "check:secrets": "node scripts/secret-scan.mjs",

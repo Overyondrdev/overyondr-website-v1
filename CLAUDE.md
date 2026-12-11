@@ -91,7 +91,9 @@ Never force-push `main`. Never commit `dist/`, `node_modules/`, `.migrate/`, `.e
   the build fails if one is committed or sits in `public/` (`scripts/check-licensed-fonts.mjs`; handbook 10, 5 Dec 2026).
 - Brand type for every signed-in tool (Exposure + Milling, owner's decision 11 Dec 2026): the canonical
   `scripts/shared/yondr-type.css` and `scripts/shared/fonts.js`; other repositories keep byte-identical copies, so
-  change them here first (`scripts/check-shared-type.mjs` runs in the build; handbook 13 "Brand type").
+  change them here first (`scripts/check-shared-type.mjs` runs in the build; handbook 13 "Brand type"). The Dev Portal pages use them
+  (`Portal.astro` loads `/css/yondr-type.css`, copied into `dist/css/` by the build; the Worker serves `/fonts/*` to
+  signed-in people with `YONDR_FONTS`). The V1 replica pages and the sign-in pages keep their own fonts.
 - Third-party embeds that still work as before: HubSpot forms, Vimeo/YouTube, Elfsight, Shopify links.
 - Analytics tags (Google, LinkedIn, HubSpot tracking, Ahrefs, Spotify) are intentionally not on the dev site;
   they are re-added at cutover.

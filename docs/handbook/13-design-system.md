@@ -87,6 +87,15 @@ public `/holiday` keeps Fraunces and Inter Tight; auth's sign-in pages are signe
 future public overyondr.com is out of scope); **never offered as a download** (the Asset Library shows the hierarchy,
 not the files). Emails can't load them: keep the old names with system fallbacks there.
 
+**Where it is in use.** Asset Library (reference); the **Dev Portal** pages (overyondr-website-v1: `Portal.astro`
+loads `/css/yondr-type.css`, which the build copies from `scripts/shared/`; the Worker imports `scripts/shared/fonts.js`
+directly and serves every brand file to signed-in people, binding `YONDR_FONTS`; the V1 Squarespace replica pages are
+unchanged); the **V2** and **V3** previews (copies of both files, binding `YONDR_FONTS`; V2's future public pages get no
+fonts, its Worker serves them only to a signed-in person). The **people picker** (`auth.overyondrdev.com/people-picker.js`)
+uses the host page's `--font-text`, so it is Milling in every tool that has moved over. **Kept on the open fonts on
+purpose:** yondr-auth's sign-in, signed-out and message pages (everyone who sees them is signed out, so they keep Fraunces
+and Inter Tight from Google Fonts), the Christmas card's public `/holiday`, emails, and the feedback widget's Shadow DOM.
+
 ### Rollout recipe (one tool)
 
 The canonical files are **overyondr-website-v1 `scripts/shared/yondr-type.css`** and **`scripts/shared/fonts.js`**

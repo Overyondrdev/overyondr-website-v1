@@ -115,8 +115,10 @@
   }
 
   // ---- styles (a constructed stylesheet: works under strict CSPs without 'unsafe-inline')
+  // Text is the host tool's brand text font (--font-text from its yondr-type.css: Milling, handbook 13 "Brand type"),
+  // or Inter Tight where a tool has not moved over yet. The picker never loads a font itself.
   var CSS = [
-    '.ypp{position:fixed;z-index:2147483000;margin:0;padding:6px;list-style:none;background:#fff;color:#1e1e1e;border:1px solid #d3d6c8;border-radius:12px;box-shadow:0 18px 40px -18px rgba(28,48,11,.45);font:400 14px/1.35 "Inter Tight",Arial,sans-serif;max-height:min(340px,60vh);overflow:auto;box-sizing:border-box}',
+    '.ypp{position:fixed;z-index:2147483000;margin:0;padding:6px;list-style:none;background:#fff;color:#1e1e1e;border:1px solid #d3d6c8;border-radius:12px;box-shadow:0 18px 40px -18px rgba(28,48,11,.45);font:400 14px/1.35 var(--font-text,"Inter Tight",Arial,sans-serif);max-height:min(340px,60vh);overflow:auto;box-sizing:border-box}',
     '.ypp[hidden]{display:none}',
     '.ypp li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;min-height:44px;box-sizing:border-box}',
     '.ypp li[aria-selected="true"]{background:#e7ecdf;outline:2px solid #1c300b;outline-offset:-2px}',
