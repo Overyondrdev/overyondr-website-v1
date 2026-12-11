@@ -111,7 +111,9 @@ icons, templates, video, product shots and documents coming.
   get (e.g. "PNG · 2,000 × 472 px · transparent"): logos in PNG, JPG or SVG at a ready size on a transparent or brand
   background; photos at web, social, slide or your own size; decks and other files as they are, plus any approved
   alternate (EPS, PDF…); fonts as the family ZIP, a desktop or web font, or the embed code.
-- **Typography**: live type tester, font ZIPs with the OFL licence, web snippet.
+- **Typography**: the brand type hierarchy (Exposure and Milling from 205TF, drawn in the fonts; licensed, so never
+  downloadable), then the open-licence fonts (Fraunces, Inter Tight) with the live type tester, font ZIPs with the OFL
+  licence and the web snippet. The whole Asset Library is set in Exposure and Milling (handbook 13 "Brand type").
 - **Roles**: everyone can browse published assets; **Contributors** upload; **Brand admins** review, approve and
   feature assets, manage them (versions, extra files, published assets, archive; in *Manage*, not on the asset page)
   and see **Insights**; **owners** decide who is a Brand admin and edit the brand guidelines. Assets move Draft → In review → Published → Archived, with version history. Nothing is ever

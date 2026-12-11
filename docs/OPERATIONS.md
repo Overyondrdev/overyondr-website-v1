@@ -33,7 +33,7 @@ All nine are **public** on GitHub, by decision (GitHub free plan). Treat every c
 ### Cloudflare (account `3fac6c19097c5692e17198cffa818085`)
 | Worker | Hosts | Data | Deploys from |
 | --- | --- | --- | --- |
-| `overyondr-website-v1` | `overyondrdev.com`, `www`, `v1` | static assets; private R2 `yondr-v1-licensed-fonts` (the licensed 205TF webfonts Milling and Exposure, served at their old `/fonts/205tf-…woff2` URLs behind the sign-in; never in the public repo; font licence, 5 Dec 2026) | Workers Builds on merge to `main` |
+| `overyondr-website-v1` | `overyondrdev.com`, `www`, `v1` | static assets; private R2 `yondr-v1-licensed-fonts` (the 205TF brand webfonts Exposure and Milling, served at their old `/fonts/205tf-…woff2` URLs behind the sign-in; never in the public repo; since 11 Dec 2026 also bound read only as `YONDR_FONTS` by every signed-in tool that uses the brand type, handbook 13) | Workers Builds on merge to `main` |
 | `overyondr-website-v2` | `v2` | none (static assets) | Workers Builds on merge to `main` (repo `overyondr-website-v2`) |
 | `overyondr-website-v3` | `v3` | none (static assets) | Workers Builds on merge to `main` (repo `overyondr-website-v3`) |
 | `yondr-feedback` | `feedback` | D1 `yondr-feedback`, KV `yondr-feedback-screenshots`, Workers AI | `npm run deploy` in `yondr-feedback` |

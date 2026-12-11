@@ -2,8 +2,8 @@
 
 **One shared set of design tokens and component rules for every signed-in tool on overyondrdev.com**: the Dev Portal
 (home and Website Review), Marketing Requests, Ad Campaigns, Asset Library, Christmas Card Request, the Feedback
-dashboard and widget, and Yondr Ops. It sits on top of the **Yondr Brand Guidelines v1.0** (Fraunces + Inter Tight,
-Dark Green / Lichen / Off-White) and turns them into exact values, so a header, a button, a filter bar, a dialog or a
+dashboard and widget, and Yondr Ops. It sits on top of the **Yondr Brand Guidelines v1.0** (type: **Exposure + Milling from 205TF**, see
+[Brand type](#brand-type-exposure-and-milling); Dark Green / Lichen / Off-White) and turns them into exact values, so a header, a button, a filter bar, a dialog or a
 toast looks and behaves the same whichever tool you are in.
 
 Agreed with the owner in December 2026 ("one look across every portal"). The **Ad Campaigns filter bar** is the model
@@ -46,8 +46,88 @@ the same pull request (in this repository), then use it.
 | Radii | Controls (inputs, selects): 10 px · cards: 16 px · dialogs: 20 px · buttons, chips, search fields, pills: 999 px |
 | Borders | Controls: 1.5 px stone · header bottom and cards: 1 px (mist or stone) |
 | Spacing | 4 · 8 · 12 · 16 · 24 · 32 · 48 px. Page gutter 24 px (16 px on phones) |
-| Type | Display: Fraunces 500 (page titles `clamp(2rem, 4vw, 3rem)`, section titles 24–28 px). Text: Inter Tight 16/1.5; small 14 px; buttons 700 15 px; labels/eyebrows 600 12 px, `letter-spacing: .14em`, uppercase, moss |
+| Type | **[Brand type](#brand-type-exposure-and-milling)** (`yondr-type.css`): page titles H1 Exposure [-20] (`var(--font-display)`, `--weight-h1`, `--track-h1`; `clamp(2rem, 4vw, 3rem)`); section titles and card titles H2 Milling Triplex 1.5mm (`--font-h2`, `--weight-h2`; 24–28 px); text Milling Triplex 1mm 16/1.5 (`--font-text`; bold = 1.5mm); small 14 px; buttons Exposure [-50] 15 px (`--font-button`, `--weight-button`); eyebrows and the header's tool label Exposure [-50] 13 px uppercase, `--track-eyebrow`, moss; table headers and filter labels stay Milling 1.5mm 12 px uppercase with `.08–.14em`. Tools not yet moved over still use Fraunces 500 / Inter Tight until their rollout |
 | Motion | 0.2 s `cubic-bezier(.2, .7, .2, 1)`; rise-in 0.7 s; nothing loops. `prefers-reduced-motion: reduce` turns all of it off |
+
+## Brand type (Exposure and Milling)
+
+**Every signed-in tool and preview is set in the brand fonts, Exposure and Milling from 205TF** (owner's decision,
+11 Dec 2026, [10](10-decisions-log.md)). The **Asset Library** is the reference rollout; every other tool follows the
+recipe below, one pull request per repository.
+
+**The hierarchy** (Yondr Brand Guidelines, Typography: Type Hierarchy):
+
+| Level | Font | Token / class |
+| --- | --- | --- |
+| 00 Logo | Always the official logo files, never typeset | (an `<img>` of the wordmark) |
+| 01 H1 | Exposure [-20], tracking -20 (`-0.02em`) | `--font-display` + `--weight-h1` (400) + `--track-h1`; `.yt-h1` |
+| 02 H2 | Milling Triplex 1.5mm | `--font-h2` + `--weight-h2` (700); `.yt-h2` |
+| 03 Sub head / eyebrow | Exposure [-50], tracking -50 (`-0.05em`), uppercase | `--font-display` + `--weight-eyebrow` (700) + `--track-eyebrow`; `.yt-eyebrow` |
+| 04 Body | Milling Triplex 1mm (bold = Triplex 1.5mm) | `--font-text` + `--weight-body` (400), `--weight-strong` (700); `.yt-body` |
+| Buttons | Exposure [-50] (the guideline's "Learn More" on Lichen) | `--font-button` + `--weight-button` (700); `.yt-button` |
+
+**How the weights map.** One family per typeface; the CSS weight picks the 205TF style, so nothing is ever faux-bold:
+`'Yondr Exposure'` 100–449 = [-20], 450–549 = [-30], 550–900 = [-50] (each with its italic); `'Yondr Milling'`
+100–549 = Triplex 1mm (+ italic), 550–749 = Triplex 1.5mm, 750–900 = Triplex 2.5mm. So in a tool's CSS, `font-weight:
+600` or `700` on body text is Milling 1.5mm, and on Exposure it is [-50]. Fallbacks are Times New Roman and Arial
+scaled to the 205TF metrics (`size-adjust`, ascent/descent overrides), so text hardly moves when the fonts arrive
+(`font-display: swap`).
+
+**The files in R2** (private bucket `yondr-v1-licensed-fonts`, key = the path without its leading slash; the supplied
+205TF web files, never converted): Exposure [-20], [-30], [-50] and their italics; Milling Triplex 1mm, 1mm italic,
+1.5mm, 2.5mm. There is **no Milling bold beyond the Triplex weights and no 1.5mm / 2.5mm italic** (the browser slants
+or emboldens the 1mm italic there). Names and hashes: `YONDR_FONT_FILES` in `scripts/shared/fonts.js`. To add or
+replace a file: upload the supplied woff2 to the bucket under a new hashed name, then change `fonts.js` and
+`yondr-type.css` here (`npm run build` checks they agree), then copy both to every tool.
+
+**The limits (owner's, still in force):** font files **never in any repository** (all are public; each tool's check
+fails on a 205TF font file); served **only behind the tool's own sign-in, same-origin** (no CORS,
+`Cross-Origin-Resource-Policy: same-origin`, `private` caching); **never on a public page** (the Christmas card's
+public `/holiday` keeps Fraunces and Inter Tight; auth's sign-in pages are signed out, so they keep theirs too; the
+future public overyondr.com is out of scope); **never offered as a download** (the Asset Library shows the hierarchy,
+not the files). Emails can't load them: keep the old names with system fallbacks there.
+
+### Rollout recipe (one tool)
+
+The canonical files are **overyondr-website-v1 `scripts/shared/yondr-type.css`** and **`scripts/shared/fonts.js`**
+(like `scripts/layout.mjs` and `auth/src/session.js`). Copy them **unchanged**; change them only here first.
+
+1. **Copy the two files**: `scripts/shared/fonts.js` → the tool's Worker source as `yondr-fonts.js` (next to its
+   `yondr-session.js`); `scripts/shared/yondr-type.css` → the tool's public/static files as `yondr-type.css`.
+   Make sure the bundler serves it (Asset Library: `APP_FILE` in `src/index.js`; tools with a `TYPES` map need `css`).
+2. **Bind the bucket** in production **and** staging, read only in use:
+   `{ "binding": "YONDR_FONTS", "bucket_name": "yondr-v1-licensed-fonts" }` in `r2_buckets` (TOML: `[[r2_buckets]]`).
+   Staging guard rails that forbid sharing a production bucket need one exception: exactly this binding and bucket
+   (Asset Library `scripts/staging-rules.mjs`, `SHARED_FONTS`). Never write or delete in it.
+3. **Serve `/fonts/*` after the sign-in check**, before the app's catch-all route:
+   `if (path.startsWith('/fonts/')) return (await serveFont(request, env, { signedIn: !!user })) || notFound();`
+   Signed out, the normal sign-in redirect must answer first. For Workers with static assets, the route needs
+   `run_worker_first` (or the `/fonts/*` pattern in it) so the Worker, not the assets binding, answers.
+4. **Load the stylesheet first**: `<link rel="stylesheet" href="/yondr-type.css">` before the tool's own CSS
+   (cache-busted the way the tool does it), and preload the two faces every page needs:
+   `<link rel="preload" href="/fonts/205tf-milling-triplex1mm-98ffbd27.woff2" as="font" type="font/woff2" crossorigin>`
+   and Exposure [-20] (`/fonts/205tf-exposure-20-61ae5f52.woff2`). Drop the old Fraunces / Inter Tight `@font-face`
+   rules and preloads from the app (keep OFL files a tool still offers or seeds).
+5. **Map the tool's tokens** (each tool keeps its own CSS): point its display/text variables at `var(--font-display)` /
+   `var(--font-text)`; h1 = `--weight-h1` + `--track-h1`; h2/h3 and card titles = `--font-h2` + `--weight-h2`;
+   eyebrows and the header tool label = Exposure `--weight-eyebrow`, `--track-eyebrow`, uppercase (13 px); buttons =
+   `--font-button` + `--weight-button`; replace hard-coded `font-weight: 500` display text (it would pick Exposure
+   [-30]). Shadow DOM (the feedback widget) loads fonts from its own origin, so it is a separate decision: leave it.
+6. **CSP**: fonts are same-origin, so `font-src 'self'` covers them (keep other font hosts a tool already needs, e.g.
+   the feedback widget's). No new hosts.
+7. **Checks**: add to the tool's CI the byte-for-byte compare (curl both files from
+   `raw.githubusercontent.com/Overyondrdev/overyondr-website-v1/main/scripts/shared/` and `cmp`, as for the session
+   copy; asset-library `.github/workflows/ci.yml`), a repo check that fails on any 205TF font file
+   (`/(milling|205tf|exposure)[^/]*\.(otf|ttf|woff2?|eot)$/i`; asset-library `scripts/check.mjs` §8) and a Worker test:
+   signed in → 200 `font/woff2`, no CORS header, `same-origin`; signed out → the sign-in redirect; unknown file → 404
+   (asset-library `test/fonts.test.js`). CODEOWNERS reviews the CI change. Auto-fix: ask the owner to add
+   `yondr-fonts.js` and `yondr-type.css` to `FORBIDDEN` in the tool's two auto-fix workflows (owner-reviewed files).
+8. **Look at it**: the layout check (`layout.mjs`) at 375, 768 and 1280 px, plus screenshots before and after.
+   Milling runs about 17 % wider than Inter Tight at the same size (Exposure is as wide as Fraunces), so watch nav
+   rows, chips and buttons for wrapping. Locally, put the woff2 files into the tool's **local** bucket (`npx wrangler r2 object put
+   yondr-v1-licensed-fonts/fonts/<name> --local --file …`; `.wrangler/` is git-ignored), or you see the fallbacks.
+9. **Ship as usual**: staging first and its e2e, PR, merge, deploy, then deploy `main` to staging again; check
+   `/fonts/<a file>` signed out (redirect) and signed in (200) on the live host.
 
 ## Focus and accessibility
 
@@ -83,7 +163,7 @@ Both shells use the same **brand block**:
 ## Buttons
 
 All buttons: inline-flex, centred, gap 8 px, **40 px** tall, padding `0 18px`, **pill** radius, 1.5 px border,
-Inter Tight **700 15 px**, no wrapping. `:active` moves 1 px down. Disabled: opacity .45–.5, `not-allowed`.
+the button font (**Exposure [-50]**, `var(--font-button)` `var(--weight-button)`) at **15 px**, no wrapping. `:active` moves 1 px down. Disabled: opacity .45–.5, `not-allowed`.
 
 | Kind | Look | When |
 | --- | --- | --- |
@@ -118,8 +198,8 @@ that scrolls sideways draws its focus ring inside (`outline-offset: -3px`).
 ## Dialogs
 
 Native `<dialog>` with `showModal()` (focus is trapped and returned for free; Escape closes). Paper or white
-background, radius **20 px**, a large soft shadow, backdrop `rgb(20 30 10 / .55)` with `blur(3px)`. Head: Fraunces
-title (24 px) and a 40 px close icon button labelled "Close". Foot: actions on the right, primary last. Full screen on
+background, radius **20 px**, a large soft shadow, backdrop `rgb(20 30 10 / .55)` with `blur(3px)`. Head: H2
+title (Milling Triplex 1.5mm, 24 px) and a 40 px close icon button labelled "Close". Foot: actions on the right, primary last. Full screen on
 phones (≤ 640 px). Focus the first field (or the dialog title) on open.
 
 ## Toasts
@@ -132,7 +212,7 @@ Bottom centre, fixed, max 480–520 px wide, forest background, off-white text, 
 
 - Cards: white, radius 16 px, 1 px (mist/stone) or 1.5 px mist border, soft shadow on hover only.
 - Tables: 14 px; header cells moss, 600 (12 px uppercase allowed); rows separated by 1 px mist; `scope` on headers.
-- Empty states: centred, 2 px dashed stone border, radius 16 px, Fraunces title (24 px), moss text, one action button.
+- Empty states: centred, 2 px dashed stone border, radius 16 px, H2 title (Milling Triplex 1.5mm, 24 px), moss text, one action button.
 
 ## Previews, text and the feedback tab
 
@@ -169,7 +249,7 @@ Bottom centre, fixed, max 480–520 px wide, forest background, off-white text, 
 | Dev Portal (overyondr-website-v1) | `src/layouts/Portal.astro`, `src/pages/portal*.astro` | `.who a/button`, `.cta` | (none) | Top bar |
 | Marketing Requests (marketing-request-portal) | `public/css/base.css`, `work.css` | `.btn` `.primary` `.lime` `.danger` `.sm` `.lg` | `.input` `.select`, `.filters`, `.filter-search` | Side nav + top bar |
 | Ad Campaigns (digital-ads-portal) | `public/app.css` | `.btn` `.forest` `.lime` `.line` `.sm` | `.input`, `.toolbar`, `.chip`, `.tb-search` | Top bar |
-| Asset Library (asset-library) | `public/app.css` | `.btn` `.primary` `.lichen` `.danger` `.sm` | `.input`, `.toolbar`, `.chip`, `.search-in` | Top bar |
+| Asset Library (asset-library) | `public/yondr-type.css` (shared, brand type) + `public/app.css` | `.btn` `.primary` `.lichen` `.danger` `.sm` | `.input`, `.toolbar`, `.chip`, `.search-in` | Top bar |
 | Christmas cards (christmass-cards) | `public/app.css` | `.btn` `.btn-primary` `.btn-lichen` `.btn-danger` `.btn-sm` | `.field`, `.filters`, `.f-search`, `.chip` | Top bar |
 | Yondr Tasks (tasks-portal) | `public/app.css` | `.btn` `.primary` `.lichen` `.danger` `.sm` | `.input`, `.filterbar`, `.chip`, `.search-pill` | Side nav (drawer on phones) |
 | Feedback (yondr-feedback) | `public/admin.css`; widget CSS inside `public/widget.js` (Shadow DOM, self-contained) | `.btn` `.primary` `.lichen` `.danger` | `.input`, `.toolbar`, `.controls` | Side nav |
