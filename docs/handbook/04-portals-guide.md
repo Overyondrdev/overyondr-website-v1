@@ -42,7 +42,18 @@ Adding a portal: [Runbooks](09-runbooks.md#add-a-new-site-or-portal).
 
 ![Marketing Requests: the work queue](images/requests-work-queue.png)
 
-- **Ask marketing for work**: *New request* → choose the type (one-pager, video, event…) → fill the brief.
+**The redesign is live** (11 Dec 2026, marketing-request-portal#21): what follows is what everyone sees now.
+
+- **Ask marketing for work**: Home asks *What do you need from Marketing?* Type it in your own words (e.g. "flyer for
+  back to school night") or pick a popular type, then fill the brief in six short steps (Goal → Details → Message →
+  Timing → References → Summary), with a progress bar and "About n min left". *Describe it in your own words* can fill
+  in suggested answers for you to use, edit or skip. Drafts save as you go (*Pick up where you left off*).
+- **Track it**: every request shows a five-step tracker (Submitted → Approved → In progress → Ready for your review →
+  Done), who is on it, the due date and the one thing you need to do next. **Your work** (a column on wide screens, a
+  button on smaller ones) puts what waits on you first, then your **projects** and their requests. Group related
+  requests into a **project** from the brief's first step.
+- **Your details**: on first visit you confirm your department, vertical, region and manager once; your Google profile
+  photo shows as your avatar (initials when there is none).
 - **Approvals**: your manager is the default approver. Pick someone else from the directory if needed.
 - **Follow** a request (or add followers) to get updates. Marketing works from the **Work queue** board, list or
   calendar.
@@ -56,7 +67,7 @@ Adding a portal: [Runbooks](09-runbooks.md#add-a-new-site-or-portal).
   (filled in from the screen you're on). Add a screenshot or point at the spot if it helps. Only the screen is
   recorded (e.g. "Request MR-311"), never a request's title or contents; please keep client details out of bug reports.
 
-- **Yondr Tasks** (with the redesign, PR #21; Tasks is live since 11 Dec 2026): once approved, a request becomes a project
+- **Yondr Tasks** (live with the redesign, 11 Dec 2026): once approved, a request becomes a project
   in Yondr Tasks, and the request page shows its progress in a *Yondr Tasks* box (see Yondr Tasks below).
 
 Roles and permissions are listed in the Drive sheet *Marketing request portal: roles and permissions*. Help: the
@@ -204,7 +215,8 @@ Portal); the staging twin (`staging-tasks.overyondrdev.com`) has fictional peopl
   When the version is **Approved** in the library, the task moves to **Done**; **Changes requested** moves it back to
   **Doing** and tells the assignee. If you move the task yourself afterwards, it stays where you put it.
 - **Launch order**: Yondr Tasks production had to be deployed before the Marketing Requests redesign (its PR #21, which
-  carries the connection to Tasks) goes live, or the Requests deploy fails on its link to Tasks. Done 11 Dec 2026.
+  carries the connection to Tasks) goes live, or the Requests deploy fails on its link to Tasks. Both done 11 Dec 2026:
+  Tasks first, then the Requests redesign.
 
 ## Christmas Card Request (cards.overyondrdev.com), seasonal
 
