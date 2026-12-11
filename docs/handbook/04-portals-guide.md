@@ -56,7 +56,7 @@ Adding a portal: [Runbooks](09-runbooks.md#add-a-new-site-or-portal).
   (filled in from the screen you're on). Add a screenshot or point at the spot if it helps. Only the screen is
   recorded (e.g. "Request MR-311"), never a request's title or contents; please keep client details out of bug reports.
 
-- **Yondr Tasks** (with the redesign, PR #21; staging only until "ship it"): once approved, a request becomes a project
+- **Yondr Tasks** (with the redesign, PR #21; Tasks is live since 11 Dec 2026): once approved, a request becomes a project
   in Yondr Tasks, and the request page shows its progress in a *Yondr Tasks* box (see Yondr Tasks below).
 
 Roles and permissions are listed in the Drive sheet *Marketing request portal: roles and permissions*. Help: the
@@ -167,10 +167,10 @@ deliberately **not** in the Dev Portal; anyone else signed in sees a polite "You
 - Sign-in: Yondr staff with Google; the guest by typing their email (owner's choice, see
   [03](03-sign-in-and-access.md#the-one-exception-guests-on-the-brand-schedule)).
 
-## Yondr Tasks (tasks.overyondrdev.com), coming soon
+## Yondr Tasks (tasks.overyondrdev.com)
 
-The marketing team's task manager: plan projects and run your day. Shown as **coming soon** on the Dev Portal until the
-owner says "ship it"; the staging twin (`staging-tasks.overyondrdev.com`) has a sample workspace to try.
+The marketing team's task manager: plan projects and run your day. **Live since 11 Dec 2026** (key 6 on the Dev
+Portal); the staging twin (`staging-tasks.overyondrdev.com`) has fictional people and a sample workspace to try.
 
 - **My Tasks** is your home: everything assigned to you, in every project, grouped Overdue, Today, Next 7 days, Later.
 - **Projects** in a workspace, seen as a **Board** (columns by status or by section), **List** (edit in place),
@@ -203,8 +203,8 @@ owner says "ship it"; the staging twin (`staging-tasks.overyondrdev.com`) has a 
   shows the asset's thumbnail, version, review state and comments, and **Review in Asset Library** opens the review.
   When the version is **Approved** in the library, the task moves to **Done**; **Changes requested** moves it back to
   **Doing** and tells the assignee. If you move the task yourself afterwards, it stays where you put it.
-- **Launch order**: Yondr Tasks production must be deployed before the Marketing Requests redesign (its PR #21, which
-  carries the connection to Tasks) goes live, or the Requests deploy fails on its link to Tasks.
+- **Launch order**: Yondr Tasks production had to be deployed before the Marketing Requests redesign (its PR #21, which
+  carries the connection to Tasks) goes live, or the Requests deploy fails on its link to Tasks. Done 11 Dec 2026.
 
 ## Christmas Card Request (cards.overyondrdev.com), seasonal
 
