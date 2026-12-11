@@ -60,9 +60,9 @@ recipe below, one pull request per repository.
 | Level | Font | Token / class |
 | --- | --- | --- |
 | 00 Logo | Always the official logo files, never typeset | (an `<img>` of the wordmark) |
-| 01 H1 | Exposure [-20], tracking -20 (`-0.02em`) | `--font-display` + `--weight-h1` (400) + `--track-h1`; `.yt-h1` |
+| 01 H1 | Exposure [-20] (the "-20" names the style; normal tracking) | `--font-display` + `--weight-h1` (400) + `--track-h1`; `.yt-h1` |
 | 02 H2 | Milling Triplex 1.5mm | `--font-h2` + `--weight-h2` (700); `.yt-h2` |
-| 03 Sub head / eyebrow | Exposure [-50], tracking -50 (`-0.05em`), uppercase | `--font-display` + `--weight-eyebrow` (700) + `--track-eyebrow`; `.yt-eyebrow` |
+| 03 Sub head / eyebrow | Exposure [-50] (the "-50" names the style; normal tracking), uppercase | `--font-display` + `--weight-eyebrow` (700) + `--track-eyebrow`; `.yt-eyebrow` |
 | 04 Body | Milling Triplex 1mm (bold = Triplex 1.5mm) | `--font-text` + `--weight-body` (400), `--weight-strong` (700); `.yt-body` |
 | Buttons | Exposure [-50] (the guideline's "Learn More" on Lichen) | `--font-button` + `--weight-button` (700); `.yt-button` |
 
