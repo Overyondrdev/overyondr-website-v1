@@ -29,7 +29,7 @@ changes. The platform copies it automatically:
 | 2. Keep only what's needed | First name, last name, @overyondr.com email, title, and **team** and **manager** (an @overyondr.com email) when the sheet has those columns. **Phone numbers and locations never leave the sheet.** |
 | 3. Check | Rows without a valid @overyondr.com email are skipped and listed by row number. If an update would remove **more than 20 %** of people at once, it is **not applied** (a filter or sorting slip can't wipe the directory). |
 | 4. Store | KV `yondr-directory`. People removed from the sheet become *inactive*: no longer suggested, but old records still show their name. |
-| 5. Serve | `auth.overyondrdev.com/api/people` and `/api/people/teams` (signed-in staff only) and the shared picker script `auth.overyondrdev.com/people-picker.js`. |
+| 5. Serve | `auth.overyondrdev.com/api/people` and `/api/people/teams` (signed-in staff only) and the shared picker script `auth.overyondrdev.com/people-picker.js`. Also each person's **Google profile photo**, kept at sign-in ([Profile photos](#profile-photos-avatars)). |
 | 6. Watch | Ops checks hourly: last good update, failures, held-back updates. Overview shows "People directory: N people (M with a team), updated X ago". The daily digest lists who joined and who left. |
 
 If a sync is missed, the next use of the picker after 7 hours triggers a catch-up in the background.
@@ -58,6 +58,19 @@ If a sync is missed, the next use of the picker after 7 hours triggers a catch-u
 
 Not for: client/customer fields (e.g. Christmas card recipients) and someone's own profile name.
 Full reference: `docs/PLATFORM.md` §8 and `auth/README.md` "People directory".
+
+## Profile photos (avatars)
+
+**Owner, 11 Dec 2026:** show people's Google profile photos wherever people appear, "so that when we see who is in the
+loop we can easily recognize them". When someone signs in, the sign-in Worker keeps the photo of their Yondr Google
+account (verified Yondr accounts only; it never changes the session or who can sign in) and refreshes it at later
+sign-ins. Portals read the photos from `auth.overyondrdev.com/api/people/photos` (signed in only) and show them in
+place of the initials. Until someone signs in again after the change, or if they have no photo, their initials in a
+coloured circle show instead. The sheet has no photo column and nobody uploads photos.
+
+**Marketing Requests** shows them first (requester, approver, assignee and manager chips, who's in the loop,
+comments and history, queue cards, My account, People & routing, the role bar). Another portal adds them in three
+steps: `docs/PLATFORM.md` §8 "Profile photos".
 
 ## Teams, managers and approvers
 
