@@ -181,7 +181,9 @@ How to add it to a field:
 3. CSP: allow `https://auth.overyondrdev.com` in `script-src` and `connect-src`. No inline styles are needed.
 4. To fill a name field too, or add the person straight away, listen for `people:select` (`event.detail` =
    `{ name, email, title, team, manager }`; team and manager are `""` until the sheet has those columns; it bubbles).
-   `input` and `change` also fire. Suggestions show "Name" over "Title · Team · email".
+   `input` and `change` also fire. Suggestions show "Name" over "Title · Team · email". The suggestion list is set in
+   the page's brand text font (`--font-text` from `yondr-type.css`, i.e. Milling) and falls back to Inter Tight; it
+   never loads a font itself (handbook 13 "Brand type").
 5. Keep server-side validation as it is (work emails only where the field requires it). The picker helps people
    type; it doesn't replace checks.
 

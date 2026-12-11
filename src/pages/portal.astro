@@ -73,7 +73,7 @@ const comingSoon = [
       background: radial-gradient(closest-side, rgb(218 255 107 / .22), rgb(218 255 107 / .06) 55%, transparent); }
     .hello::after { content: ''; position: absolute; z-index: -1; inset: auto auto -55% -15%; width: min(560px, 70%); aspect-ratio: 1; border-radius: 50%;
       background: radial-gradient(closest-side, rgb(157 174 126 / .22), transparent); }
-    h1 { font: 500 clamp(2.5rem, 6vw, 4.5rem)/1.03 var(--yondr-font-display); letter-spacing: -.025em; margin: 0 0 18px; color: var(--yondr-offwhite); max-width: 16ch; }
+    h1 { font: var(--weight-h1) clamp(2.5rem, 6vw, 4.5rem)/1.03 var(--font-display); letter-spacing: var(--track-h1); margin: 0 0 18px; color: var(--yondr-offwhite); max-width: 16ch; }
     h1 em { font-style: normal; color: var(--yondr-lichen); }
     .lede { margin: 0; font-size: clamp(17px, 2vw, 20px); line-height: 1.5; color: var(--yondr-sage); max-width: 46ch; }
     .count { display: inline-flex; align-items: center; gap: 10px; margin-top: clamp(24px, 3vw, 32px); font-size: 14px; font-weight: 600; color: var(--yondr-offwhite); }
@@ -102,16 +102,16 @@ const comingSoon = [
     .tile:hover .icon { transform: rotate(-4deg) scale(1.04); }
 
     .head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
-    .kicker { font: 600 12px/1.2 var(--yondr-font-text); letter-spacing: .12em; text-transform: uppercase; color: var(--yondr-moss); }
+    .kicker { font: var(--weight-eyebrow) 13px/1.2 var(--font-display); letter-spacing: var(--track-eyebrow); text-transform: uppercase; color: var(--yondr-moss); }
     .pill { font: 700 11px/1 var(--yondr-font-text); letter-spacing: .08em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
     .pill.season { background: var(--yondr-lichen); color: var(--yondr-forest); }
     .pill.last { background: var(--yondr-mist); color: var(--yondr-forest); }
     .pill[hidden] { display: none; }
     kbd { margin-left: auto; font: 600 12px/1 var(--yondr-font-text); padding: 5px 8px; border-radius: 6px; border: 1px solid var(--yondr-stone); color: var(--yondr-moss); background: var(--yondr-paper); }
-    h2 { grid-column: 2; font: 500 clamp(1.75rem, 2.6vw, 2.25rem)/1.08 var(--yondr-font-display); letter-spacing: -.02em; margin: -6px 0 0; color: var(--yondr-forest); }
+    h2 { grid-column: 2; font: var(--weight-h2) clamp(1.5rem, 2.2vw, 1.75rem)/1.15 var(--font-h2); letter-spacing: 0; margin: -4px 0 0; color: var(--yondr-forest); }
     .blurb { grid-column: 1 / -1; margin: 0; font-size: 16px; line-height: 1.55; color: var(--yondr-ink); max-width: 46ch; }
     .foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-top: 6px; }
-    .cta { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; min-height: var(--yondr-control-h); padding: 0 18px; border-radius: 999px;
+    .cta { display: inline-flex; align-items: center; gap: 10px; font: var(--weight-button) 15px/1.2 var(--font-button); min-height: var(--yondr-control-h); padding: 0 18px; border-radius: 999px;
       background: var(--yondr-forest); color: var(--yondr-offwhite); transition: background .25s var(--ease); }
     .cta svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease); }
     .tile:hover .cta { background: var(--yondr-forest-deep); }
@@ -120,13 +120,13 @@ const comingSoon = [
 
     /* Coming soon: smaller, muted, not interactive. */
     .soon { margin-top: clamp(28px, 4vw, 40px); }
-    .soon h2.soon-h { grid-column: auto; margin: 0 0 14px; font: 600 13px/1.4 var(--yondr-font-text); letter-spacing: .14em; text-transform: uppercase; color: var(--yondr-moss); }
+    .soon h2.soon-h { grid-column: auto; margin: 0 0 14px; font: var(--weight-eyebrow) 13px/1.4 var(--font-display); letter-spacing: var(--track-eyebrow); text-transform: uppercase; color: var(--yondr-moss); }
     .soon ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 18px); }
     .soon li { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: start; padding: 18px 20px;
       border-radius: var(--yondr-radius); border: 1px dashed var(--yondr-stone); background: var(--yondr-paper); color: var(--yondr-ink); }
     .soon .sicon { grid-row: span 3; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--yondr-mist); color: var(--yondr-moss); }
     .soon .sicon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .soon .sname { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font: 500 1.25rem/1.15 var(--yondr-font-display); color: var(--yondr-forest); }
+    .soon .sname { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font: var(--weight-h2) 1.125rem/1.2 var(--font-h2); color: var(--yondr-forest); }
     .soon .pill.soon-pill { background: var(--yondr-mist); color: var(--yondr-moss); border: 1px solid var(--yondr-stone); }
     .soon p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--yondr-moss); }
     @media (max-width: 860px) { .soon ul { grid-template-columns: 1fr; } }
@@ -135,7 +135,7 @@ const comingSoon = [
     .hint kbd { margin: 0 2px; }
     .admin { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 14px; color: var(--yondr-moss); }
     .admin[hidden] { display: none; }
-    .admin a { display: inline-flex; align-items: center; min-height: var(--yondr-control-h); text-decoration: none; font-weight: 600; color: var(--yondr-forest); border: 1.5px solid var(--yondr-stone); padding: 0 14px; border-radius: 999px; transition: border-color .2s, background .2s; }
+    .admin a { display: inline-flex; align-items: center; min-height: var(--yondr-control-h); text-decoration: none; font: var(--weight-button) 15px/1.2 var(--font-button); color: var(--yondr-forest); border: 1.5px solid var(--yondr-stone); padding: 0 14px; border-radius: 999px; transition: border-color .2s, background .2s; }
     .admin a:hover { border-color: var(--yondr-forest); background: var(--yondr-mist); }
 
     /* An odd last tile spans the row on desktop so the grid never ends with a gap. */

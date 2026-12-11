@@ -4,6 +4,8 @@
 //   anything else (v1.overyondrdev.com, and overyondr.com after cutover) -> the V1 site
 import site from '../v1/site.json';
 import { loginUrl, yondrUser } from './yondr-session.js';
+// The brand type (Exposure + Milling) for the Dev Portal pages: the canonical helper every tool copies (handbook 13).
+import { isYondrFont, serveFont } from '../../scripts/shared/fonts.js';
 
 // The feedback tool is its own Worker (repo Overyondrdev/yondr-feedback, feedback.overyondrdev.com). This site only
 // embeds its script and sends the old dashboard address there.
@@ -185,8 +187,10 @@ export default {
 };
 
 async function handle(request, env) {
-  const host = new URL(request.url).hostname;
-  if (SIGNIN_HOST.test(host) && !(await currentUser(request, env).catch(() => null))) {
+  const url = new URL(request.url);
+  const host = url.hostname;
+  const user = await currentUser(request, env).catch(() => null); // DEV_EMAIL counts on localhost only
+  if (SIGNIN_HOST.test(host) && !user) {
     if (request.method === 'GET' || request.method === 'HEAD')
       return new Response(null, { status: 302, headers: { location: loginUrl(request), 'cache-control': 'no-store' } });
     return new Response(JSON.stringify({ error: 'Please sign in with your Yondr Google account.' }), {
@@ -194,6 +198,12 @@ async function handle(request, env) {
       headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
     });
   }
+  // Brand type (scripts/shared/fonts.js): every 205TF file, to signed-in people only (owner's decision, 11 Dec 2026).
+  // Signed out (overyondr.com after cutover) only V1's own Squarespace font URLs answer, from route() (LICENSED_FONTS).
+  if (user && isYondrFont(url.pathname)) {
+    const font = await serveFont(request, env, { signedIn: true });
+    if (font) return font;
+  }
   const res = await route(request, env);
-  return withWidget(res, new URL(request.url));
+  return withWidget(res, url);
 }
