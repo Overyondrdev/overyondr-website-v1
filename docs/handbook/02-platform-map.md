@@ -33,6 +33,13 @@ Everything runs on **Cloudflare** (one account, `3fac6c19097c5692e17198cffa81808
 **V1, V2 and V3 are completely separate** (owner decision): different designers, different repositories, different
 Workers. Don't put one version's code in another's repository.
 
+**Brand fonts on every tool** (owner's decision, 11 Dec 2026: *"these are free and this is an internal only
+platform"*): every signed-in overyondrdev.com tool and preview is set in **Exposure and Milling from 205TF**. Each
+Worker serves the fonts itself, same-origin and **only behind its own sign-in**, from the private R2 bucket
+`yondr-v1-licensed-fonts`; the files never sit in a repository (all are public) and the Asset Library never offers them
+for download. Public pages keep open-licence fonts: the Christmas card's `/holiday` (Fraunces, Inter Tight) and, out of
+scope, the future public overyondr.com. How a tool adopts it: [13 → Brand type](13-design-system.md#brand-type-exposure-and-milling).
+
 ## Data: where it lives
 
 | Store | Belongs to | Holds | Personal data? |
@@ -54,7 +61,7 @@ Workers. Don't put one version's code in another's repository.
 | D1 `yondr-christmas-cards-staging` | Christmas cards staging | Fictional people and clients; emptied by every test run; not backed up | No (fictional only) |
 | KV `yondr-directory` | Sign-in (`yondr-auth`) | People directory: name, email, title only | Staff |
 | R2 `yondr-brand-public` | Brand | Public brand files | No |
-| R2 `yondr-v1-licensed-fonts` (private, no public access) | Website V1 | The licensed 205TF webfonts (Milling, Exposure) that the Squarespace CSS loads from `/fonts/205tf-…woff2`; the V1 Worker serves them behind the sign-in. Licensed for one website, so **never in a repository** (the build fails if one is committed). If lost, re-upload the Squarespace webfonts from the Drive folder "03 Font Files - Do Not Share" (handbook [10](10-decisions-log.md)) | No |
+| R2 `yondr-v1-licensed-fonts` (private, no public access) | Website V1 and **every signed-in tool** (read only, binding `YONDR_FONTS`) | The 205TF brand webfonts, Exposure and Milling: the files the V1 Squarespace CSS loads from `/fonts/205tf-…woff2`, and since 11 Dec 2026 the brand type of every overyondrdev.com tool (Exposure [-20], [-30], [-50] with italics; Milling Triplex 1mm, 1mm italic, 1.5mm, 2.5mm; list in `scripts/shared/fonts.js`). Each tool's Worker serves them same-origin, **behind its sign-in**, never on a public page. **Never in a repository** (the repositories are public; the checks fail if one is committed). If lost, re-upload the supplied woff2 files from the Drive folder "03 Font Files - Do Not Share" under the names in `scripts/shared/fonts.js` (handbook [10](10-decisions-log.md), [13](13-design-system.md#brand-type-exposure-and-milling)) | No |
 
 **Never delete live data** without the owner's say-so. Databases change only additively (new tables/columns).
 Backups: [Operations → Backups](06-operations.md#backups-and-the-restore-drill).

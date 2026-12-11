@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "postbuild": "node scripts/check-no-squarespace-cdn.mjs && node scripts/check-licensed-fonts.mjs",
+    "postbuild": "node scripts/check-no-squarespace-cdn.mjs && node scripts/check-licensed-fonts.mjs && node scripts/check-shared-type.mjs",
     "preview": "npm run build && wrangler dev",
     "check:secrets": "node scripts/secret-scan.mjs",
     "check:links": "node scripts/check-links.mjs",

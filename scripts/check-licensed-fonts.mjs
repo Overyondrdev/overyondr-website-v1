@@ -1,8 +1,8 @@
 // Fails the build if a licensed 205TF font file (Milling, Exposure, or any other 205TF face) is in the repository or in
-// public/ (which `npm run deploy` would upload). The licence covers one website, not a public repository: V1 serves
-// these webfonts from the private R2 bucket `yondr-v1-licensed-fonts` through the Worker (src/worker/index.js,
-// LICENSED_FONTS). Never commit them, and never turn the desktop .otf files into webfonts. Font licence, 5 Dec 2026
-// (docs/handbook/10-decisions-log.md).
+// public/ (which `npm run deploy` would upload). The repository is public: V1 serves these webfonts from the private
+// R2 bucket `yondr-v1-licensed-fonts` through the Worker (src/worker/index.js, LICENSED_FONTS), and every signed-in
+// tool serves the brand type from the same bucket (scripts/shared/fonts.js). Never commit them. Decisions of 5 and
+// 11 Dec 2026 (docs/handbook/10-decisions-log.md; handbook 13 "Brand type").
 import { execFileSync } from 'node:child_process';
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';

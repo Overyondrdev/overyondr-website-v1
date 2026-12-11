@@ -18,7 +18,7 @@ decided and why, and what happens next. If you are new (a person or a Claude age
 | 10 | [Decisions log](10-decisions-log.md) | Why things are the way they are |
 | 11 | [Status and roadmap](11-status-and-roadmap.md) | What's done, what's open, what's next |
 | 12 | [Glossary](12-glossary.md) | A word you don't know |
-| 13 | [Yondr UI: one look for every portal](13-design-system.md) | You change how any portal looks: tokens, header, buttons, filters, dialogs, toasts |
+| 13 | [Yondr UI: one look for every portal](13-design-system.md) | You change how any portal looks: tokens, brand type (Exposure + Milling, and how a tool adopts it), header, buttons, filters, dialogs, toasts |
 | 14 | [Processes (one map per portal)](14-processes/README.md) | Before changing how a portal works |
 
 ## Where this lives, and how it stays true

@@ -89,6 +89,9 @@ Never force-push `main`. Never commit `dist/`, `node_modules/`, `.migrate/`, `.e
 - The licensed 205TF webfonts (Milling, Exposure; `/fonts/205tf-…woff2`) are served from the private R2 bucket
   `yondr-v1-licensed-fonts` by the Worker (`LICENSED_FONTS` in `src/worker/index.js`), never from the repository:
   the build fails if one is committed or sits in `public/` (`scripts/check-licensed-fonts.mjs`; handbook 10, 5 Dec 2026).
+- Brand type for every signed-in tool (Exposure + Milling, owner's decision 11 Dec 2026): the canonical
+  `scripts/shared/yondr-type.css` and `scripts/shared/fonts.js`; other repositories keep byte-identical copies, so
+  change them here first (`scripts/check-shared-type.mjs` runs in the build; handbook 13 "Brand type").
 - Third-party embeds that still work as before: HubSpot forms, Vimeo/YouTube, Elfsight, Shopify links.
 - Analytics tags (Google, LinkedIn, HubSpot tracking, Ahrefs, Spotify) are intentionally not on the dev site;
   they are re-added at cutover.
