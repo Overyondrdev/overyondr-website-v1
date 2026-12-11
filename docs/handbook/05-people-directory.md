@@ -26,7 +26,7 @@ changes. The platform copies it automatically:
 | Step | What happens |
 | --- | --- |
 | 1. Read | **4 times a day.** **Today** (owner decision, 28 Nov 2026): a scheduled Claude task reads only the name, email and title columns through the **owner's Google Sheets connection** and loads them with the same rules. **Next** (owner approved, 2 Dec 2026): a read-only Google service account (`yondr-directory-reader`) lets the sign-in Worker read the sheet itself, without depending on a chat session or the owner's connection. It takes over by itself as soon as its key is added ([Setup](#setup-the-service-account-owner-browser-only)). Ops shows which source fed the directory last. |
-| 2. Keep only what's needed | First name, last name, @overyondr.com email, title, and **team** and **manager** (an @overyondr.com email) when the sheet has those columns. **Phone numbers and locations never leave the sheet.** |
+| 2. Keep only what's needed | First name, last name, @overyondr.com email, title, and **team**, **manager** (an @overyondr.com email), **vertical** and **sales region** when the sheet has those columns. **Phone numbers and locations never leave the sheet.** |
 | 3. Check | Rows without a valid @overyondr.com email are skipped and listed by row number. If an update would remove **more than 20 %** of people at once, it is **not applied** (a filter or sorting slip can't wipe the directory). |
 | 4. Store | KV `yondr-directory`. People removed from the sheet become *inactive*: no longer suggested, but old records still show their name. |
 | 5. Serve | `auth.overyondrdev.com/api/people` and `/api/people/teams` (signed-in staff only) and the shared picker script `auth.overyondrdev.com/people-picker.js`. |
@@ -41,6 +41,12 @@ If a sync is missed, the next use of the picker after 7 hours triggers a catch-u
 - Optional: a **Team** column (header `Team` or `Department`, any case) and a **Manager E-Mail** column (header
   `Manager` or `Manager E-Mail`; the manager's @overyondr.com address). Spell each team the same way on every row
   ("Marketing", not "Mktg"); capitals don't matter. Without these columns everything works as before.
+- Optional, for Marketing Requests profiles: a **Vertical** column (`Education`, `Entertainment`, `Commercial` or
+  `Special Events`; blank for operational teams) and a **Region** column (header `Region` or `Sales Region`; the region
+  a Sales or Account Relations person covers, blank for everyone else). These are business fields, not locations:
+  city, state, country and phone still never leave the sheet. `/api/people` gives `vertical` and `region` (`""` until
+  set). Until the service-account sync is live, the owner-connector import reads only name, email and title, so these
+  columns (and Team / Manager E-Mail) start flowing once the service account takes over.
 - Removing someone from the sheet removes them from suggestions at the next sync.
 - Changes appear within about 6 hours. Need it sooner? Ask the hub session to run a sync.
 

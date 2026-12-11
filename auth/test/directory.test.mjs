@@ -11,7 +11,7 @@ function kv() {
 }
 
 test('columns are found by header name', () => {
-  assert.deepEqual(columns(header), { first: 0, last: 1, email: 6, title: 7, team: -1, manager: -1 });
+  assert.deepEqual(columns(header), { first: 0, last: 1, email: 6, title: 7, team: -1, manager: -1, vertical: -1, region: -1 });
   assert.equal(columns(['Name', 'Phone']), null);
 });
 
@@ -71,7 +71,8 @@ test('sync: reads the sheet with a service account token and stores active peopl
   assert.equal(m.active, 2);
   assert.ok(calls[1].includes('/spreadsheets/sheet123/values/'));
   const out = await activePeople(env);
-  assert.deepEqual(out.people.map((p) => Object.keys(p).sort()), [['email', 'manager', 'name', 'team', 'title'], ['email', 'manager', 'name', 'team', 'title']]);
+  const keys = ['email', 'manager', 'name', 'region', 'team', 'title', 'vertical'];
+  assert.deepEqual(out.people.map((p) => Object.keys(p).sort()), [keys, keys]);
   assert.deepEqual([out.people[0].team, out.people[0].manager], ['', '']); // no Team column yet: empty, never missing
   assert.equal((await lookup(env, ['PAT@overyondr.com']))[0].name, 'Pat Kim');
 });
@@ -201,7 +202,7 @@ const theader = ['First', 'Last Name', 'City', 'Phone #', 'E-Mail', 'Title', 'de
 const trow = (f, e, team, mgr = '') => [f, 'X', 'Somewhere', '555 - 0100', e, 'T', team, mgr];
 
 test('teams: Team/Department and Manager columns are found case-insensitively; missing = -1', () => {
-  assert.deepEqual(columns(theader), { first: 0, last: 1, email: 4, title: 5, team: 6, manager: 7 });
+  assert.deepEqual(columns(theader), { first: 0, last: 1, email: 4, title: 5, team: 6, manager: 7, vertical: -1, region: -1 });
   assert.equal(columns(['First', 'E-Mail', 'TEAM']).team, 2);
   assert.equal(columns(['First', 'E-Mail', 'Manager']).manager, 2);
   assert.equal(columns(['First', 'E-Mail', 'Title']).team, -1);
@@ -276,4 +277,35 @@ test('picker: shows title and team, filters by data-people-team, ignores the fil
   const none = run(list.map((p) => ({ ...p, team: '' })));
   assert.equal((await none.search('sa', 'Design')).length, 2); // no teams in the directory yet: filter ignored
   assert.equal(P.version, 1);
+});
+
+// ---- Vertical and sales region: optional "Vertical" and "Region" / "Sales Region" columns (Marketing Requests profiles).
+test('vertical and region: found by header, stored only when the columns exist, given out as "" until then', async () => {
+  const vheader = ['First', 'Last Name', 'City', 'State', 'Country', 'E-Mail', 'Title', 'Team', 'Vertical', 'Sales Region'];
+  assert.deepEqual(columns(vheader), { first: 0, last: 1, email: 5, title: 6, team: 7, manager: -1, vertical: 8, region: 9 });
+  assert.equal(columns(['First', 'E-Mail', 'REGION']).region, 2);
+  assert.equal(columns(['First', 'E-Mail', 'State', 'Country']).region, -1); // a location is never a region
+  const values = [vheader, ['Sam', 'Lee', 'Somewhere', 'CA', 'USA', 'sam@overyondr.com', 'Account Executive', 'Sales', ' Education ', 'West'], ['Pat', 'Kim', 'Elsewhere', 'NY', 'USA', 'pat@overyondr.com', 'Analyst', 'Finance', '', '']];
+  const { people } = parseRows(values);
+  const by = Object.fromEntries(people.map((p) => [p.first, p]));
+  assert.equal(by.Sam.vertical, 'Education');
+  assert.equal(by.Sam.region, 'West');
+  assert.equal(by.Pat.vertical, '');
+  assert.ok(!JSON.stringify(people).includes('Somewhere') && !JSON.stringify(people).includes('"CA"'));
+  // Without the columns, the stored record is exactly as before.
+  assert.deepEqual(Object.keys(parseRows([header, row('Sam', 'Lee', 'sam@overyondr.com')]).people[0]).sort(), ['email', 'first', 'last', 'name', 'title']);
+  // A vertical change counts as a change, and the API gives both fields.
+  const before = merge([], parseRows([vheader, values[1]]).people, 't0').people;
+  const moved = [...values[1]];
+  moved[8] = 'Commercial';
+  assert.equal(merge(before, parseRows([vheader, moved]).people, 't1').changed.length, 1);
+  const env = { DIRECTORY: kv() };
+  await env.DIRECTORY.put(KV_DATA, JSON.stringify({ updated: 't0', people: before }));
+  const [card] = await lookup(env, ['sam@overyondr.com']);
+  assert.equal(card.vertical, 'Education');
+  assert.equal(card.region, 'West');
+  const old = merge([], parseRows([header, row('Ana', 'Ruiz', 'ana@overyondr.com')]).people, 't0').people;
+  await env.DIRECTORY.put(KV_DATA, JSON.stringify({ updated: 't0', people: old }));
+  const [plain] = (await activePeople(env)).people;
+  assert.deepEqual([plain.vertical, plain.region], ['', '']);
 });
