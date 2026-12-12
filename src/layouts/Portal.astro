@@ -1,169 +1,116 @@
 ---
 // Shell for the overyondrdev.com Dev Portal pages (not part of the V1 site): the home page (/) and Website Review
 // (/website). section='website' adds the feedback buttons and a way back to all portals.
-// Follows the Yondr Brand Guidelines v1.0: Paper page, one Dark Green panel, the brand type Exposure + Milling
-// (handbook 13 "Brand type": /css/yondr-type.css is scripts/shared/yondr-type.css, copied in at build; the Worker serves
-// /fonts/* from R2 to signed-in people only). Wordmarks live in /brand (official files from the Brand Hub).
+// The UI kit's warm "A" look (owner's decision, 12 Dec 2026; handbook 13 "UI kit"): /css/yondr-ui.css and
+// /js/yondr-avatar.js are scripts/shared/ copied in at build. No sidebar: the Dev Portal is a launcher (two pages,
+// nothing to navigate), so a slim top bar with the signed-in person's Google photo (else initials) and Sign out.
+// Brand type: /css/yondr-type.css (scripts/shared/yondr-type.css; the Worker serves /fonts/* to signed-in people).
 interface Props { title: string; description?: string; section?: 'home' | 'website' }
 const { title, description = 'The Yondr Dev Portal: internal tools for the Yondr team.', section = 'home' } = Astro.props;
 const website = section === 'website';
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#FAFBF7" />
+    <meta name="theme-color" content="#FCFDF8" />
     <title>{title}</title>
     <link rel="icon" href="/brand/yondr-dark-green.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/205tf-milling-triplex1mm-98ffbd27.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/205tf-exposure-20-61ae5f52.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/css/yondr-type.css" />
+    <link rel="stylesheet" href="/css/yondr-ui.css" />
     <style is:global>
-      /* Yondr Brand Guidelines v1.0, section 1 (design tokens). */
-      :root {
-        --yondr-forest: #1C300B; --yondr-ink: #1E1E1E; --yondr-lichen: #DAFF6B;
-        --yondr-offwhite: #F4F9D1; --yondr-paper: #FAFBF7; --yondr-mist: #E7ECDF;
-        --yondr-stone: #D3D6C8; --yondr-sage: #9DAE7E; --yondr-moss: #4F6B35;
-        --yondr-forest-deep: #2A4216;
-        --yondr-font-display: var(--font-display); /* Exposure (yondr-type.css) */
-        --yondr-font-text: var(--font-text);       /* Milling */
-        --yondr-radius: 16px;
-        --ease: cubic-bezier(.2, .7, .2, 1);
-        /* Yondr UI (docs/handbook/13-design-system.md): one set for every portal. */
-        --yondr-danger: #A3311F; --yondr-danger-bg: #FBE4DF; --yondr-control-h: 40px;
-      }
-      *, *::before, *::after { box-sizing: border-box; }
-      html, body { margin: 0; }
-      body {
-        min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
-        background: var(--yondr-paper); color: var(--yondr-ink); font: 400 16px/1.5 var(--yondr-font-text);
-        -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
-      }
+      /* The Dev Portal on the UI kit's tokens (yondr-ui.css): warm page, soft type, white cards, the Mist band. */
+      :root { --pt-wrap: 1200px; }
+      .pt-wrap { width: 100%; max-width: var(--pt-wrap); margin: 0 auto; padding: 0 max(var(--y-gutter), var(--y-tab-room)) 0 var(--y-gutter); }
+      /* The Mist band spans the page; its content lines up with the page column (.pt-wrap inside it). */
+      .y-band { padding-left: 0; padding-right: 0; }
+      body.y-app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
       a { color: inherit; }
-      :focus-visible { outline: 3px solid var(--yondr-forest); outline-offset: 2px; border-radius: 6px; }
-      .dark :focus-visible { outline-color: var(--yondr-lichen); }
-      .wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-      /* Room for the feedback tab fixed to the right edge (handbook 13): page content and the footer keep that strip
-         clear; the header sits above the tab and needs nothing. --tab-room: 52 px, 40 px on phones (narrower tab). */
-      :root { --tab-room: 52px; }
-      @media (max-width: 480px) { :root { --tab-room: 40px; } }
-      main .wrap, .site-foot .wrap { padding-right: max(24px, calc(var(--tab-room) - max(0px, (100% - 1200px) / 2))); }
-      .skip { position: absolute; left: -9999px; top: 8px; background: var(--yondr-forest); color: var(--yondr-offwhite); padding: 8px 14px; border-radius: 8px; font: var(--weight-button) 15px/1.2 var(--font-button); z-index: 10; }
-      .skip:focus { left: 16px; }
-      .eyebrow { margin: 0 0 16px; font: var(--weight-eyebrow) 13px/1.4 var(--font-display); letter-spacing: var(--track-eyebrow); text-transform: uppercase; color: var(--yondr-moss); }
-      .dark .eyebrow { color: var(--yondr-lichen); }
+      html { scroll-padding-top: 80px; }
 
-      /* Top bar */
-      /* Sticky top bar (Yondr UI header: same height, hairline and controls in every portal); gains a soft shadow once the page scrolls. */
-      html { scroll-padding-top: 88px; }
-      .top { position: sticky; top: 0; z-index: 50; padding: 16px 0; background: var(--yondr-paper);
-             border-bottom: 1px solid var(--yondr-mist); transition: box-shadow .25s var(--ease); }
-      .top.scrolled { box-shadow: 0 6px 16px -14px rgb(28 48 11 / .35); }
-      .top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
-      /* The logo goes to the Dev Portal home (all portals); the label goes to this page's home. */
-      .brand { display: inline-flex; align-items: center; gap: 14px; }
-      .brand a { text-decoration: none; }
-      .brand img { width: 104px; height: auto; display: block; }
-      .brand-app { font: var(--weight-eyebrow) 13px/1.4 var(--font-display); letter-spacing: var(--track-eyebrow); text-transform: uppercase; color: var(--yondr-moss); padding-left: 14px; border-left: 1px solid var(--yondr-stone); white-space: nowrap; }
-      .brand-app:hover { color: var(--yondr-forest); text-decoration: underline; text-underline-offset: 4px; }
-      .who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 14px; color: var(--yondr-moss); min-width: 0; }
-      .who .signed { display: inline-flex; align-items: baseline; min-width: 0; max-width: 100%; white-space: nowrap; }
-      .who .label { flex-shrink: 0; }
-      /* inline-block so max-width applies: long addresses end in an ellipsis (full address in the title) */
-      .who .email { display: inline-block; vertical-align: bottom; margin-left: .25em; color: var(--yondr-ink); font-weight: 600; max-width: 26ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .who a, .who button { display: inline-flex; align-items: center; min-height: var(--yondr-control-h); font: var(--weight-button) 15px/1.2 var(--font-button); cursor: pointer; background: transparent; color: var(--yondr-forest); text-decoration: none; border: 1.5px solid var(--yondr-stone); padding: 0 14px; border-radius: 999px; transition: border-color .2s, background .2s; white-space: nowrap; }
-      .who a:hover, .who button:hover { border-color: var(--yondr-forest); background: var(--yondr-mist); }
-      .who .back { display: inline-flex; align-items: center; gap: 6px; }
-      .who .give { display: inline-flex; align-items: center; gap: 8px; background: var(--yondr-forest); border-color: var(--yondr-forest); color: var(--yondr-offwhite); }
-      .who .give:hover { background: var(--yondr-forest-deep); border-color: var(--yondr-forest-deep); }
-      .who[data-anon] .signed { display: none; }
-      .who a[hidden] { display: none; }
+      /* Top bar: logo (all portals) and the page's label; on the right the page's actions, you and Sign out. */
+      .pt-top { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--y-bg) 94%, transparent); backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--y-hair); }
+      .pt-top .pt-wrap { display: flex; align-items: center; gap: 12px 16px; min-height: 64px; }
+      .pt-brand { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
+      .pt-brand .y-sb-logo img { width: 84px; }
+      .pt-brand .y-sb-tool { padding-left: 12px; }
+      .pt-who { margin-left: auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .pt-who[data-anon] .pt-me { display: none; }
+      .pt-me { display: inline-flex; align-items: center; gap: 10px; min-width: 0; padding-right: 4px; }
+      .pt-me .pt-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 22ch; color: var(--y-head); }
+      .pt-who a[hidden] { display: none; }
 
-      main { flex: 1; padding: 8px 0 48px; }
+      main { flex: 1; padding-bottom: 48px; }
+      .pt-foot { padding: 20px 0 28px; border-top: 1px solid var(--y-hair); color: var(--y-sub); font-size: 13.5px; }
+      .pt-foot .pt-wrap { display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: space-between; align-items: center; }
+      .pt-foot nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+      .pt-foot a { color: var(--y-head); text-decoration: none; }
+      .pt-foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-      .site-foot { padding: 0 0 32px; color: var(--yondr-moss); font-size: 14px; }
-      .site-foot .rule { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; align-items: center; border-top: 2px solid var(--yondr-stone); padding-top: 24px; }
-      .tagline { font: var(--weight-h1) 22px/1 var(--font-display); letter-spacing: var(--track-h1); color: var(--yondr-forest); margin: 0; }
-      .site-foot small { font-size: 14px; }
-      .site-foot nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
-      .site-foot a { text-decoration: none; color: var(--yondr-forest); font-weight: var(--weight-strong); }
-      .site-foot a svg { vertical-align: -2px; margin-left: 2px; }
-      .site-foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
-
-      /* Motion (guidelines §6): fade and rise, 0.7 s, staggered 0.1 s; nothing loops. */
-      @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-      .rise { animation: rise .7s var(--ease) both; animation-delay: calc(var(--i, 0) * .1s); }
+      /* Motion: fade and rise, staggered; nothing loops; off with reduced motion (the kit turns its own off). */
+      @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+      .rise { animation: rise .6s var(--y-ease) both; animation-delay: calc(var(--i, 0) * .06s); }
+      @media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
 
       @media (max-width: 640px) {
-        .top { padding: 8px 0; }
-        html { scroll-padding-top: 68px; }
-        .brand { gap: 10px; }
-        .brand-app { font-size: 12px; padding-left: 10px; }
-        .brand-app[data-hide-sm] { display: none; } /* Website review: its four top-bar buttons need the room */
-        .who .signed { display: none; }
-        .who a, .who button { padding: 0 12px; font-size: 13px; }
-        /* One compact row on phones so the sticky bar stays short: icon-only Back and Feedback, no tour button. */
-        .top .wrap { flex-wrap: nowrap; }
-        .brand img { width: 88px; }
-        .who { flex-wrap: nowrap; gap: 6px; }
-        .who .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-        .who .back, .who .give { padding: 0 10px; }
-        .who .tour { display: none; }
+        .pt-me .pt-name, .pt-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        .pt-who .tour { display: none; }
+        .pt-brand .y-sb-tool[data-hide-sm] { display: none; }
+        .pt-top .pt-wrap { min-height: 56px; }
       }
-      /* When the top bar wraps (tablet widths), give "Signed in as" its own line so no button is left alone on a row. */
-      @media (min-width: 641px) and (max-width: 1100px) { .who .signed { flex-basis: 100%; } }
-      /* Touch screens: roomier footer links (top-bar pills are already 40px). */
-      @media (pointer: coarse) {
-        .site-foot a { display: inline-flex; align-items: center; min-height: 44px; }
-      }
-      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+      @media (max-width: 420px) { .pt-brand .y-sb-tool { display: none; } }
+      @media (pointer: coarse) { .pt-foot a { display: inline-flex; align-items: center; min-height: 44px; } }
     </style>
     <slot name="head" />
   </head>
-  <body>
-    <a class="skip" href="#main">Skip to content</a>
-    <header class="top">
-      <div class="wrap">
-        <div class="brand">
-          <a class="brand-logo" href="https://overyondrdev.com/" aria-label="Yondr Dev Portal — all portals"><img src="/brand/yondr-dark-green.svg" alt="" width="104" height="25" /></a>
-          <a class="brand-app" href={website ? '/website' : '/'} data-hide-sm={website ? '' : undefined}>{website ? 'Website review' : 'Dev Portal'}</a>
+  <body class="y-app">
+    <a class="y-skip" href="#main">Skip to content</a>
+    <header class="pt-top">
+      <div class="pt-wrap">
+        <div class="pt-brand">
+          <a class="y-sb-logo" href="https://overyondrdev.com/" aria-label="Yondr Dev Portal — all portals"><img class="y-light-only" src="/brand/yondr-dark-green.svg" alt="" width="84" height="20" /></a>
+          <a class="y-sb-tool" href={website ? '/website' : '/'} data-hide-sm={website ? '' : undefined}>{website ? 'Website review' : 'Dev Portal'}</a>
         </div>
-        <div class="who" data-who data-anon>
-          <span class="signed"><span class="label">Signed in as</span><span class="email" data-user-email></span></span>
-          {website && <a href="https://overyondrdev.com/" class="back" aria-label="All portals"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">All portals</span></a>}
-          {website && <button type="button" class="tour" data-yfb-tour>Take the tour</button>}
-          {website && <button type="button" class="give" data-yfb-open aria-label="Give feedback">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke-width="2.6"/></svg>
-            <span class="lbl">Give feedback</span>
+        <div class="pt-who" data-who data-anon>
+          {website && <a href="https://overyondrdev.com/" class="y-btn y-btn--sm y-btn--quiet back" aria-label="All portals"><svg class="y-i y-i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span class="pt-lbl">All portals</span></a>}
+          {website && <button type="button" class="y-btn y-btn--sm y-btn--quiet tour" data-yfb-tour>Tour</button>}
+          {website && <button type="button" class="y-btn y-btn--sm y-btn--primary give" data-yfb-open aria-label="Give feedback">
+            <svg class="y-i y-i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>
+            <span class="pt-lbl">Give feedback</span>
           </button>}
-          {website && <a href="https://feedback.overyondrdev.com/admin" data-admin-link hidden>Feedback dashboard</a>}
-          <a href="https://auth.overyondrdev.com/logout?return=https%3A%2F%2Foveryondrdev.com%2F">Sign out</a>
+          {website && <a class="y-btn y-btn--sm y-btn--quiet" href="https://feedback.overyondrdev.com/admin" data-admin-link hidden>Feedback dashboard</a>}
+          <span class="pt-me"><span class="y-av y-av--md" data-y-av="" data-pt-av aria-hidden="true"></span><span class="pt-name" data-pt-name></span><span class="y-vh">Signed in as </span><span class="y-vh" data-user-email></span></span>
+          <a class="y-btn y-btn--sm" href="https://auth.overyondrdev.com/logout?return=https%3A%2F%2Foveryondrdev.com%2F">Sign out</a>
         </div>
       </div>
     </header>
-    <main id="main"><div class="wrap"><slot /></div></main>
-    <footer class="site-foot">
-      <div class="wrap"><div class="rule">
-        <p class="tagline">Be Here Now</p>
-        <small>© Yondr, Inc. {new Date().getFullYear()} · For the Yondr team. Please don't share links outside Yondr.</small>
+    <main id="main"><slot /></main>
+    <footer class="pt-foot">
+      <div class="pt-wrap">
+        <small>© Yondr, Inc. {new Date().getFullYear()} · For the Yondr team</small>
         <nav aria-label="Footer">
-          <a href="https://www.overyondr.com/" rel="noopener">Live site<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a href="https://www.overyondr.com/" rel="noopener">Live site ↗</a>
           <a href="mailto:marketing@overyondr.com">Need access? marketing@overyondr.com</a>
         </nav>
-      </div></div>
+      </div>
     </footer>
+    <script src="/js/yondr-avatar.js" defer></script>
     <script is:inline>
-      // Sticky top bar: mark it once the page has scrolled (hairline + tighter padding).
-      (function () {
-        var top = document.querySelector('.top');
-        var on = function () { top.classList.toggle('scrolled', window.scrollY > 8); };
-        on(); window.addEventListener('scroll', on, { passive: true });
-      })();
-      // Full address on hover when a long email is cut off with an ellipsis.
-      document.querySelectorAll('[data-user-email]').forEach(function (el) { if (el.textContent) el.title = el.textContent; });
+      // You in the top bar: your Google photo (else initials) and your name, from the address the Worker fills in.
+      document.addEventListener('DOMContentLoaded', function () {
+        var email = ((document.querySelector('[data-user-email]') || {}).textContent || '').trim().toLowerCase();
+        var name = email.split('@')[0].split(/[._-]+/).filter(Boolean).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ');
+        document.querySelectorAll('[data-pt-name]').forEach(function (el) { el.textContent = name; el.title = email; });
+        document.querySelectorAll('[data-pt-av]').forEach(function (el) { el.setAttribute('data-y-av', email); el.setAttribute('data-y-name', name); });
+        window.dispatchEvent(new CustomEvent('yondr:me', { detail: { email: email, name: name } }));
+        if (window.YondrAvatar && email) { window.YondrAvatar.paint(document); window.YondrAvatar.load().catch(function () {}); }
+      });
       // Show the feedback dashboard link to admins (the feedback tool says who is one).
       fetch('https://feedback.overyondrdev.com/api/me', { credentials: 'include' })
         .then(function (r) { return r.ok ? r.json() : null; })

@@ -420,11 +420,11 @@ Bottom centre, fixed, max 480–520 px wide, forest background, off-white text, 
 
 | Tool (repository) | Stylesheet | Buttons | Inputs / filters | Header shell |
 | --- | --- | --- | --- | --- |
-| Dev Portal (overyondr-website-v1) | `src/layouts/Portal.astro`, `src/pages/portal*.astro` | `.who a/button`, `.cta` | (none) | Top bar |
+| Dev Portal (overyondr-website-v1) | `/css/yondr-ui.css` (UI kit) + `src/layouts/Portal.astro`, `src/pages/portal*.astro` | `.y-btn` (`--primary` Give feedback, `--quiet`, `--sm`) | (none) | UI kit look, **no sidebar** (a launcher): slim top bar with your avatar, Mist band, portal cards |
 | Marketing Requests (marketing-request-portal) | `public/css/base.css`, `work.css` | `.btn` `.primary` `.lime` `.danger` `.sm` `.lg` | `.input` `.select`, `.filters`, `.filter-search` | Side nav + top bar |
-| Ad Campaigns (digital-ads-portal) | `public/app.css` | `.btn` `.forest` `.lime` `.line` `.sm` | `.input`, `.toolbar`, `.chip`, `.tb-search` | Top bar |
+| Ad Campaigns (digital-ads-portal) | `public/yondr-ui.css` (UI kit) + `public/app.css` | `.btn` `.forest` `.lime` `.line` `.sm` (kit look) | `.input`, `.toolbar`, `.chip`, `.tb-search` | UI kit sidebar (rollout PR open) |
 | Asset Library (asset-library) | `public/yondr-type.css` (shared, brand type) + `public/app.css` | `.btn` `.primary` `.lichen` `.danger` `.sm` | `.input`, `.toolbar`, `.chip`, `.search-in` | Top bar |
 | Christmas cards (christmass-cards) | `public/app.css` | `.btn` `.btn-primary` `.btn-lichen` `.btn-danger` `.btn-sm` | `.field`, `.filters`, `.f-search`, `.chip` | Top bar |
 | Yondr Tasks (tasks-portal) | `public/app.css` | `.btn` `.primary` `.lichen` `.danger` `.sm` | `.input`, `.filterbar`, `.chip`, `.search-pill` | Side nav (drawer on phones) |
-| Feedback (yondr-feedback) | `public/admin.css`; widget CSS inside `public/widget.js` (Shadow DOM, self-contained) | `.btn` `.primary` `.lichen` `.danger` | `.input`, `.toolbar`, `.controls` | Side nav |
-| Yondr Ops (yondr-ops) | `public/app.css` | `.btn` `.primary` `.lichen` `.danger` | `.input`, `.filters` | Side nav |
+| Feedback (yondr-feedback) | `public/yondr-ui.css` (UI kit) + `public/admin.css`; widget CSS inside `public/widget.js` (Shadow DOM, self-contained, unchanged) | `.btn` `.primary` `.lichen` `.danger` (kit look) | `.input`, `.toolbar`, `.controls` | UI kit sidebar (rollout PR open) |
+| Yondr Ops (yondr-ops) | `public/yondr-ui.css` (UI kit) + `public/app.css` | `.btn` `.primary` `.lichen` `.danger` (kit look) | `.input`, `.filters` | UI kit sidebar; staff `/status` a plain page, no sidebar (rollout PR open) |

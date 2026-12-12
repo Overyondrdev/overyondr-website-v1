@@ -87,7 +87,8 @@ async function quietFeedback(page) {
 
 // The portal's panels and cards (tiles, previews) keep the tab's strip clear too, not only their text: a tab laid
 // over a card's edge or a preview image looks broken (handbook 13 "Leave room for the feedback tab").
-const PANELS = '.hello, .tile, .soon li, .statement, .cards > .card, .site-foot .rule';
+// The Mist band (.y-band) is full width by design: its content keeps the strip clear (the kit's --y-tab-room).
+const PANELS = '.tile, .soon li, .cards > .card, .pt-foot nav';
 async function panelsUnderTab(page) {
   return page.evaluate((sel) => {
     const vw = document.documentElement.clientWidth;
