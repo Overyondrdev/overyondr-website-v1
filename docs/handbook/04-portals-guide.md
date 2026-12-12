@@ -55,6 +55,13 @@ Adding a portal: [Runbooks](09-runbooks.md#add-a-new-site-or-portal).
 - **Your details**: on first visit you confirm your department, vertical, region and manager once; your Google profile
   photo shows as your avatar (initials when there is none).
 - **Approvals**: your manager is the default approver. Pick someone else from the directory if needed.
+- **Approver by vertical** (live 12 Dec 2026, marketing-request-portal#30): **People & routing → Process → Approver by
+  vertical** names one approver per vertical (directory picker; admins and owners; audited). Commercial and Entertainment
+  requests go to their vertical's approver instead of the requester's manager; Education and the other verticals keep
+  manager approval (the org-chart reporting lines). A request's vertical is the one its brief's audiences point to
+  (e.g. Workplaces or Hospitality → Commercial, Productions → Entertainment), otherwise the requester's own vertical. The
+  vertical approver's own requests go to their manager (or an owner). Final review still follows the approval. The
+  **Operations contact for media releases** (People & routing → Media release forms) is set too.
 - **Follow** a request (or add followers) to get updates. Marketing works from the **Work queue** board, list or
   calendar.
 - Admins manage people and routing in **People & routing**. Picking a person from the directory fills in their name
