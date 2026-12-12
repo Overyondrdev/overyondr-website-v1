@@ -44,7 +44,7 @@ if (!existsSync('dist/portal.html')) {
 }
 
 // The portal routes (src/worker/index.js) and their built pages.
-const PORTAL_PAGES = { '/': 'portal.html', '/website': 'portal-website.html', '/autofix-test': 'portal-autofix-test.html' };
+const PORTAL_PAGES = { '/': 'portal.html', '/website': 'portal-website.html', '/autofix-test': 'portal-autofix-test.html', '/design': 'portal-design.html' };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.json': 'application/json' };
 // The brand type: the Worker serves /fonts/* from R2 to signed-in people. Locally, point YONDR_FONTS_DIR at a folder
@@ -57,7 +57,7 @@ function portalResponse(path) {
   if (!file.startsWith('dist') || !existsSync(file)) return { status: 404, body: 'not found' };
   let body = readFileSync(file);
   if (PORTAL_PAGES[path]) { // as withWidget: no website toolbar on the home page
-    const toolbar = path === '/' ? '' : ' data-toolbar="website"';
+    const toolbar = path === '/' || path === '/design' ? '' : ' data-toolbar="website"';
     body = body.toString().replace('</body>', `<script src="${FEEDBACK}/widget.js" data-project="portal"${toolbar} defer></script></body>`);
   }
   return { status: 200, contentType: TYPES[extname(file)] || 'application/octet-stream', body };

@@ -120,3 +120,31 @@ test('sign-in records the photo in the background; the session is exactly as bef
     globalThis.fetch = real;
   }
 }));
+
+// UI kit avatars (handbook 13 "UI kit", 12 Dec 2026): every portal asks for photos from its own origin, so the photos
+// API must answer every *.overyondrdev.com portal (and staging twin) with credentialed CORS, read-only, and nobody else.
+test('/api/people/photos: credentialed CORS for every portal origin, none for anyone else; GET only, signed in only', async () => {
+  const worker = (await import('../src/index.js')).default;
+  const priv = await ecKeys();
+  const env = { SITE_DOMAIN: 'overyondrdev.com', SESSION_PRIVATE_JWK: JSON.stringify(priv), DIRECTORY: kv({ [KV_PHOTOS]: { 'sam@overyondr.com': { url: PHOTO, at: 't' } }, 'directory:meta': { last_attempt: new Date().toISOString() } }) };
+  const tok = await signES256({ typ: 'session', iss: 'https://auth.overyondrdev.com', aud: 'overyondrdev.com', email: 'pat@overyondr.com', iat: now(), exp: now() + 3600 }, priv);
+  const get = (origin, extra = {}) => worker.fetch(new Request('https://auth.overyondrdev.com/api/people/photos', { ...extra, headers: { origin, cookie: `yondr_session=${tok}`, ...(extra.headers || {}) } }), env, { waitUntil() {} });
+  const portals = ['https://overyondrdev.com', 'https://www.overyondrdev.com', 'https://requests.overyondrdev.com', 'https://tasks.overyondrdev.com', 'https://assets.overyondrdev.com',
+    'https://ads.overyondrdev.com', 'https://feedback.overyondrdev.com', 'https://ops.overyondrdev.com', 'https://staging-requests.overyondrdev.com', 'https://staging-assets.overyondrdev.com'];
+  for (const origin of portals) {
+    const r = await get(origin);
+    assert.equal(r.status, 200, origin);
+    assert.equal(r.headers.get('access-control-allow-origin'), origin, origin);
+    assert.equal(r.headers.get('access-control-allow-credentials'), 'true', origin);
+    assert.equal(r.headers.get('access-control-allow-methods'), 'GET', `${origin}: read-only`);
+    assert.match(r.headers.get('vary') || '', /Origin/, origin);
+    const pre = await worker.fetch(new Request('https://auth.overyondrdev.com/api/people/photos', { method: 'OPTIONS', headers: { origin, 'access-control-request-method': 'GET' } }), env, { waitUntil() {} });
+    assert.equal(pre.status, 204, `${origin}: preflight`);
+    assert.equal(pre.headers.get('access-control-allow-origin'), origin);
+  }
+  for (const origin of ['https://evil.example', 'https://overyondrdev.com.evil.example', 'http://requests.overyondrdev.com', 'https://evil-overyondrdev.com', 'null']) {
+    const r = await get(origin);
+    assert.equal(r.headers.get('access-control-allow-origin'), null, `${origin} gets no CORS`);
+    assert.equal(r.headers.get('access-control-allow-credentials'), null, origin);
+  }
+});

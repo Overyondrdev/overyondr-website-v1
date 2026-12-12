@@ -1,5 +1,6 @@
 // Routes requests by hostname; all content is static assets in dist/.
-//   overyondrdev.com, www.  -> the Dev Portal: home (/) with every portal, and Website Review (/website, V1 / V2 / V3)
+//   overyondrdev.com, www.  -> the Dev Portal: home (/) with every portal, Website Review (/website, V1 / V2 / V3) and
+//                              the UI kit (/design)
 //   v2.overyondrdev.com     -> NOT here: V2 is its own Worker (repo Overyondrdev/overyondr-website-v2)
 //   anything else (v1.overyondrdev.com, and overyondr.com after cutover) -> the V1 site
 import site from '../v1/site.json';
@@ -83,14 +84,15 @@ function queryRoute(url) {
 // Feedback widget (with the website preview toolbar and tour): injected into every HTML page on the dev domains only
 // (never on overyondr.com).
 const DEV_HOST = /(^|\.)overyondrdev\.com$|^(127\.0\.0\.1|localhost)$/;
-// The Dev Portal home is not a website page, so it gets the widget without the website toolbar and tour.
+// The Dev Portal home and the UI kit page (/design) are not website pages, so they get the widget without the website
+// toolbar and tour.
 function withWidget(res, url) {
   const host = url.hostname;
   const type = res.headers.get('content-type') || '';
   if (!DEV_HOST.test(host) || !type.includes('text/html')) return res;
   const portal = PORTAL_HOSTS.has(host);
   const project = portal ? 'portal' : 'v1';
-  const toolbar = portal && url.pathname === '/' ? '' : ' data-toolbar="website"';
+  const toolbar = portal && (url.pathname === '/' || url.pathname === '/design') ? '' : ' data-toolbar="website"';
   const tag = `<script src="${FEEDBACK}/widget.js" data-project="${project}"${toolbar} defer></script>`;
   return new HTMLRewriter()
     .on('body', { element(el) { el.append(tag, { html: true }); } })
@@ -108,6 +110,7 @@ async function route(request, env) {
     if (url.pathname === '/website') return portalPage(env, request, '/portal-website');
     if (url.pathname === '/website/') return Response.redirect(new URL('/website', url), 301);
     if (url.pathname === '/autofix-test') return portalPage(env, request, '/portal-autofix-test'); // auto-fix test page (Dev Portal only)
+    if (url.pathname === '/design') return portalPage(env, request, '/portal-design'); // the UI kit, every component (handbook 13)
     if (url.pathname === '/admin' || url.pathname === '/admin/') return Response.redirect(FEEDBACK + '/admin', 301);
     if (SHARED_ASSET.test(url.pathname)) return env.ASSETS.fetch(request);
     return Response.redirect(new URL('/', url), 302);
@@ -157,7 +160,7 @@ const CSP_REPORT_ONLY = [
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https://feedback.overyondrdev.com https://*.elfsightcdn.com",
   "media-src 'self' blob: https:",
-  "connect-src 'self' https://feedback.overyondrdev.com https://*.hsforms.com https://*.hsforms.net https://*.hubspot.com " +
+  "connect-src 'self' https://auth.overyondrdev.com https://feedback.overyondrdev.com https://*.hsforms.com https://*.hsforms.net https://*.hubspot.com " +
     'https://*.hubapi.com https://*.hscollectedforms.net https://*.elfsight.com https://*.elfsightcdn.com',
   'frame-src https://player.vimeo.com https://www.youtube.com https://www.youtube-nocookie.com https://*.hsforms.net ' +
     'https://*.hsforms.com https://*.hubspot.com https://*.elfsight.com https://*.myshopify.com',

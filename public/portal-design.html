@@ -1,0 +1,186 @@
+<!doctype html>
+<!-- The Yondr UI kit, every component in light and dark: https://overyondrdev.com/design (Dev Portal host, behind the
+     Yondr sign-in; src/worker/index.js). The kit itself is scripts/shared/yondr-ui.css, yondr-shell.js and
+     yondr-avatar.js, copied into dist/ by the build (handbook 13 "UI kit"). Fictional people only. No inline styles or
+     scripts: the page's behaviour is /js/design-demo.js. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="The Yondr UI kit: the shared look of every portal, in light and dark.">
+    <title>UI kit · Yondr Dev Portal</title>
+    <link rel="icon" href="/brand/yondr-dark-green.svg" type="image/svg+xml">
+    <link rel="preload" href="/fonts/205tf-milling-triplex1mm-98ffbd27.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/205tf-exposure-20-61ae5f52.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/yondr-type.css">
+    <link rel="stylesheet" href="/css/yondr-ui.css">
+    <link rel="stylesheet" href="/css/design-demo.css">
+    <script src="/js/yondr-avatar.js" defer></script>
+    <script src="/js/yondr-shell.js" defer></script>
+    <script src="/js/design-demo.js" defer></script>
+  </head>
+  <body class="y-app">
+    <a class="y-skip" href="#main">Skip to content</a>
+    <span data-user-email hidden></span>
+    <div class="y-shell">
+      <aside class="y-sb" id="y-sidebar" aria-label="Main"></aside>
+      <div class="y-main">
+        <main id="main" tabindex="-1">
+          <section class="y-band">
+            <div class="y-band-in y-band-row">
+              <div class="y-grow">
+                <p class="y-eyebrow">Yondr UI kit</p>
+                <h1 class="y-h1">One look for every portal</h1>
+              </div>
+              <div class="y-seg" role="group" aria-label="Theme">
+                <button type="button" data-theme-set="system" aria-pressed="true">System</button>
+                <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+                <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+              </div>
+            </div>
+          </section>
+
+          <div class="y-page demo">
+            <section aria-labelledby="h-type" class="demo-sec">
+              <h2 class="y-h2" id="h-type">Type</h2>
+              <div class="y-card y-card--pad y-stack-v">
+                <p class="y-eyebrow">Eyebrow · Milling, spaced</p>
+                <p class="y-h1">Exposure [-20] for H1</p>
+                <p class="y-h2">Section title, Milling regular</p>
+                <p class="y-h3">Card title</p>
+                <p>Body text in Milling 1 mm. <span class="y-muted">Secondary text.</span> <span class="y-small y-muted">Small.</span> <kbd class="y-kbd">[</kbd></p>
+              </div>
+            </section>
+
+            <section aria-labelledby="h-btn" class="demo-sec">
+              <h2 class="y-h2" id="h-btn">Buttons</h2>
+              <div class="y-row">
+                <button type="button" class="y-btn y-btn--primary" data-y-shell-icon="plus">New request</button>
+                <button type="button" class="y-btn">Secondary</button>
+                <button type="button" class="y-btn y-btn--quiet">Quiet</button>
+                <button type="button" class="y-btn y-btn--danger">Delete</button>
+                <button type="button" class="y-btn y-btn--sm">Small</button>
+                <button type="button" class="y-btn y-btn--icon" aria-label="Filter" data-y-shell-icon="filter"></button>
+                <button type="button" class="y-btn" disabled>Disabled</button>
+              </div>
+            </section>
+
+            <section aria-labelledby="h-chip" class="demo-sec">
+              <h2 class="y-h2" id="h-chip">Status chips</h2>
+              <div class="y-row">
+                <span class="y-chip y-chip--lichen"><span class="y-chip-dot"></span>In progress</span>
+                <span class="y-chip y-chip--sage"><span class="y-chip-dot"></span>In review</span>
+                <span class="y-chip y-chip--stone"><span class="y-chip-dot"></span>Queued</span>
+                <span class="y-chip y-chip--warn"><span class="y-chip-dot"></span>Waiting on you</span>
+                <span class="y-chip y-chip--bad">Late</span>
+                <span class="y-chip y-chip--ok">Approved</span>
+                <span class="y-chip y-chip--live">Live</span>
+                <span class="y-chip y-chip--moss">Moss</span>
+                <span class="y-chip y-chip--line">Draft</span>
+                <span class="y-count">4</span>
+              </div>
+            </section>
+
+            <section aria-labelledby="h-tabs" class="demo-sec">
+              <h2 class="y-h2" id="h-tabs">Tabs and segmented control</h2>
+              <div class="y-tabs" role="tablist" aria-label="Example tabs">
+                <button type="button" class="y-tab" role="tab" aria-selected="true" aria-controls="tp" id="t1">Brief</button>
+                <button type="button" class="y-tab" role="tab" aria-selected="false" aria-controls="tp" id="t2" tabindex="-1">Files <span class="y-count">3</span></button>
+                <button type="button" class="y-tab" role="tab" aria-selected="false" aria-controls="tp" id="t3" tabindex="-1">Activity</button>
+              </div>
+              <p class="y-muted demo-tp" id="tp" role="tabpanel" aria-labelledby="t1">Arrow keys move between tabs.</p>
+              <div class="y-seg" role="group" aria-label="View">
+                <button type="button" aria-pressed="true">Board</button>
+                <button type="button" aria-pressed="false">List</button>
+                <button type="button" aria-pressed="false">Calendar</button>
+              </div>
+            </section>
+
+            <section aria-labelledby="h-card" class="demo-sec">
+              <h2 class="y-h2" id="h-card">Cards, colours and avatars</h2>
+              <div class="y-card y-rows demo-list">
+                <a class="demo-row y-edge" data-c="lichen" href="#main">
+                  <span><span class="demo-t">Open house one-pager</span><span class="y-small y-muted">Graphic design</span></span>
+                  <span class="y-chip y-chip--lichen"><span class="y-chip-dot"></span>In progress</span>
+                  <span class="y-av-stack" data-people="dana.price@example.com:Dana Price,morgan.lee@example.com:Morgan Lee"></span>
+                  <span class="y-small y-muted">Jan 8</span>
+                </a>
+                <a class="demo-row y-edge" data-c="sage" href="#main">
+                  <span><span class="demo-t">Testimonial video</span><span class="y-small y-muted">Video</span></span>
+                  <span class="y-chip y-chip--warn"><span class="y-chip-dot"></span>Waiting on you</span>
+                  <span class="y-av-stack" data-people="robin.cole@example.com:Robin Cole"></span>
+                  <span class="y-small y-muted">Jan 15</span>
+                </a>
+                <a class="demo-row y-edge" data-c="forest" href="#main">
+                  <span><span class="demo-t">Booth backdrop</span><span class="y-small y-muted">Event or booth</span></span>
+                  <span class="y-chip y-chip--sage"><span class="y-chip-dot"></span>Ready for review</span>
+                  <span class="y-av-stack" data-people="casey_north@example.com,alex@example.com"></span>
+                  <span class="y-small y-muted">Feb 2</span>
+                </a>
+              </div>
+              <div class="y-row demo-gap">
+                <span class="y-sq" data-c="moss"></span><span class="y-small">Moss</span>
+                <span class="y-sq" data-c="sage"></span><span class="y-small">Sage</span>
+                <span class="y-sq" data-c="lichen"></span><span class="y-small">Lichen</span>
+                <span class="y-sq" data-c="forest"></span><span class="y-small">Dark Green</span>
+                <span class="y-sq" data-c="stone"></span><span class="y-small">Stone</span>
+                <span class="y-tile-ic" data-c="lichen" data-y-shell-icon="pen"></span>
+                <span class="y-tile-ic" data-c="moss" data-y-shell-icon="chat"></span>
+                <span class="y-tile-ic" data-c="forest" data-y-shell-icon="cal"></span>
+              </div>
+              <div class="y-row demo-gap" id="avatars">
+                <span class="y-av y-av--xs" data-y-av="sam.rivers@example.com" role="img" aria-label="Sam Rivers"></span>
+                <span class="y-av y-av--sm" data-y-av="sam.rivers@example.com" role="img" aria-label="Sam Rivers"></span>
+                <span class="y-av y-av--md" data-y-av="sam.rivers@example.com" role="img" aria-label="Sam Rivers"></span>
+                <span class="y-av y-av--lg" data-y-av="sam.rivers@example.com" role="img" aria-label="Sam Rivers"></span>
+                <span class="y-person"><span class="y-av y-av--md" data-y-av="you" data-me aria-hidden="true"></span><span>You (your Google photo when you have one)</span></span>
+              </div>
+            </section>
+
+            <section aria-labelledby="h-input" class="demo-sec">
+              <h2 class="y-h2" id="h-input">Search and fields</h2>
+              <label class="y-search y-search--lg demo-search"><span class="y-vh">Search</span><span data-y-shell-icon="search"></span><input type="search" placeholder="Describe it, e.g. “flyer for an open house”"><kbd class="y-kbd">/</kbd></label>
+              <label class="y-label" for="f1">Title</label>
+              <input class="y-input" id="f1" placeholder="Give it a short name">
+            </section>
+
+            <section aria-labelledby="h-tip" class="demo-sec">
+              <h2 class="y-h2" id="h-tip">Tooltip, tour and side panel</h2>
+              <div class="y-row demo-tips">
+                <span class="y-tip">Inbox · 3 new</span>
+                <div class="y-tour" data-arrow="left" role="dialog" aria-labelledby="tour-t">
+                  <p class="y-tour-title" id="tour-t">Your requests</p>
+                  <p>Everything you asked for, newest first.</p>
+                  <div class="y-tour-foot"><span class="y-tour-step">2 of 5</span><button type="button" class="y-btn">Back</button><button type="button" class="y-btn y-btn--primary">Next</button></div>
+                </div>
+                <button type="button" class="y-btn y-has-tip" data-y-tip="Opens a side panel" id="open-panel">Open side panel</button>
+              </div>
+            </section>
+
+            <section aria-labelledby="h-empty" class="demo-sec">
+              <h2 class="y-h2" id="h-empty">Empty state</h2>
+              <div class="y-empty">
+                <span class="y-tile-ic y-tile-ic--lg" data-c="lichen" data-y-shell-icon="inbox"></span>
+                <p class="y-h2">Nothing here yet</p>
+                <p>New requests show up here.</p>
+                <button type="button" class="y-btn y-btn--primary">New request</button>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div class="y-scrim" id="panel-scrim" hidden></div>
+    <aside class="y-panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-t" hidden>
+      <div class="y-panel-head"><span class="y-grow"><span class="y-eyebrow">Task</span><span class="y-h2 demo-block" id="panel-t">Design the creative</span></span>
+        <button type="button" class="y-btn y-btn--icon y-btn--sm" id="close-panel" aria-label="Close" data-y-shell-icon="x"></button></div>
+      <div class="y-panel-body y-stack-v">
+        <div class="y-row"><span class="y-chip y-chip--bad">Urgent</span><span class="y-chip y-chip--lichen"><span class="y-chip-dot"></span>Create</span></div>
+        <p class="y-muted">A side panel slides over the page; Escape closes it.</p>
+      </div>
+      <div class="y-panel-foot"><button type="button" class="y-btn" id="cancel-panel">Cancel</button><button type="button" class="y-btn y-btn--primary">Save</button></div>
+    </aside>
+  </body>
+</html>

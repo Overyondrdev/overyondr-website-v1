@@ -14,15 +14,22 @@ the same pull request (in this repository), then use it.
 
 ## How it is shared
 
-- **Each tool keeps its own CSS.** There is no shared stylesheet loaded at runtime: the apps are bundled into their
-  Workers and locked down by Content Security Policies, and one tool must never break another. Instead, every tool
-  uses **the same values and the same class behaviour**, written out below.
-- Each tool's stylesheet has a comment `Yondr UI (… 13-design-system.md)` next to its tokens. Class names differ
+- **The UI kit** (owner's decision, 12 Dec 2026: the warm "A" look and the collapsible sidebar across the portals,
+  except Christmas Cards and the Brand Schedule; [10](10-decisions-log.md)): three files, canonical in this repository
+  (`scripts/shared/yondr-ui.css`, `yondr-shell.js`, `yondr-avatar.js`), copied **unchanged** into each portal and
+  compared byte for byte in its CI, like `yondr-type.css`. See [UI kit](#ui-kit-the-warm-a-look-the-sidebar-and-avatars).
+  Everything in it is prefixed (`--y-*`, `.y-*`), so a portal moves over screen by screen without clashes.
+- Until a portal has moved over, **it keeps its own CSS** with the same values and class behaviour as written out
+  below. Each tool's stylesheet has a comment `Yondr UI (… 13-design-system.md)` next to its tokens. Class names differ
   between repositories (table at the end); the look and behaviour don't.
-- Keep each tool's identity: its own name in the header label, its own hero, its own content. Headers, buttons,
-  inputs, filters, tabs, dialogs, toasts and focus rings match.
+- Keep each tool's identity: its own name in the sidebar's tool label, its own header band, its own content. Sidebar,
+  buttons, inputs, filters, tabs, dialogs, toasts and focus rings match.
 
 ## Tokens
+
+The values below are the shared base. **Portals on the UI kit use its warm A tokens** (page `#FCFDF8`, ink `#3B3F36`,
+secondary `#62675A`, card hairline `#E1E6D5`, …; [UI kit](#ui-kit-the-warm-a-look-the-sidebar-and-avatars)), which
+replace these where they differ.
 
 | Token | Value | Use |
 | --- | --- | --- |
@@ -138,6 +145,160 @@ The canonical files are **overyondr-website-v1 `scripts/shared/yondr-type.css`**
 9. **Ship as usual**: staging first and its e2e, PR, merge, deploy, then deploy `main` to staging again; check
    `/fonts/<a file>` signed out (redirect) and signed in (200) on the live host.
 
+## UI kit: the warm A look, the sidebar and avatars
+
+**Owner, 12 Dec 2026:** *"Implement this across all of the portals except the Christmas Card and Schedule; those two
+are fine as they are. Make sure to also implement everyone's Google avatar in the system. If they don't have one in the
+Google system, then use their first and last initials."* "This" is the approved mockup set (warm level **A**, the light
+collapsible sidebar). In scope: Marketing Requests, Yondr Tasks, Asset Library, Ad Library, the Feedback admin (not the
+widget), Yondr Ops (dashboard and staff status page) and the Dev Portal pages. Out of scope: Christmas Cards, the Brand
+Schedule, the websites (V1 replica, V2, V3) and the sign-in pages.
+
+**See it:** <https://overyondrdev.com/design> (signed in): every component, light and dark, with the real sidebar
+(`public/portal-design.html`, `public/js/design-demo.js`).
+
+### The look (values are tokens in `yondr-ui.css`)
+
+| | Light | Notes |
+| --- | --- | --- |
+| Page | `#FCFDF8` (`--y-bg`) | Dark: `#141612`, the Brand Schedule's dark palette is the reference for dark mode |
+| Sidebar | `#F7F9F1` (`--y-side`), hairline `#DCE3CD`, **white** search box | Never solid green |
+| Cards | white, hairline `#E1E6D5` (`--y-hair`), soft shadow (`--y-lift`), radius 16 px | |
+| Header band | Mist `#EEF2E3` (`.y-band`; `--sage`, `--lichen` warm variants) | Page title area; cards may overlap its lower edge (`.y-overlap`) |
+| Selected nav item | **Lichen pill, dark text** (`--y-select`) | In both themes |
+| Primary button | solid Dark Green, off-white text (Lichen in dark) | One per screen; secondary (outlined) and quiet (no border) for the rest |
+| Type | Milling 1 mm **regular** in ink `#3B3F36`, secondary `#62675A`; H1 Exposure [-20]; eyebrows 11.5 px, `.12em`, uppercase, secondary colour | **At most two weights**: 400, and 600 only for tiny counts and initials. No heavy bold |
+| Colour | Brand palette only: tinted status chips (`.y-chip--lichen/sage/stone/warn/bad/ok/live`), coloured squares, edges and icon tiles (`data-c="moss|forest|lichen|sage|stone|offwhite"`) | `check-shared-ui.mjs` fails on any other hex |
+| Text | **Little text on screen**: labels, not sentences; help goes in the tour or tooltips | |
+
+Light and dark use `light-dark()` exactly as the Brand Schedule: the device's setting, or `data-theme="light|dark"` on
+`<html>`. **A portal whose own CSS has no dark mode yet sets `<html data-theme="light">`** until it does.
+
+### The files
+
+| File (`scripts/shared/` here) | What | Copy to |
+| --- | --- | --- |
+| `yondr-ui.css` | Tokens (light and dark), shell layout, sidebar (expanded, rail, drawer), header band, card, chips, buttons, tabs, segmented control, side panel, tooltip, tour card, empty state, avatar, inputs, type scale on `yondr-type.css` | the portal's public files, loaded after `yondr-type.css` and before its own CSS |
+| `yondr-shell.js` | Renders and wires the sidebar from a config (`YondrShell.mount`), or wires a portal's own sidebar markup (`YondrShell.wire`); icon set (`YondrShell.icon`) | public files |
+| `yondr-avatar.js` | Google photo or initials on a brand tint (`YondrAvatar.html/el/paint/load`) | public files |
+
+All three are dependency-free and CSP-clean (no inline styles or scripts; no `eval`), and work as a classic `<script>`
+or an ES-module import (they set `globalThis.YondrShell` / `YondrAvatar`). `npm run build` here runs
+`scripts/check-shared-ui.mjs`: approved values, brand palette only, two weights, every token defined, reduced motion,
+CSP rules, and behaviour tests (initials, tints, photo filtering, the photos API call, sidebar markup and escaping).
+Change them **here first**, then copy unchanged.
+
+### The sidebar: behaviour and markup contract
+
+- **Expanded** 248 px; **rail** 64 px (icons only; labels become tooltips but stay in the accessible name; counts
+  become Lichen dots). The collapse button at the bottom has `aria-controls` and `aria-expanded`; **`[`** toggles it
+  (not while typing). The choice is **remembered per person** (localStorage key `yondr-ui.rail.<hash of the email>`,
+  any storage failure ignored). With no saved choice it **starts collapsed below 1024 px**.
+- **Phones (≤ 720 px):** a slim top bar (`.y-mbar`: menu button, logo, tool label) and a **slide-over drawer**: focus
+  moves into it, Tab stays inside, Escape or the scrim closes it, focus returns to the menu button, the page behind is
+  `inert`. Labels always show in the drawer.
+- Motion is CSS only and off under `prefers-reduced-motion`.
+
+```html
+<html lang="en" data-theme="light">            <!-- drop data-theme once the portal's CSS has dark mode -->
+<link rel="stylesheet" href="/yondr-type.css"><link rel="stylesheet" href="/yondr-ui.css"><link rel="stylesheet" href="/app.css">
+<body class="y-app">
+  <div class="y-shell">
+    <aside class="y-sb" id="y-sidebar" aria-label="Main"></aside>     <!-- mount() fills it -->
+    <div class="y-main">                                               <!-- mount() adds .y-mbar for phones -->
+      <main id="main"><section class="y-band">…</section><div class="y-page">…</div></main>
+    </div>
+  </div>
+  <script src="/yondr-avatar.js"></script><script src="/yondr-shell.js"></script>
+```
+
+```js
+const shell = YondrShell.mount({
+  tool: 'Requests', home: '/', user: me.email,
+  logo: { light: '/brand/yondr-dark-green.svg', dark: '/brand/yondr-off-white.svg' },
+  search: { label: 'Search', kbd: '/', onClick: openSearch },               // or href
+  action: { label: 'New request', icon: 'plus', href: '/new' },             // the one Dark Green button
+  groups: [
+    { items: [{ id: 'home', label: 'Home', icon: 'home', href: '/' },
+              { id: 'approvals', label: 'Approvals', icon: 'approve', href: '/approvals', count: 2, countLabel: '2 to approve' }] },
+    { label: 'Projects', items: [{ id: 'p1', label: 'Pouch 3', color: 'moss', href: '/p/1' }] },
+  ],
+  foot: [{ id: 'tour', label: 'Tour', icon: 'help', onClick: startTour }],
+  me: { email: me.email, name: me.name, role: 'Sales', href: '/me' },
+  active: 'home',
+  onSelect: (item, event) => {},                                            // single-page apps: route here
+});
+shell.setActive('approvals'); shell.setCount('approvals', 3);                // after navigation / new data
+YondrAvatar.load();                                                          // once per page
+```
+
+**A portal that renders its own sidebar** (server-rendered, or a framework) uses the same classes: `aside.y-sb#y-sidebar`
+holding `.y-sb-top` (`a.y-sb-logo` with light/dark `<img class="y-light-only|y-dark-only" alt="">`, `a.y-sb-tool`,
+`button.y-sb-close`), `.y-sb-search`, `.y-sb-action`, `nav.y-sb-nav` with `p.y-sb-h` group labels and `a.y-sb-i`
+items (an `svg.y-i` or `span.y-sb-sq[data-c]`, `span.y-sb-lb` label, optional `span.y-sb-cnt[aria-hidden]` plus a
+`.y-vh` spoken count; `aria-current="page"` on the active one; `data-y-tip` = the tooltip), and `.y-sb-foot` with
+`.y-sb-me` and `button.y-sb-toggle[aria-controls][aria-expanded]`; a `header.y-mbar` with `button.y-mbar-menu` first in
+`.y-main`. Then call `YondrShell.wire({ user })`. Only CSS is also fine (no rail memory, drawer or shortcut then).
+`YondrShell.sidebarHTML(config)` returns the exact markup, for server rendering.
+
+### Avatars: Google photo, else initials
+
+- `YondrAvatar.html(email, { name, size: 'xs'|'sm'|'md'|'lg', label })` (escaped markup) or `.el(…)`; or write
+  `<span class="y-av y-av--sm" data-y-av="email" data-y-name="Name" aria-hidden="true"></span>` and call
+  `YondrAvatar.paint(container)`. Sizes 20 / 24 / 28 / 36 px; stacks in `.y-av-stack`.
+- **Photo:** `YondrAvatar.load()` once per page asks `https://auth.overyondrdev.com/api/people/photos` and
+  `/api/people` (names) with `credentials: 'include'`, caches both for the tab for 15 minutes (sessionStorage), and
+  paints the page. Only `https://lh3.googleusercontent.com` images are shown, with `referrerpolicy="no-referrer"`,
+  `loading="lazy"` and `alt=""`; a failed image is removed and the initials come back.
+- **Initials:** first and last initials from the **directory name**, else the name the portal passed, else the
+  email's local part split on `.` `_` or `-` (`sam.rivers` → SR; one word → one letter). On one of six **brand tints**
+  picked deterministically from the email (Lichen tint, Sage, Moss, Off-white, Stone, Dark Green), so a person is
+  always the same colour.
+- **Accessibility:** next to a written name the avatar is `aria-hidden`; on its own pass `label` (the person's name)
+  and it is `role="img"` with that name.
+- **Who has a photo:** everyone who has signed in since 11 Dec 2026 (the sign-in keeps the photo). Others keep their
+  initials until they next sign in: a Google Workspace photo lookup for people who haven't signed in (Admin SDK
+  Directory or People API directory search) needs domain-wide delegation or a new OAuth scope, i.e. a Workspace admin
+  grant and new credentials, so it is not done. Staging's fictional people and the test sign-in always get initials
+  (the photos API answers 401 there).
+
+### CSP for a portal using the kit
+
+- `img-src` add `https://lh3.googleusercontent.com` (the photos).
+- `connect-src` add `https://auth.overyondrdev.com` (the photos and directory API; most portals already have it for
+  the people picker).
+- Nothing else: the kit has no inline styles or scripts, loads no fonts or images itself, and needs no `style-src
+  'unsafe-inline'`. The photos API already answers every `https://*.overyondrdev.com` origin with credentialed CORS
+  (GET only, signed in only; yondr-auth `test/photos.test.mjs`).
+
+### Rollout recipe (one portal)
+
+1. **Copy the three files unchanged** into the portal's public files (bundled portals: add them to the bundler's list
+   and content types, e.g. `css`, `js`). Load order: `yondr-type.css`, `yondr-ui.css`, the portal's CSS; the two
+   scripts before the portal's own.
+2. **CI compare** (next to the `yondr-type.css` compare):
+   ```sh
+   base=https://raw.githubusercontent.com/Overyondrdev/overyondr-website-v1/main/scripts/shared
+   for f in yondr-ui.css yondr-shell.js yondr-avatar.js; do
+     curl -fsSL "$base/$f" -o "/tmp/$f" && cmp "/tmp/$f" "public/$f" || { echo "public/$f differs from V1 scripts/shared/$f"; exit 1; }
+   done
+   ```
+   Auto-fix: ask the owner to add the three copies to `FORBIDDEN` in both auto-fix workflows (owner-reviewed).
+3. **CSP**: the two hosts above.
+4. **Shell**: replace the portal's header or old sidebar with `.y-shell` + `YondrShell.mount` (or the markup contract
+   + `wire`). Map every existing nav entry: same destinations, same role rules (the API still enforces them; the
+   sidebar only hides), counts from the same source, the portal's search and main action in the search box and the
+   Dark Green button, tour and the signed-in person (with Sign out reachable) in the footer.
+5. **Restyle screens** onto the kit classes and tokens (band, cards, chips, buttons, tabs, panels, empty states);
+   remove the portal's duplicates as they go. Status colours map onto the tints; project, vertical and type colours
+   onto `data-c`. Keep text short.
+6. **Avatars**: every person shown goes through `YondrAvatar` (drop the portal's own initials code, or make it call the
+   kit); `YondrAvatar.load()` once per page.
+7. **Dark mode**: pin `data-theme="light"` until the portal's own CSS is converted to `light-dark()` tokens; then drop
+   it so the device setting applies.
+8. **Check**: the layout check (`layout.mjs`) and the portal's click crawler at 375, 768 and 1280 px, in light and dark;
+   the rail, drawer, `[` and the remembered choice by hand; axe at 1280 and 375. Staging first, as always.
+
 ## Focus and accessibility
 
 - **Focus ring**: `:focus-visible { outline: 3px solid forest; outline-offset: 2px }`; **lichen** on forest surfaces
@@ -149,6 +310,10 @@ The canonical files are **overyondr-website-v1 `scripts/shared/yondr-type.css`**
 - Works at 375 px with no horizontal scroll; check each screen with axe at 1280 and 375 (no serious or critical issues).
 
 ## Header
+
+**Moving to the UI kit sidebar** ([UI kit](#ui-kit-the-warm-a-look-the-sidebar-and-avatars)): every portal in scope
+ends up with the light collapsible sidebar; until it has moved, the shells below apply. Christmas Cards and the Brand
+Schedule keep theirs.
 
 Two shells, one look.
 
