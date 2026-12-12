@@ -92,7 +92,7 @@ its own approvers later (a row here, changed with the owner's agreement).
 
 | Portal | Staging twin | End-to-end tests | Approvers |
 | --- | --- | --- | --- |
-| Marketing Requests | `staging-requests.overyondrdev.com` | `e2e-staging.yml` (journey + permissions) | The owner |
+| Marketing Requests | `staging-requests.overyondrdev.com` | `e2e-staging.yml` (journey, permissions, media releases, final review; 30-minute job limit since 12 Dec 2026) | The owner |
 | Ad Campaigns | `staging-ads.overyondrdev.com` | `e2e-staging.yml` (viewer, editors, review, setting, delete/restore, admin, permissions) | The owner |
 | Asset Library | `staging-assets.overyondrdev.com` | `e2e-staging.yml` (viewer download, upload → review → publish, expiry, requests, review setting, permissions, download panel, guidelines modal, personal collections, Featured assets, management by Brand admins, admin access by owners, layout) | The owner |
 | Christmas Card Request | `staging-cards.overyondrdev.com` | `e2e-staging.yml` (open, admin, closed, retired, public card, permissions) | The owner |

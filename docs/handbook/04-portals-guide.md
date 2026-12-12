@@ -70,6 +70,22 @@ Adding a portal: [Runbooks](09-runbooks.md#add-a-new-site-or-portal).
 - **Yondr Tasks** (live with the redesign, 11 Dec 2026): once approved, a request becomes a project
   in Yondr Tasks, and the request page shows its progress in a *Yondr Tasks* box (see Yondr Tasks below).
 
+- **Media releases** (live 12 Dec 2026, marketing-request-portal#26): work that makes new photos or video (every
+  video and photography request, and other types when *Will we film or photograph people for this?* is Yes) needs the
+  signed media releases before it is submitted, or *No identifiable people or private locations* with a reason. A
+  marketing lead, admin or the assignee checks them (**Release verified** or **Needs a different release**); nobody can
+  start, send for review or deliver the work, and the Yondr Tasks project waits, until they are verified. Signed
+  releases are personal data: only the requester, approver, assignee and marketing leads and admins can open them.
+  Admins manage the official forms in **People & routing → Media release forms**; until a form is uploaded the brief
+  says *Ask the Operations team for the current media release form*. Requests already in flight show *Media release:
+  needed* but are not blocked.
+- **Final review, the daily veto** (live 12 Dec 2026, marketing-request-portal#29): when someone is named in
+  **People & routing → Process → Final reviewers**, a manager's approval waits in **Approved · in final review**. At
+  5:00 pm (New York time) on working days each final reviewer gets one email listing the requests approved that day,
+  and can **Veto** (with a reason) or **Approve now** until 9:00 am the next working day; what isn't vetoed is then
+  approved and goes to marketing as usual. A vetoed request goes back to the requester to revise and resubmit. Nobody
+  named: approvals work exactly as before.
+
 Roles and permissions are listed in the Drive sheet *Marketing request portal: roles and permissions*. Help: the
 **Help & how it works** link in the app.
 
