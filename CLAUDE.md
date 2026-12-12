@@ -94,6 +94,10 @@ Never force-push `main`. Never commit `dist/`, `node_modules/`, `.migrate/`, `.e
   change them here first (`scripts/check-shared-type.mjs` runs in the build; handbook 13 "Brand type"). The Dev Portal pages use them
   (`Portal.astro` loads `/css/yondr-type.css`, copied into `dist/css/` by the build; the Worker serves `/fonts/*` to
   signed-in people with `YONDR_FONTS`). The V1 replica pages and the sign-in pages keep their own fonts.
+- UI kit for every portal except Christmas Cards and the Schedule (owner's decision 12 Dec 2026): the canonical
+  `scripts/shared/yondr-ui.css`, `yondr-shell.js` and `yondr-avatar.js`; portals keep byte-identical copies, so change
+  them here first (`scripts/check-shared-ui.mjs` runs in the build; handbook 13 "UI kit"). Demo: `/design` on the Dev
+  Portal host (`public/portal-design.html`).
 - Third-party embeds that still work as before: HubSpot forms, Vimeo/YouTube, Elfsight, Shopify links.
 - Analytics tags (Google, LinkedIn, HubSpot tracking, Ahrefs, Spotify) are intentionally not on the dev site;
   they are re-added at cutover.

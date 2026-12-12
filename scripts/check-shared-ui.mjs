@@ -1,0 +1,146 @@
+// Checks the canonical UI kit every signed-in portal copies unchanged (handbook 13 "UI kit"): scripts/shared/
+// yondr-ui.css, yondr-shell.js and yondr-avatar.js. Runs in `npm run build` (postbuild). Static rules (CSP-clean, brand
+// palette only, two weights, approved values, every token defined) plus behaviour tests of the pure parts in Node.
+import { readFileSync } from 'node:fs';
+
+const problems = [];
+const read = (f) => readFileSync(new URL(`./shared/${f}`, import.meta.url), 'utf8');
+const css = read('yondr-ui.css');
+const shellSrc = read('yondr-shell.js');
+const avatarSrc = read('yondr-avatar.js');
+const check = (ok, msg) => { if (!ok) problems.push(msg); };
+
+for (const [f, src] of [['yondr-ui.css', css], ['yondr-shell.js', shellSrc], ['yondr-avatar.js', avatarSrc]])
+  check(src.includes(`Source of truth: overyondr-website-v1/scripts/shared/${f}`), `${f}: keep the "Source of truth" line (the copies are compared byte for byte)`);
+
+// ---------------------------------------------------------------- the stylesheet
+const body = css.replace(/\/\*[\s\S]*?\*\//g, '');
+check(!/@import|url\(/i.test(body), 'yondr-ui.css: no @import or url() (the kit loads nothing; logos are <img> in the markup)');
+check(!/https?:\/\//i.test(body), 'yondr-ui.css: no external hosts');
+check(!/squarespace|sqspcdn/i.test(css), 'yondr-ui.css: no Squarespace hosts');
+check(/prefers-reduced-motion:\s*reduce/.test(body), 'yondr-ui.css: must switch motion off under prefers-reduced-motion');
+check(/color-scheme:\s*light dark/.test(body) && /:root\[data-theme=light\]/.test(body) && /:root\[data-theme=dark\]/.test(body), 'yondr-ui.css: light and dark via light-dark(), overridable with data-theme (as the Brand Schedule)');
+// The approved values (owner, 12 Dec 2026).
+for (const [what, re] of [
+  ['page background #FCFDF8', /--y-bg:\s*light-dark\(#FCFDF8,/],
+  ['sidebar surface #F7F9F1', /--y-side:\s*light-dark\(#F7F9F1,/],
+  ['sidebar hairline #DCE3CD', /--y-side-line:\s*light-dark\(#DCE3CD,/],
+  ['white search box', /--y-field:\s*light-dark\(#FFFFFF,/],
+  ['card hairline #E1E6D5', /--y-hair:\s*light-dark\(#E1E6D5,/],
+  ['ink #3B3F36', /--y-ink:\s*light-dark\(#3B3F36,/],
+  ['secondary #62675A', /--y-sub:\s*light-dark\(#62675A,/],
+  ['selected nav item: Lichen pill, dark text', /--y-select:\s*#DAFF6B;\s*--y-on-select:\s*#1C300B/],
+  ['sidebar 248 px, rail 64 px', /--y-side-w:\s*248px;\s*--y-rail-w:\s*64px/],
+]) check(re.test(body), `yondr-ui.css: ${what} (approved value) is missing or changed`);
+// Every token used is defined.
+const defined = new Set([...body.matchAll(/(--y-[\w-]+)\s*:/g)].map((m) => m[1]));
+for (const m of body.matchAll(/var\((--y-[\w-]+)/g)) check(defined.has(m[1]), `yondr-ui.css: var(${m[1]}) is never defined`);
+// Two weights on screen: 400 (--y-w) and 600 (--y-w-strong); nothing heavier.
+for (const m of body.matchAll(/font(?:-weight)?:\s*(\d{3})\b/g)) check(['400', '600'].includes(m[1]), `yondr-ui.css: font weight ${m[1]} (only 400 and 600)`);
+check(!/\bbold\b/.test(body), 'yondr-ui.css: no bold (soft type)');
+// Brand palette only: every colour is the palette, a tint of it, or a reviewed dark-mode / status value.
+const PALETTE = new Set(`1C300B 2A4216 4F6B35 9DAE7E DAFF6B F4F9D1 D3D6C8 B9BDAA FCFDF8 141612 FFFFFF 1B1E18 F3F4EF 20241D E7ECDF 262A22
+  EEF2E3 1D211A DCE3CD 2C3127 F7F9F1 171A14 2A2E25 1F231C E1E6D5 3A3F34 3B3F36 D9DCD1 2B3326 E6E8DE 62675A A3A898 A9BE8B E6FF99 F4F6EE
+  EDFFB8 2F3A14 E4F7A6 DCE4CC 2A3323 CBD8B4 E6E8DE 2C2F28 4A4F42 C4C7BA 3B5227 245A10 B9F28F DFF5C9 1B3410 6B4E00 FFD36B FFF2C7 33290A
+  A3311F FF9C8A FBE4DF 3A1A12 E3EAD2 20261C F1F8D9 222A14 C9D3B5`.split(/\s+/).filter(Boolean));
+for (const m of body.matchAll(/#([0-9a-fA-F]{6})\b/g)) check(PALETTE.has(m[1].toUpperCase()), `yondr-ui.css: #${m[1]} is not in the brand palette list (scripts/check-shared-ui.mjs)`);
+for (const m of body.matchAll(/#([0-9a-fA-F]{3})\b(?![0-9a-fA-F])/g)) problems.push(`yondr-ui.css: write colours as six digits (#${m[1]})`);
+// The documented components and states (handbook 13 "UI kit").
+for (const cls of ['y-shell', 'y-sb', 'y-sb-i', 'y-sb-cnt', 'y-sb-toggle', 'y-sb-close', 'y-mbar', 'y-band', 'y-card', 'y-chip', 'y-chip--lichen', 'y-chip--sage',
+  'y-chip--stone', 'y-chip--warn', 'y-chip--bad', 'y-btn', 'y-btn--primary', 'y-btn--quiet', 'y-tabs', 'y-tab', 'y-seg', 'y-panel', 'y-scrim', 'y-tip', 'y-tour',
+  'y-empty', 'y-av', 'y-av--xs', 'y-av--sm', 'y-av--md', 'y-av--lg', 'y-av-img', 'y-sq', 'y-edge', 'y-h1', 'y-h2', 'y-eyebrow', 'y-input', 'y-search'])
+  check(new RegExp(`\\.${cls}(?![\\w-])`).test(body), `yondr-ui.css: .${cls} is missing`);
+check(/:root\.y-rail/.test(body) && /:root\.y-drawer-open/.test(body), 'yondr-ui.css: the rail and drawer states are missing');
+
+// ---------------------------------------------------------------- the scripts: CSP-clean, no outside hosts
+for (const [f, src] of [['yondr-shell.js', shellSrc], ['yondr-avatar.js', avatarSrc]]) {
+  check(!/\beval\(|new Function|document\.write|setAttribute\(\s*['"]style|\.style\.|\sstyle=|\bon(click|load|error)=/i.test(src), `${f}: CSP-clean (no eval, inline styles or inline handlers)`);
+  check(!/^\s*import\s|\brequire\(|\bimport\(/m.test(src), `${f}: no dependencies`);
+  for (const m of src.matchAll(/https?:\/\/[^\s'"`)<]+/g))
+    check(/^https:\/\/(auth\.overyondrdev\.com|overyondrdev\.com\/|\*\.overyondrdev\.com|lh3\.googleusercontent\.com)/.test(m[0]), `${f}: unexpected host ${m[0]}`);
+}
+check(/referrerpolicy="no-referrer"/.test(avatarSrc) && /loading="lazy"/.test(avatarSrc) && /alt=""/.test(avatarSrc), 'yondr-avatar.js: photos load with no referrer, lazily, alt=""');
+check(/credentials:\s*'include'/.test(avatarSrc), 'yondr-avatar.js: the photos API needs the session cookie (credentials: include)');
+
+// ---------------------------------------------------------------- behaviour (pure parts, in Node)
+delete globalThis.YondrShell; delete globalThis.YondrAvatar;
+await import(new URL('./shared/yondr-avatar.js', import.meta.url));
+await import(new URL('./shared/yondr-shell.js', import.meta.url));
+const A = globalThis.YondrAvatar, S = globalThis.YondrShell;
+check(A && S, 'the kit scripts must set globalThis.YondrAvatar and globalThis.YondrShell');
+const eq = (got, want, what) => check(got === want, `${what}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
+
+eq(A.initials('Sam Rivers', 'x@overyondr.com'), 'SR', 'initials from a name');
+eq(A.initials('Ana María de la Cruz', ''), 'AC', 'initials: first and last name');
+eq(A.initials('Robin (Ops)', ''), 'R', 'initials: one name gives one letter, notes in brackets ignored');
+eq(A.initials('', 'sam.rivers@overyondr.com'), 'SR', 'initials from the email (dot)');
+eq(A.initials('', 'sam_rivers@overyondr.com'), 'SR', 'initials from the email (underscore)');
+eq(A.initials('', 'sam@overyondr.com'), 'S', 'initials from a one-word email');
+eq(A.initials('', 'élodie.ñúñez@overyondr.com'), 'ÉÑ', 'initials keep accented letters');
+eq(A.initials('', ''), '?', 'initials of nobody');
+const t1 = A.tint('Sam.Rivers@overyondr.com');
+eq(A.tint('sam.rivers@overyondr.com '), t1, 'tint: case and spaces do not change the colour');
+check(t1 >= 0 && t1 < 6, 'tint is 0–5');
+const spread = new Set(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l'].map((x) => A.tint(`${x}.person@overyondr.com`)));
+check(spread.size >= 4, 'tint: different people get different colours');
+eq(A.safePhoto('https://lh3.googleusercontent.com/a/x=s96-c'), 'https://lh3.googleusercontent.com/a/x=s96-c', 'a Google photo is allowed');
+for (const bad of ['http://lh3.googleusercontent.com/a', 'https://evil.example/a.png', 'https://lh3.googleusercontent.com.evil.example/a', 'javascript:alert(1)', ''])
+  eq(A.safePhoto(bad), '', `photo ${bad || '(empty)'} is refused`);
+
+A._reset();
+let h = A.html('pat.kim@overyondr.com', { name: '<script>x</script>', size: 'sm' });
+check(!h.includes('<script>') && h.includes('&lt;script&gt;'), 'avatar markup escapes names');
+check(h.includes('aria-hidden="true"') && h.includes('y-av--sm') && !h.includes('<img'), 'avatar without a photo: initials, hidden next to a name');
+// load(): one call each to the photos and directory APIs, with the cookie; the directory name wins; bad photos dropped.
+const calls = [];
+const fake = async (url, init) => {
+  calls.push({ url, init });
+  if (url.endsWith('/api/people/photos')) return Response.json({ photos: { 'pat.kim@overyondr.com': 'https://lh3.googleusercontent.com/a/pk', 'eve@overyondr.com': 'https://evil.example/e.png' } });
+  return Response.json({ people: [{ email: 'pat.kim@overyondr.com', name: 'Patricia Kim-Lowe', photo: '' }, { email: 'jo@overyondr.com', name: 'Jo Bloggs', photo: 'https://lh3.googleusercontent.com/a/jo' }] });
+};
+const got = await A.load({ fetchFn: fake });
+eq(calls.length, 2, 'load() makes two calls');
+check(calls.every((c) => c.init.credentials === 'include' && c.url.startsWith('https://auth.overyondrdev.com/api/people')), 'load() asks auth.overyondrdev.com with credentials');
+eq(got.photos, 2, 'load(): Google photos only (the directory photo fills a gap)');
+h = A.html('pat.kim@overyondr.com', { label: 'Pat', size: 'lg' });
+check(h.includes('role="img" aria-label="Pat"') && h.includes('referrerpolicy="no-referrer"') && h.includes('loading="lazy"') && h.includes('alt=""') && h.includes('has-photo'),
+  'avatar with a photo: role=img with a label when it stands alone, no referrer, lazy, alt=""');
+check(h.includes('>PL<'), 'avatar initials come from the directory name (Patricia Kim-Lowe -> PL)');
+check(!A.html('eve@overyondr.com').includes('<img'), 'a non-Google photo address is never shown');
+A._reset();
+const r401 = await A.load({ fetchFn: async () => new Response('{"error":"sign in"}', { status: 401 }) });
+eq(r401.photos, 0, 'signed out (401): initials for everyone, no error');
+A._reset();
+await A.load({ fetchFn: async () => { throw new Error('offline'); } });
+check(!A.html('pat.kim@overyondr.com').includes('<img'), 'offline: initials, no error');
+
+// Shell markup contract.
+const cfg = {
+  tool: 'Requests', home: '/', logo: { light: '/brand/yondr-dark-green.svg', dark: '/brand/yondr-off-white.svg' },
+  search: { label: 'Search', kbd: '/' }, action: { label: 'New request', icon: 'plus', href: '/new' },
+  groups: [{ items: [{ id: 'home', label: 'Home', icon: 'home', href: '/' }, { id: 'ap', label: 'Approvals', icon: 'approve', href: 'javascript:alert(1)', count: 2, countLabel: '2 to approve' }] },
+    { label: 'Projects', items: [{ id: 'p', label: 'Pouch <3>', color: 'moss', href: '/p' }, { id: 'bad', label: 'Bad colour', color: 'red;x', href: '/q' }] }],
+  foot: [{ id: 'tour', label: 'Tour', icon: 'help' }], me: { email: 'Sam.Rivers@overyondr.com', name: 'Sam Rivers', role: 'Sales' }, active: 'home',
+};
+const sb = S.sidebarHTML(cfg, { rail: false });
+check(/data-y-id="home"[^>]*aria-current="page"/.test(sb), 'shell: the active item has aria-current="page"');
+check(!sb.includes('javascript:'), 'shell: unsafe links are neutralised');
+check(sb.includes('Pouch &lt;3&gt;') && !sb.includes('<3>'), 'shell: labels are escaped');
+check(sb.includes('class="y-sb-cnt" aria-hidden="true">2</span><span class="y-vh">, 2 to approve</span>'), 'shell: counts carry a spoken label');
+check(sb.includes('data-y-tip="Approvals · 2 to approve"'), 'shell: rail tooltips include the count');
+check(sb.includes('data-c="moss"') && !sb.includes('red;x'), 'shell: project colours from the palette only');
+check(/class="y-sb-toggle" aria-controls="y-sidebar" aria-expanded="true"/.test(sb), 'shell: the collapse button has aria-controls and aria-expanded');
+check(/class="y-sb-toggle"[^>]*aria-expanded="false"/.test(S.sidebarHTML(cfg, { rail: true })), 'shell: collapsed -> aria-expanded="false"');
+check(sb.includes('data-y-av="sam.rivers@overyondr.com"'), 'shell: the signed-in person gets an avatar');
+check(sb.includes('aria-label="Yondr Dev Portal — all portals"'), 'shell: the logo goes to all portals');
+check(/<nav class="y-sb-nav" aria-label="Requests sections">/.test(sb), 'shell: the nav is labelled');
+check(/class="y-mbar-menu" aria-controls="y-sidebar" aria-expanded="false" aria-label="Menu"/.test(S.mbarHTML(cfg).replace('y-btn y-btn--icon y-btn--sm ', '')), 'shell: the phone menu button');
+check(!S.personKey('sam.rivers@overyondr.com').includes('sam'), 'shell: the remembered choice is not stored under the email');
+eq(S.personKey('A@overyondr.com'), S.personKey('a@overyondr.com'), 'shell: one choice per person');
+eq(S.safeHref('//evil.example'), '#', 'shell: protocol-relative links refused');
+
+if (problems.length) {
+  console.error('UI kit (scripts/shared):\n  ' + problems.join('\n  '));
+  process.exit(1);
+}
+console.log(`OK: UI kit, yondr-ui.css (${defined.size} tokens), yondr-shell.js and yondr-avatar.js`);

@@ -195,8 +195,9 @@ hard-coded list of people (handbook 05, "Teams, managers and approvers").
 only; never in the session). `GET https://auth.overyondrdev.com/api/people/photos?emails=a,b` answers
 `{ photos: { email: url } }` (signed in only, credentialed CORS like the rest of the directory), and `/api/people` and
 `/api/people/lookup` carry a `photo` field (`""` when there is none). Fields are only ever added, so the picker
-contract is unchanged. To show photos in a portal (Marketing Requests did it first: `public/js/lib/ui.js` `avatar()`
-and `public/js/lib/photos.js`):
+contract is unchanged. **Portals use the UI kit's `yondr-avatar.js`** (handbook 13 "UI kit": photo, else first and
+last initials on a brand tint); it does the steps below. By hand (Marketing Requests did it first: `public/js/lib/ui.js`
+`avatar()` and `public/js/lib/photos.js`):
 1. Fetch the map once per page load from the browser (`credentials: 'include'`; `connect-src` already allows the auth
    host). Cache it for the session at most; on any error carry on without photos.
 2. Render `<img src="<photo>" alt="" referrerpolicy="no-referrer" loading="lazy">` inside the existing initials
