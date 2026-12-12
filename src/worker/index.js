@@ -160,7 +160,7 @@ const CSP_REPORT_ONLY = [
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https://feedback.overyondrdev.com https://*.elfsightcdn.com",
   "media-src 'self' blob: https:",
-  "connect-src 'self' https://feedback.overyondrdev.com https://*.hsforms.com https://*.hsforms.net https://*.hubspot.com " +
+  "connect-src 'self' https://auth.overyondrdev.com https://feedback.overyondrdev.com https://*.hsforms.com https://*.hsforms.net https://*.hubspot.com " +
     'https://*.hubapi.com https://*.hscollectedforms.net https://*.elfsight.com https://*.elfsightcdn.com',
   'frame-src https://player.vimeo.com https://www.youtube.com https://www.youtube-nocookie.com https://*.hsforms.net ' +
     'https://*.hsforms.com https://*.hubspot.com https://*.elfsight.com https://*.myshopify.com',
