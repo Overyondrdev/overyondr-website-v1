@@ -1,7 +1,9 @@
 # Marketing Requests: process map
 
 `requests.overyondrdev.com` · repo `Overyondrdev/marketing-request-portal` · checked against `main` after the
-approver, ownership and deactivation rules and the process settings (3 Dec 2026).
+approver, ownership and deactivation rules and the process settings (3 Dec 2026); intake and tracking redesign
+(marketing-request-portal PR #21, 9 Dec 2026), including round 4: requester profiles, the restructured brief, drafts,
+the three groups and collaborative projects.
 
 ## Purpose and who uses it
 
@@ -18,8 +20,15 @@ A manager approves it, marketing produces it, and the requester reviews and acce
 | Admin | Given by an admin; owners are always admins | Change roles |
 
 **Relations to one request** (these decide most actions, not the role alone): **requester** (who created it),
-**approver** (chosen on the request; defaults to the requester's manager from their profile), **assignee** (the
-marketing person doing it) and **watchers** (followers).
+**approver** (the requester's direct manager from their profile; not asked on the brief), **assignee** (the
+marketing person doing it), **watchers** (followers) and **project collaborators** (people the owner of the request's
+project invited).
+
+**Requester profile** (`src/lib/profile.ts`, page *Your profile*): name, email, role or title, vertical (Education,
+Entertainment, Commercial, Special Events) or operational department, region (Sales and Account Relations only) and
+direct manager. The people directory (handbook 05) wins wherever it has a value and is read-only in the portal; the
+person fills in the rest and confirms once, on their first request. Nothing is guessed. Each request keeps a snapshot
+of these at submit (*Requested by*).
 
 "Approver" is not a role. People have an **approver flag** (set by leads under People & routing). Only people with the
 flag, marketing leads, admins and owners can be chosen as a request's approver, and the Worker checks it on every save,
@@ -37,10 +46,20 @@ There are 25 request types in 8 categories (`public/js/shared/catalog.js`). Two 
 
 ## The process
 
-1. **Draft.** The requester picks a type and fills the brief. The draft is private to them. They can delete it (a hard
-   delete, files included).
+1. **Draft.** The requester says what they need on Home ("What do you need from Marketing?": the intent search suggests
+   the type, or they pick a card or *Something else*) and fills the brief in six focused steps (Goal, Details, Message,
+   Timing, References, Summary; `FLOW_STEPS` in `catalog.js`). Step 1: the request's name, one *In your own words*
+   box (what, what they need, why, who for), and the audiences, their vertical's first. *Suggest answers from this*
+   offers answers to the other questions to accept, edit or skip (Workers AI, grounded by the Worker; a local pass
+   without AI; nothing is filled in without their click). Each uploaded file says why it is there (reference,
+   use in the design, a brand or partner requirement, or other with a note). The draft autosaves, files included, and
+   is private to them. It is deleted (a hard delete, files included) only from *My requests → Drafts*, after a dialog
+   that needs *I understand* ticked; the API refuses a delete without that confirmation. The page records the time
+   spent on the brief (Reports → *Time to submit a brief*). *Part of a project?* (optional, first step) files it in a
+   project they belong to or creates one inline.
 2. **Submit.** The server checks the brief's required answers, a title of 3+ characters, a due date that is not in the
-   past, and an approver who is not the requester and may approve (flag, lead or admin; active). It scores the brief
+   past, and an approver who is not the requester and may approve (flag, lead or admin; active): their direct manager
+   unless one was set before. It snapshots the requester's profile onto the request and scores the brief
    (`brief_score`).
    - If the type needs approval → **Awaiting approval**, unless the requester is a lead or admin and the process
      setting *leads skip approval* is on (the default).
@@ -103,6 +122,38 @@ flowchart LR
 (On hold and Question for requester return to the status they came from; the chart shows the most common one. Cancel
 is allowed from every open status.)
 
+## Projects, "Your work" and follow-ups
+
+- **Projects** group related requests (e.g. *Back-to-school 2027*: a flyer, a parent email, social posts): D1
+  `projects` (migration `0005`), `requests.project_id`. The owner invites colleagues (`project_members`, migration
+  `0006`; they are told in the portal and by email) and removes them; a member may leave. Owner and members see every
+  submitted request in the project (listed under *Following*), add their own and comment; only each request's
+  requester accepts its work, and approval stays with its approver. Marketing, leads and admins see every project
+  (filters by requester, department, status); anyone else gets 404 for the project and its requests. The owner and
+  leads edit a project (`canViewProject`, `canEditProject`, `canManageMembers`, `canFileRequest`, `canView` in
+  `workflow.js`). A project page shows its people, progress, each request with the tracker and next action, and one
+  timeline; *Add a request to this project* starts a brief with the project's goal, audiences and date prefilled.
+- **My requests** and **Following** are grouped *Drafts · In progress · Delivered* (Following has no drafts), each
+  request tagged *Awaiting approval*, *Queued*, *In progress*, *Question for you*, *Ready for your review*… plus
+  *Overdue* or *No update for n days* (`groupOf()`, `stageTag()`); Home and Your work use the same words.
+- **Your work** is a right-hand column on Home, request pages and projects (a drawer on the brief, which takes the full
+  width, and a sheet on smaller screens): *Waiting on you* pinned on top, then projects, then *In progress* and
+  *Delivered*; marketing also sees follow-ups and overdue work.
+- **Ask for an update** (`follow_up`): the requester, while the request is with the approver or marketing, once a day
+  per request. It posts a flagged note in the conversation and tells the approver (while awaiting approval), the
+  assignee, or every lead if unassigned (*action*). Any reply from them answers it.
+- **Quiet requests**: no update from anyone but the requester for `stale_days` working days (process setting, default
+  5, 2–30; admins change it) while pending approval, queued or in production. Cards say *No update for n days* and
+  offer *Ask for an update*; the reminders cron sends whoever has it one reminder, at most once a week.
+
+## Trying each role on staging (owners)
+
+On https://staging-requests.overyondrdev.com an owner signed in with their own account sees a staging-only bar at the
+top: **Requester · Approver · Worker** switch the whole portal to Sam Requester, Morgan Manager or Dana Designer
+(fictional people; a 2-hour test session, the owner's own session kept), **Back to me** returns, and **Walkthrough**
+(`/__staging/flows`) lists each role's flow step by step, with **Reset the demo**. None of it exists in production
+(`src/lib/staging-roles.ts`; README "Staging").
+
 ## Who is told, and what needs action
 
 Every notification goes to the in-app bell. Email (Resend) goes out only when `EMAIL_ENABLED` is `on` and the
@@ -129,7 +180,10 @@ Slack. The person who acted is never notified of their own action.
 | On hold, resumed | Requester | Update |
 | Cancelled, reopened | Everyone involved | Update / **action** for reopen |
 | Rated | Assignee | Update |
+| Asked for an update (requester) | The approver while awaiting approval, else the assignee, else every lead | **Action** |
+| Quiet for `stale_days` working days (cron, at most weekly) | The same people | **Action** |
 | Added as a watcher by someone else | That person | Update |
+| Invited to a project | That person | Update |
 
 **Reminders** (cron on weekdays at 14:05 and 19:05 UTC, at most once a day per request and kind; `src/cron.ts`):
 approval waiting 2+ business days → approver (and all leads after 4); blocking question unanswered 2+ days → the person
@@ -138,13 +192,15 @@ asked; in review 3+ days → requester; due within 2 business days → assignee 
 
 ## Permissions (enforced by the Worker)
 
-"Involved" = requester, approver, assignee or watcher. Everyone else gets 404 for a request they can't see.
+"Involved" = requester, approver, assignee or watcher. A project's owner and members also see its submitted requests.
+Everyone else gets 404 for a request they can't see.
 
 | Action | Requester | Approver | Assignee | Marketing | Lead | Admin |
 | --- | --- | --- | --- | --- | --- | --- |
 | See a draft | own | – | – | – | – | – |
-| See a submitted request | own | yes | yes | all | all | all |
-| Create, submit, resubmit, delete own draft | yes | – | – | yes | yes | yes |
+| See a submitted request | own, and others' in projects they belong to | yes | yes | all | all | all |
+| Create, submit, resubmit own draft | yes | – | – | yes | yes | yes |
+| Delete own draft (My requests → Drafts, confirmed twice) | yes | – | – | yes | yes | yes |
 | Edit the brief | draft, awaiting approval, question, not approved | – | – | any open request | any open | any open |
 | Change title, due date, priority | with the brief | – | – | open requests | open | open |
 | Change the approver | before approval | – | – | – | yes | yes |
@@ -164,6 +220,12 @@ asked; in review 3+ days → requester; due within 2 business days → assignee 
 | Add reference files / deliverables | reference | reference | – | both | both | both |
 | Remove a file | own | own | own | own | any | any |
 | Add other watchers | yes | – | – | yes | yes | yes |
+| Ask for an update | while with the approver or marketing | – | – | – | – | – |
+| See projects | own, and ones they were invited to | – | – | all | all | all |
+| Put a request in a project | own open requests, projects they belong to | – | – | any open | any open | any open |
+| Edit a project, invite and remove people | own | – | – | – | yes | yes |
+| Leave a project | when invited | – | – | – | – | – |
+| Profile: fill in what the directory doesn't have | own | – | – | own | own | own |
 | Reports and export | – | – | – | own rows only | all | all |
 | People: approver flag, manager, department, active | – | – | – | – | yes (deactivate requesters only) | yes (not owners) |
 | People: change roles | – | – | – | – | – | yes (not own, not owners) |
@@ -177,7 +239,12 @@ A deactivated person has none of these, except reading their own requests.
 | Rule | File |
 | --- | --- |
 | Statuses, stages, roles, every action's from-statuses and who may take it, visibility, brief editing | `public/js/shared/workflow.js` (shared by browser and Worker) |
-| Request types, fields, required answers, brief score, business days, default "needs approval" | `public/js/shared/catalog.js` |
+| Request types, fields, required answers, brief score, business days, default "needs approval"; the brief's steps (`FLOW_STEPS`), Home's cards (`FEATURED`), the intent search (`suggestTypes()`), department/vertical tags (`typesFor()`) | `public/js/shared/catalog.js` |
+| The five-step tracker people see (`TRACKER`, `trackerOf()`) and each person's next action (`nextAction()`) | `public/js/shared/workflow.js` |
+| "Suggest answers from this" (In your own words) (Workers AI binding `AI`, grounding checks, no-AI fallback) | `src/api/assist.ts` |
+| Projects, members, who sees and files into them, "Your work" | `src/api/projects.ts`, `public/js/shared/workflow.js` |
+| Requester profile (directory first), the snapshot at submit | `src/lib/profile.ts`, `src/api/me.ts` |
+| Follow-ups ("Ask for an update"), quiet requests (`quietDays()`, `stale_days`) | `src/api/requests.ts`, `public/js/shared/workflow.js`, `src/cron.ts` |
 | Action handlers, submit checks, routing after approval, watchers, list scopes | `src/api/requests.ts` |
 | Comments, questions, blocking/unblocking, internal notes | `src/api/conversation.ts` |
 | Files (reference vs deliverable, removal) | `src/api/files.ts` |
