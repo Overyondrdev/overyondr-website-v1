@@ -209,6 +209,9 @@ the UI."*
   is **remembered per person** in localStorage (`yondr-ui.pin.<hash of the email>`; any storage failure ignored), per
   portal (each portal is its own origin). The last choice in this browser (`yondr-ui.pin.last`) is applied when
   `yondr-shell.js` runs, before the shell is drawn; motion only starts from the second frame (`y-shell-ready`).
+- **Header:** in the open sidebar (pinned or peeking) the tool's name sits beside the logo in its own case at 13 px,
+  not in eyebrow caps, so "Requests" or "Ad library" fits; a longer name wraps to a second line rather than being cut
+  ("REQUES…" before, 13 Dec 2026). The phone menu bar keeps the caps.
 - **Wide canvases stay the rail**, even pinned: `data-sidebar="rail"` on `<html>`, `<body>` or `.y-shell` (it may change
   while the page is open; a single-page app sets it per view). Today: Tasks boards and timelines, the Asset Library's
   asset pages (the review viewer). Below **1024 px** it is always the rail (no pin button there).
