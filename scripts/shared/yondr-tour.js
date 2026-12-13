@@ -196,6 +196,7 @@
       function layout() {
         raf = 0;
         const vw = root.innerWidth, vh = root.innerHeight;
+        if (target && !target.isConnected) { const again = resolve(live[i]); target = again ? again.el : null; } // the page redrew it
         const r = target && visible(target) ? target.getBoundingClientRect() : null;
         ring.hidden = !r;
         wrap.classList.toggle('yt-nospot', !r);
