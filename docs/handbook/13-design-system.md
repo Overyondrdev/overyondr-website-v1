@@ -196,7 +196,10 @@ Change them **here first**, then copy unchanged.
   any storage failure ignored). With no saved choice it **starts collapsed below 1024 px**.
 - **Phones (≤ 720 px):** a slim top bar (`.y-mbar`: menu button, logo, tool label) and a **slide-over drawer**: focus
   moves into it, Tab stays inside, Escape or the scrim closes it, focus returns to the menu button, the page behind is
-  `inert`. Labels always show in the drawer.
+  `inert`. Labels always show in the drawer, and its list scrolls, whatever the saved rail choice.
+- **Long lists:** items and group labels never shrink; the expanded list and the drawer scroll. The rail lets its list
+  overflow for the tooltips, so a portal whose rail can be taller than the screen measures it and adds **`.y-sb-scroll`**
+  to the sidebar: the rail then scrolls and the items need a native `title` (the kit's tooltips are off there).
 - Motion is CSS only and off under `prefers-reduced-motion`.
 
 ```html

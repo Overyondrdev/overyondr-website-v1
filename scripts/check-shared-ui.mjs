@@ -32,6 +32,14 @@ for (const [what, re] of [
   ['selected nav item: Lichen pill, dark text', /--y-select:\s*#DAFF6B;\s*--y-on-select:\s*#1C300B/],
   ['sidebar 248 px, rail 64 px', /--y-side-w:\s*248px;\s*--y-rail-w:\s*64px/],
 ]) check(re.test(body), `yondr-ui.css: ${what} (approved value) is missing or changed`);
+// The sidebar list never squashes, and the phone drawer undoes the rail (handbook 13: the drawer bug of 12 Dec 2026).
+check(/\.y-sb-nav\s*>\s*\*\s*\{\s*flex:\s*none;?\s*\}/.test(body), 'yondr-ui.css: .y-sb-nav > * must be flex: none (labels and items never squash)');
+{
+  const phone = (body.match(/@media \(max-width: 720px\) \{[\s\S]*?\n\}/g) || []).join('\n');
+  check(/:root\.y-rail \.y-sb-nav\s*\{[^}]*overflow-y:\s*auto/.test(phone), 'yondr-ui.css: in the phone drawer the list must scroll with the rail choice saved');
+  check(/:root\.y-rail \.y-sb-h\s*\{[^}]*overflow:\s*visible/.test(phone), 'yondr-ui.css: in the phone drawer the group labels must not be clipped with the rail choice saved');
+}
+check(/:root\.y-rail \.y-sb\.y-sb-scroll \.y-sb-nav\s*\{[^}]*overflow-y:\s*auto/.test(body), 'yondr-ui.css: a tall rail (.y-sb-scroll) must scroll');
 // Every token used is defined.
 const defined = new Set([...body.matchAll(/(--y-[\w-]+)\s*:/g)].map((m) => m[1]));
 for (const m of body.matchAll(/var\((--y-[\w-]+)/g)) check(defined.has(m[1]), `yondr-ui.css: var(${m[1]}) is never defined`);
