@@ -1,7 +1,7 @@
 // The hub behind the Yondr home (src/worker/hub.js) and its routes in the Worker (src/worker/index.js), with fake
 // service bindings: what each portal is sent (only the person's yondr_session), timeouts and the quiet drop-out, the
 // 30 s per-person cache, the merge and order of "needs you", the flow, apps per role, search, CORS, and the sign-in on
-// /home-next and /api/hub/*. Fictional people only. Runs in `npm test` (and so in `npm run build` and CI).
+// the home (/), /home-next (now a 301 to /) and /api/hub/*. Fictional people only. Runs in `npm test` (and so in `npm run build` and CI).
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import worker from '../src/worker/index.js';
@@ -244,24 +244,34 @@ test('search: each portal as the person, plus people and pages; foreign links dr
 });
 
 // ---------------------------------------------------------------- through the Worker
-test('the Worker: signed out, /home-next is a 302 to sign-in and /api/hub/* a 401', async () => {
+test('the Worker: signed out, the home is a 302 to sign-in, /home-next a 301 to / and /api/hub/* a 401', async () => {
   for (const host of ['overyondrdev.com', 'www.overyondrdev.com']) {
-    const page = await worker.fetch(new Request(`https://${host}/home-next`), env);
-    assert.equal(page.status, 302);
-    assert.match(page.headers.get('location'), /^https:\/\/auth\.overyondrdev\.com\/login\?return=/);
+    for (const p of ['/', '/classic']) {
+      const page = await worker.fetch(new Request(`https://${host}${p}`), env);
+      assert.equal(page.status, 302);
+      assert.match(page.headers.get('location'), /^https:\/\/auth\.overyondrdev\.com\/login\?return=/);
+    }
+    const old = await worker.fetch(new Request(`https://${host}/home-next`), env);
+    assert.equal(old.status, 301);
+    assert.equal(old.headers.get('location'), `https://${host}/`);
     for (const p of ['/api/hub/me', '/api/hub/inbox', '/api/hub/search?q=ab']) assert.equal((await worker.fetch(new Request(`https://${host}${p}`), env)).status, 401);
   }
 });
 
-test('the Worker: signed in, the hub answers JSON (no-store) and /home-next serves the page', async () => {
+test('the Worker: signed in, the hub answers JSON (no-store), / serves the home and /home-next 301s to /', async () => {
   const r = await worker.fetch(await asPerson(LEE, '/api/hub/me?tz=UTC'), env);
   assert.equal(r.status, 200);
   assert.match(r.headers.get('cache-control'), /no-store/);
   assert.equal((await r.json()).first, 'Lee');
-  const page = await worker.fetch(await asPerson(LEE, '/home-next'), env).catch((e) => e);
-  // HTMLRewriter exists only in workerd; the route itself is what matters here.
-  if (page instanceof Error) assert.match(page.message, /HTMLRewriter/);
-  else assert.equal(page.status, 200);
+  for (const p of ['/', '/classic']) {
+    const page = await worker.fetch(await asPerson(LEE, p), env).catch((e) => e);
+    // HTMLRewriter exists only in workerd; the route itself is what matters here.
+    if (page instanceof Error) assert.match(page.message, /HTMLRewriter/);
+    else assert.equal(page.status, 200);
+  }
+  const old = await worker.fetch(await asPerson(LEE, '/home-next'), env);
+  assert.equal(old.status, 301);
+  assert.equal(old.headers.get('location'), 'https://overyondrdev.com/');
   const post = await worker.fetch(new Request('https://overyondrdev.com/api/hub/me', { method: 'POST', headers: (await asPerson(LEE)).headers }), env);
   assert.equal(post.status, 405);
 });

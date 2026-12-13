@@ -1,188 +1,106 @@
 ---
-// The Yondr Dev Portal home: served at https://overyondrdev.com/ by the Worker (src/worker/index.js), which fills in
-// the signed-in email from the Yondr Google sign-in. Everyone signs in once (Google, @overyondr.com only) and picks a
-// portal here. To add a portal: one entry below (keep `key` 1–9 unique), plus its host in auth/src/pages.js SITES.
-import Portal from '../layouts/Portal.astro';
-
-const portals = [
-  {
-    key: '1', id: 'website', c: 'forest', href: '/website', host: 'overyondrdev.com/website',
-    name: 'Website Review', kicker: 'Review & feedback',
-    blurb: 'Explore today’s site and the redesign side by side, and leave feedback on any page.',
-    cta: 'Review the website',
-    icon: '<rect x="3" y="4" width="18" height="14" rx="2.5"/><path d="M3 8.5h18M7 6.25h.01M9.5 6.25h.01"/><path d="M8 21h8M12 18v3"/>',
-  },
-  {
-    key: '2', id: 'requests', c: 'moss', href: 'https://requests.overyondrdev.com/', host: 'requests.overyondrdev.com',
-    name: 'Marketing Requests', kicker: 'Ask the marketing team',
-    blurb: 'Request work from marketing, share a brief, and follow it all the way to delivery.',
-    cta: 'Make a request',
-    icon: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
-  },
-  {
-    key: '3', id: 'ads', c: 'lichen', href: 'https://ads.overyondrdev.com/', host: 'ads.overyondrdev.com',
-    name: 'Ad Campaigns', kicker: 'Display ad library',
-    blurb: 'Browse, review and download Yondr’s display ads, and update their copy.',
-    cta: 'Open the ad library',
-    icon: '<path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
-  },
-  {
-    key: '4', id: 'assets', c: 'sage', href: 'https://assets.overyondrdev.com/', host: 'assets.overyondrdev.com',
-    name: 'Asset Library', kicker: 'Logos, fonts & photos',
-    blurb: 'Find the right approved logo, font or photo, see how to use it, and download it in the size and format you need.',
-    cta: 'Find an asset',
-    icon: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m21 15-4.5-4.5L8 19"/>',
-  },
-  {
-    key: '5', id: 'cards', c: 'offwhite', href: 'https://cards.overyondrdev.com/', host: 'cards.overyondrdev.com',
-    name: 'Christmas Card Request', kicker: 'Client gifting', seasonal: true,
-    blurb: 'Add the clients who should receive a Yondr Christmas card this year.',
-    cta: 'Add card recipients',
-    icon: '<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12.5h18"/><path d="M12 8c-1.5-3.5-6-4-6-1.25C6 8 9 8 12 8Zm0 0c1.5-3.5 6-4 6-1.25C18 8 15 8 12 8Z"/>',
-  },
-  {
-    // Live since 11 Dec 2026 (the owner's "put tasks live").
-    key: '6', id: 'tasks', c: 'stone', href: 'https://tasks.overyondrdev.com/', host: 'tasks.overyondrdev.com',
-    name: 'Yondr Tasks', kicker: 'Marketing team projects',
-    blurb: 'Plan projects and run your day: boards, lists, calendars and timelines, with an Inbox that only tells you what needs you.',
-    cta: 'Open Yondr Tasks',
-    icon: '<rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M8 2.5v3M16 2.5v3M7.5 11l2 2 4-4M7.5 17h9"/>',
-  },
-];
-const arrow = '<path d="M5 12h14M13 6l6 6-6 6"/>';
-
-// Announced but not built yet: shown as muted cards, not links. When one launches, move it into `portals` above.
-const comingSoon = [
-  {
-    id: 'decks', name: 'Deck Builder',
-    blurb: 'Build on-brand presentations from approved slides in minutes.',
-    icon: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 9h6M7 12h10"/>',
-  },
-  {
-    id: 'brand', name: 'Brand Guidelines',
-    blurb: 'How Yondr looks and sounds: logo, colour, type, voice and examples.',
-    icon: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5-4-10-9-10Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/>',
-  },
-];
+// The Yondr home, "One thing at a time" (owner-approved design, 13 Dec 2026; live at / since 13 Dec; handbook 13 "The
+// Yondr home"). Served at https://overyondrdev.com/ by the Worker (src/worker/index.js), behind the same sign-in as
+// every page. The preview address /home-next 301s here; the previous home is at /classic until 20 Dec 2026.
+//
+// What it shows comes from the hub (src/worker/hub.js): /api/hub/me (you, your apps with counts, status) and
+// /api/hub/inbox (what needs you, the flow, your week, upcoming dates). The page itself is static; public/js/home.js
+// renders it. UI kit: yondr-ui.css + yondr-shell.js (the sidebar is the app switcher), yondr-avatar.js, and the portal
+// icon map yondr-icons.js/.css (scripts/shared/, copied in at build). "What's new" is src/data/whats-new.json.
+import whatsNew from '../data/whats-new.json';
+const news = JSON.stringify((whatsNew.items || []).slice(0, 6)).replace(/</g, '\\u003c');
 ---
-<Portal title="Yondr Dev Portal" description="The Yondr Dev Portal: Website Review, Marketing Requests, Ad Campaigns, Asset Library, Christmas Card Requests and Yondr Tasks.">
-  <style>
-    /* The warm Mist band with the greeting and your avatar (UI kit .y-band), then a card per portal. Little text. */
-    .hi { display: flex; align-items: center; gap: 18px; }
-    .hi .y-av { flex: none; width: 56px; height: 56px; font-size: 19px; }
-    .hi .y-h1 { font-size: clamp(30px, 3.4vw, 42px); }
-    .hi-sub { margin: 6px 0 0; color: var(--y-sub); }
-    .count { margin-top: 14px; }
-
-    .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 18px; }
-    .grid > li { display: flex; }
-    .tile { position: relative; flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 16px; align-items: start;
-      padding: 22px 22px 20px; text-decoration: none; color: inherit; transition: border-color var(--y-speed) var(--y-ease), transform var(--y-speed) var(--y-ease); }
-    .tile:hover { border-color: var(--y-rule); transform: translateY(-2px); }
-    .tile:focus-visible { outline: 3px solid var(--y-focus); outline-offset: 3px; }
-    .tile .y-tile-ic { grid-row: span 2; }
-    .tile .y-tile-ic svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-    .tile h2 { margin: 2px 0 0; font: var(--y-w) 18px/1.3 var(--y-font); color: var(--y-head); }
-    .tile .kicker { grid-column: 2; margin: 0; color: var(--y-sub); font-size: 14px; }
-    .tile .go { grid-row: 1; grid-column: 3; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: var(--y-r-pill); color: var(--y-head);
-      border: 1.5px solid var(--y-rule); transition: background var(--y-speed) var(--y-ease), border-color var(--y-speed) var(--y-ease); }
-    .tile:hover .go { background: var(--y-accent); border-color: var(--y-accent); color: var(--y-on-accent); }
-    .tile .meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
-    .tile .host { color: var(--y-sub); font-size: 13px; overflow-wrap: anywhere; }
-    .tile kbd { margin-left: auto; }
-    .y-chip[hidden] { display: none; }
-
-    .soon { margin-top: 32px; }
-    .soon ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
-    .soon li { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1.5px dashed var(--y-rule); border-radius: var(--y-r-card); color: var(--y-sub); }
-    .soon .y-tile-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-    .soon .sname { color: var(--y-head); }
-    .after { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 28px; }
-    .hint { margin: 0; font-size: 13.5px; color: var(--y-sub); }
-    .admin { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .admin[hidden] { display: none; }
-    @media (hover: none) { .hint, .tile kbd { display: none; } }
-    @media (max-width: 420px) { .tile .host { display: none; } .hi .y-av { width: 44px; height: 44px; font-size: 15px; } }
-  </style>
-
-  <section class="y-band hello-band" aria-labelledby="hello">
-    <div class="pt-wrap">
-      <div class="hi rise">
-        <span class="y-av y-av--lg" data-pt-av data-y-av="" aria-hidden="true"></span>
-        <div>
-          <p class="y-eyebrow">Yondr Dev Portal</p>
-          <h1 class="y-h1" id="hello"><span data-greeting>Welcome</span><span data-name></span></h1>
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Your Yondr home: what needs you across every portal, one thing at a time." />
+    <meta name="theme-color" content="#FCFDF8" />
+    <title>Home · Yondr</title>
+    <link rel="icon" href="/brand/yondr-dark-green.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/205tf-milling-triplex1mm-98ffbd27.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/205tf-exposure-20-61ae5f52.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/css/yondr-type.css" />
+    <link rel="stylesheet" href="/css/yondr-ui.css" />
+    <link rel="stylesheet" href="/css/yondr-icons.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+  </head>
+  <body class="y-app hn">
+    <a class="y-skip" href="#main">Skip to content</a>
+    <div class="y-shell" id="hn-shell">
+      <aside class="y-sb" id="y-sidebar" aria-label="Main"></aside>
+      <div class="y-main">
+        <div class="hn-canvas">
+          <div class="hn-top">
+            <button type="button" class="hn-search" data-hn-search aria-haspopup="dialog" aria-controls="hn-find">
+              <svg class="y-i y-i--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <span>Search everything</span><kbd class="y-kbd" data-hn-kbd aria-hidden="true">Ctrl K</kbd>
+            </button>
+          </div>
+          <main id="main" class="hn-center" tabindex="-1">
+            <div class="hn-stage">
+              <div class="hn-greet">
+                <span class="hn-me" aria-hidden="true"><span class="y-av" data-hn-av data-y-av=""></span><span class="hn-sun" data-hn-sun></span></span>
+                <div>
+                  <h1 class="hn-h1"><span data-hn-hello>Hello</span><span data-hn-first></span></h1>
+                  <p class="hn-lead" data-hn-lead aria-live="polite"><span class="y-muted">Getting your day ready…</span></p>
+                </div>
+              </div>
+              <div class="hn-next-wrap" data-hn-next>
+                <div class="hn-next hn-skel" aria-hidden="true"><span></span><span></span><span></span></div>
+              </div>
+            </div>
+          </main>
+          <div class="hn-opener">
+            <button type="button" data-hn-open aria-haspopup="dialog" aria-controls="hn-sheet" aria-expanded="false">
+              <span class="hn-up" aria-hidden="true"><svg class="y-i y-i--sm" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></span>
+              <span>See everything you have going on</span><span class="hn-num" data-hn-total hidden></span>
+            </button>
+          </div>
+          <footer class="hn-strip" aria-label="This week and quick actions">
+            <div class="hn-week" data-hn-week hidden>
+              <span class="hn-lbl">This week</span><span class="hn-wkmini" data-hn-wkmini></span>
+              <ol class="hn-days" data-hn-days></ol>
+            </div>
+            <nav class="hn-qa" aria-label="Start something" data-hn-qa></nav>
+          </footer>
         </div>
       </div>
-      <p class="count"><span class="y-chip y-chip--lichen"><span class="y-chip-dot" aria-hidden="true"></span>{portals.length} portals, one sign-in</span></p>
     </div>
-  </section>
 
-  <div class="pt-wrap">
-    <nav aria-label="Portals">
-      <ul class="grid">
-        {portals.map((p, i) => (
-          <li class="rise" style={`--i:${i + 1}`}>
-            <a class="tile y-card" href={p.href} title={p.blurb} data-portal={p.id} data-key={p.key} aria-describedby={`d-${p.id}`}>
-              <span class="y-tile-ic y-tile-ic--lg" data-c={p.c} aria-hidden="true"><svg viewBox="0 0 24 24" set:html={p.icon} /></span>
-              <h2>{p.name}</h2>
-              <span class="go" aria-hidden="true"><svg class="y-i y-i--sm" viewBox="0 0 24 24" set:html={arrow} /></span>
-              <p class="kicker" id={`d-${p.id}`}>{p.kicker}</p>
-              <span class="meta">
-                {p.seasonal && <span class="y-chip y-chip--live">Seasonal</span>}
-                <span class="y-chip y-chip--sage" data-last hidden>Last visited</span>
-                <span class="host">{p.host}</span>
-                <kbd class="y-kbd" aria-hidden="true">{p.key}</kbd>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-
-    <section class="soon rise" style={`--i:${portals.length + 1}`} aria-labelledby="soon-h">
-      <h2 class="y-eyebrow" id="soon-h">Coming soon</h2>
-      <ul>
-        {comingSoon.map((c) => (
-          <li data-soon={c.id} title={c.blurb}>
-            <span class="y-tile-ic" data-c="stone" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={c.icon} /></span>
-            <span class="sname">{c.name}</span>
-          </li>
-        ))}
-      </ul>
+    <div class="hn-scrim" data-hn-scrim hidden></div>
+    <section class="hn-sheet" id="hn-sheet" role="dialog" aria-modal="true" aria-labelledby="hn-sheet-t" aria-describedby="hn-sheet-d" hidden>
+      <div class="hn-grab" data-hn-grab aria-hidden="true"><span></span></div>
+      <header class="hn-sh-hd" data-hn-drag>
+        <div>
+          <h2 id="hn-sheet-t" tabindex="-1">Everything you have going on</h2>
+          <p id="hn-sheet-d" data-hn-sheet-sub></p>
+        </div>
+        <button type="button" class="y-btn y-btn--icon hn-x" data-hn-close aria-label="Close">
+          <svg class="y-i y-i--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div class="hn-sh-body" data-hn-sheet-body></div>
     </section>
 
-    <div class="after">
-      <p class="hint">Press <kbd class="y-kbd">1</kbd>–<kbd class="y-kbd">{portals.length}</kbd> to jump in</p>
-      <div class="admin" data-admin-link hidden>
-        <a class="y-btn y-btn--sm" href="https://feedback.overyondrdev.com/admin">Feedback dashboard</a>
-        <a class="y-btn y-btn--sm" href="https://ops.overyondrdev.com/">Yondr Ops</a>
+    <div class="hn-find-scrim" data-hn-find-scrim hidden></div>
+    <div class="hn-find" id="hn-find" role="dialog" aria-modal="true" aria-label="Search everything" hidden>
+      <div class="hn-find-box">
+        <svg class="y-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" data-hn-q placeholder="Search requests, tasks, assets, ads, people…" autocomplete="off" spellcheck="false"
+          role="combobox" aria-expanded="false" aria-controls="hn-results" aria-autocomplete="list" aria-label="Search everything" />
+        <kbd class="y-kbd" aria-hidden="true">Esc</kbd>
       </div>
+      <div class="hn-results" id="hn-results" role="listbox" aria-label="Results" data-hn-results></div>
+      <p class="hn-find-foot y-small y-muted" data-hn-find-foot>Type at least two letters. Results only include what you can open.</p>
     </div>
-  </div>
 
-  <script is:inline>
-    (function () {
-      // Greeting by time of day, and your first name from the signed-in address (chad.smith@… → Chad).
-      var h = new Date().getHours();
-      document.querySelector('[data-greeting]').textContent = h < 5 ? 'Welcome' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-      window.addEventListener('yondr:me', function (e) {
-        var first = (e.detail.email || '').split('@')[0].split(/[._-]/)[0];
-        if (/^[a-z]{2,}$/i.test(first)) document.querySelector('[data-name]').textContent = ', ' + first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
-      });
-
-      var KEY = 'yondr-portal-last';
-      var last = null;
-      try { last = localStorage.getItem(KEY); } catch (e) {}
-      document.querySelectorAll('.tile').forEach(function (tile) {
-        if (last && tile.dataset.portal === last) tile.querySelector('[data-last]').hidden = false;
-        tile.addEventListener('click', function () { try { localStorage.setItem(KEY, tile.dataset.portal); } catch (e) {} });
-      });
-      document.addEventListener('keydown', function (e) {
-        if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || /input|textarea|select/i.test(e.target.tagName) || e.target.isContentEditable) return;
-        var tile = document.querySelector('.tile[data-key="' + e.key + '"]');
-        if (tile) tile.click();
-      });
-    })();
-  </script>
-</Portal>
+    <script is:inline type="application/json" id="hn-whats-new" set:html={news}></script>
+    <script is:inline src="/js/yondr-icons.js"></script>
+    <script is:inline src="/js/yondr-shell.js"></script>
+    <script is:inline src="/js/yondr-avatar.js"></script>
+    <script is:inline src="/js/home.js" defer></script>
+  </body>
+</html>

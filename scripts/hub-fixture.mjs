@@ -1,4 +1,4 @@
-// Fictional hub answers for the Yondr home (/home-next), shaped exactly like src/worker/hub.js returns them, for the
+// Fictional hub answers for the Yondr home (/), shaped exactly like src/worker/hub.js returns them, for the
 // layout check (scripts/check-portal-layout.mjs) and the home check (scripts/check-home.mjs). Nobody real: the people
 // are the platform's fictional cast. Dates are relative to today so "due today" and the week always make sense.
 //   fixture('busy')      a marketing person with things in every portal (the approved mockup's content)

@@ -1,7 +1,7 @@
 // Routes requests by hostname; all content is static assets in dist/.
-//   overyondrdev.com, www.  -> the Dev Portal: home (/) with every portal, Website Review (/website, V1 / V2 / V3),
-//                              the UI kit (/design), the new Yondr home in preview (/home-next) and its hub API
-//                              (/api/hub/*, ./hub.js)
+//   overyondrdev.com, www.  -> the Dev Portal: the Yondr home (/, what needs you across every portal) and its hub API
+//                              (/api/hub/*, ./hub.js), Website Review (/website, V1 / V2 / V3), the UI kit (/design) and
+//                              the previous home (/classic, until 20 Dec 2026); /home-next (the preview) 301s to /
 //   v2.overyondrdev.com     -> NOT here: V2 is its own Worker (repo Overyondrdev/overyondr-website-v2)
 //   anything else (v1.overyondrdev.com, and overyondr.com after cutover) -> the V1 site
 import site from '../v1/site.json' with { type: 'json' };
@@ -89,8 +89,8 @@ function queryRoute(url) {
 const DEV_HOST = /(^|\.)overyondrdev\.com$|^(127\.0\.0\.1|localhost)$/;
 // The Dev Portal home and the UI kit page (/design) are not website pages, so they get the widget without the website
 // toolbar and tour.
-// Pages without the website toolbar: the Dev Portal home, the new home in preview and the UI kit page.
-const NO_TOOLBAR = new Set(['/', '/home-next', '/design']);
+// Pages without the website toolbar: the Yondr home, the previous home and the UI kit page.
+const NO_TOOLBAR = new Set(['/', '/classic', '/design']);
 function withWidget(res, url) {
   const host = url.hostname;
   const type = res.headers.get('content-type') || '';
@@ -113,8 +113,9 @@ async function route(request, env, user) {
   if (PORTAL_HOSTS.has(host)) {
     if (url.pathname === '/') return portalPage(env, request, '/portal');
     if (url.pathname === '/website') return portalPage(env, request, '/portal-website');
-    // The new Yondr home, in preview until the owner says "ship it" (then it moves to /; handbook 13 "The Yondr home").
-    if (url.pathname === '/home-next') return portalPage(env, request, '/portal-home-next');
+    // The previous home (every portal as a tile), kept for a week after the new home went live on 13 Dec 2026 (handbook
+    // 13 "The Yondr home"); remove it (and src/pages/portal-classic.astro) after 20 Dec 2026.
+    if (url.pathname === '/classic') return portalPage(env, request, '/portal-classic');
     if (HUB_PATHS.has(url.pathname)) return hubRoute(request, env, user.email);
     if (url.pathname === '/website/') return Response.redirect(new URL('/website', url), 301);
     if (url.pathname === '/autofix-test') return portalPage(env, request, '/portal-autofix-test'); // auto-fix test page (Dev Portal only)
@@ -203,6 +204,9 @@ async function handle(request, env) {
   // The hub API's CORS preflight (other portals' Cmd+K) carries no cookie, so it is answered before the sign-in check;
   // it says only which origins may ask (https://*.overyondrdev.com), never anything about a person.
   if (request.method === 'OPTIONS' && PORTAL_HOSTS.has(host) && HUB_PATHS.has(url.pathname)) return hubPreflight(request);
+  // The new home's preview address (13 Dec 2026): it is the home now. A redirect to / says nothing about anyone, so it is
+  // answered before the sign-in (which then returns people to /, not to the old address).
+  if (PORTAL_HOSTS.has(host) && url.pathname === '/home-next') return Response.redirect(new URL('/', url), 301);
   const user = await currentUser(request, env).catch(() => null); // DEV_EMAIL counts on localhost only
   if (SIGNIN_HOST.test(host) && !user) {
     // Pages go to the sign-in; the hub API answers 401 JSON (the page reloads, which signs in).

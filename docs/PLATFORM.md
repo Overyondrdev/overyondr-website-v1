@@ -275,7 +275,7 @@ nightly on weekdays and on demand, with actions pinned by SHA and traces off, th
 
 ## 10. Hub API: one home across the portals
 
-The Yondr home (`overyondrdev.com/home-next`, in preview until the owner says "ship it") shows each person what needs
+The Yondr home (`overyondrdev.com`, live since 13 Dec 2026; `/home-next` 301s there) shows each person what needs
 them in every portal. It is fed by the **hub** in the Dev Portal Worker (`src/worker/hub.js`). The hub lives there,
 not in `yondr-auth`, so that a hub problem can never stop sign-in.
 

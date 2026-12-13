@@ -146,6 +146,14 @@ check(/class="y-mbar-menu" aria-controls="y-sidebar" aria-expanded="false" aria-
 check(!S.personKey('sam.rivers@overyondr.com').includes('sam'), 'shell: the remembered choice is not stored under the email');
 eq(S.personKey('A@overyondr.com'), S.personKey('a@overyondr.com'), 'shell: one choice per person');
 eq(S.safeHref('//evil.example'), '#', 'shell: protocol-relative links refused');
+// The portal's icon tile beside its name (toolIcon), only when yondr-icons.js is loaded; plain name otherwise.
+check(!S.sidebarHTML({ ...cfg, toolIcon: 'requests' }).includes('y-ptile') || !!globalThis.YondrIcons, 'shell: no tile without yondr-icons.js');
+await import(new URL('./shared/yondr-icons.js', import.meta.url));
+const withIcon = S.sidebarHTML({ ...cfg, toolIcon: 'requests' });
+check(/<a class="y-sb-tool y-sb-tool--ic" href="\/"><span class="y-ptile y-ptile--xs" data-p="requests" aria-hidden="true">.*<\/span><span>Requests<\/span><\/a>/.test(withIcon), 'shell: toolIcon puts the portal tile beside the name');
+check(S.mbarHTML({ ...cfg, toolIcon: 'requests' }).includes('y-sb-tool--ic'), 'shell: the phone menu bar shows the tile too');
+check(S.sidebarHTML({ ...cfg, toolIcon: 'nope' }).includes('<a class="y-sb-tool" href="/">Requests</a>'), 'shell: an unknown toolIcon falls back to the name');
+check(/\.y-sb-tool--ic \{[^}]*display: inline-flex/.test(css), 'yondr-ui.css: the tool name with its tile sits in a row');
 
 if (problems.length) {
   console.error('UI kit (scripts/shared):\n  ' + problems.join('\n  '));

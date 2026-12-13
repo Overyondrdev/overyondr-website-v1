@@ -11,25 +11,11 @@ same habits:
 
 _Screenshots below use example data._
 
-## The Dev Portal home (overyondrdev.com)
+## The Yondr home (overyondrdev.com)
 
-![Dev Portal home](images/portal-home.png)
-
-- A greeting with your first name, then the portals: **Website Review**, **Marketing Requests**, **Ad Campaigns**,
-  **Asset Library**, **Christmas Card Request** (marked *Seasonal*).
-- Below them, **Coming soon**: **Deck Builder** and **Brand Guidelines** (shown, not clickable yet).
-- Keys **1–5** jump straight in; your **last visited** portal is marked.
-- Admins also see **Feedback dashboard** and **Yondr Ops** links.
-- On phones the portals stack and the header stays one row.
-
-<img src="images/portal-home-phone.png" alt="Dev Portal on a phone" width="280">
-
-Adding a portal: [Runbooks](09-runbooks.md#add-a-new-site-or-portal).
-
-## The new Yondr home (preview: overyondrdev.com/home-next)
-
-The owner-approved new home, **"One thing at a time"** (13 Dec 2026). It is live as a preview at
-<https://overyondrdev.com/home-next>, signed in only. The current home stays at `/` until the owner says "ship it".
+The home, **"One thing at a time"** (owner-approved 13 Dec 2026, live at <https://overyondrdev.com> since 13 Dec),
+signed in only. The old preview address, `/home-next`, redirects here. The previous home (every portal as a tile) stays
+at <https://overyondrdev.com/classic> until 20 Dec 2026, then goes.
 
 - **A personal greeting:** your photo (or initials), "Good morning, *first name*", and how many things need you today.
 - **The next thing, one card at a time:** what it is, which portal and who it's from, when it's due.

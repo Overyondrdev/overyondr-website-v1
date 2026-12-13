@@ -1,4 +1,4 @@
 {
-  "_about": "Upcoming dates on the Yondr home (/home-next) for people who are not Brand Schedule members (members see the schedule's key dates instead). Owner-edited: add, change or remove items here in a PR (handbook 13 'The Yondr home'). Fields: title (plain text), date and optional end (YYYY-MM-DD), optional url (https on overyondrdev.com, or a path). Past items drop off by themselves. Example item: { \"title\": \"Sales kickoff\", \"date\": \"2027-01-12\", \"url\": \"https://requests.overyondrdev.com/\" }. Empty: the card is hidden.",
+  "_about": "Upcoming dates on the Yondr home (/) for people who are not Brand Schedule members (members see the schedule's key dates instead). Owner-edited: add, change or remove items here in a PR (handbook 13 'The Yondr home'). Fields: title (plain text), date and optional end (YYYY-MM-DD), optional url (https on overyondrdev.com, or a path). Past items drop off by themselves. Example item: { \"title\": \"Sales kickoff\", \"date\": \"2027-01-12\", \"url\": \"https://requests.overyondrdev.com/\" }. Empty: the card is hidden.",
   "items": []
 }
