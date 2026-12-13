@@ -230,8 +230,14 @@ deliberately **not** in the Dev Portal; anyone else signed in sees a polite "You
 
 The marketing team's task manager: plan projects and run your day. **Live since 11 Dec 2026** (key 6 on the Dev
 Portal); the staging twin (`staging-tasks.overyondrdev.com`) has fictional people and a sample workspace to try.
+**The redesign and My board are live** (13 Dec 2026, tasks-portal#6, #9 and #11): a calm task panel and quieter
+screens, and the warm A look of the UI kit (collapsible sidebar, Google avatars with initials as the fallback).
 
 - **My Tasks** is your home: everything assigned to you, in every project, grouped Overdue, Today, Next 7 days, Later.
+- **My board** (`/board`, under My Tasks): everyone's own private board, apart from their projects. Only its owner can
+  open it (not admins, not app owners). Columns To do / Doing / Done, which its owner can rename, add and reorder; a card
+  in Done is done. Its cards show in My Tasks with a "My board" tag (a setting) and in its owner's Workload and Content
+  calendar only. A card can move into a project; project tasks never move onto a board.
 - **Projects** in a workspace, seen as a **Board** (columns by status or by section), **List** (edit in place),
   **Calendar** (month or week) or **Timeline**. **Drag** cards to move them (press and hold on a phone); with a
   keyboard: Space, arrows, Space. Start a project blank or from a template (Campaign launch, Event, Content calendar),
