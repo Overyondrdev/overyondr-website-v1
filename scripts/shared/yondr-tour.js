@@ -5,13 +5,16 @@
 //   const tour = YondrTour.create({
 //     id: 'assets', version: 2,                       // the portal's tour id and tourVersion (a whole number)
 //     steps: [{ id: 'search', target: '[data-tour=search]', title: 'Find anything', body: 'Search by name…',
-//               since: 1, major: true, roles: ['admin'] }],   // roles: optional; since: the version that added it
+//               since: 1, major: true, roles: ['admin'],      // roles: optional; since: the version that added it
+//               before: async () => openPage('/a/1') }],     // optional: open the page the step points at first
+//                                                            // (return false to skip the step)
 //     roles: ['viewer'],                               // the signed-in person's roles (for steps with roles)
 //     user: email,                                     // whose local fallback to use
 //     api: '/api/tour', headers: { 'X-Yondr-Assets': '1' },   // GET ?tour=<id>, POST { tour, seen_version, done }
 //   });
 //   tour.auto();   // on page load: the full tour on a first visit, or a mini tour of new steps, once each
 //   tour.start();  // the "Tour" button: replay the full tour any time
+//   End-to-end tests that are not about the tour set localStorage 'yondr-tour.off' = '1': auto() then shows nothing.
 //
 // Rules (handbook 13 "Tours"): never forced (Skip and Escape always close it, and both count as seen); shown on a first
 // visit, tracked by login in the portal's own database (tour_progress), localStorage only as a fallback; a step with
@@ -137,6 +140,7 @@
 
     async function auto() {
       if (ui) return false;
+      try { if (root.localStorage.getItem(LS + 'off') === '1') return false; } catch { /* no storage: shown as usual */ }
       await load();
       const p = plan(cfg.steps, { seen, version: cfg.version, roles: cfg.roles, mode: 'auto' });
       if (p.record) { await save(p.record, false); return false; }
@@ -167,7 +171,8 @@
 
     function open(steps, kind) {
       if (!doc || !doc.body) return false;
-      const live = steps.filter((s) => resolve(s));
+      // A step with before() (it opens the page it points at) is checked when it is reached; the rest now.
+      const live = steps.filter((s) => typeof s.before === 'function' || resolve(s));
       if (!live.length) return false;
       save(cfg.version, false); // shown once = seen (Skip counts as seen)
       const back = doc.activeElement;
@@ -214,11 +219,24 @@
       }
       const relayout = () => { if (!raf) raf = root.requestAnimationFrame(layout); };
 
-      function show(n, dir) {
-        while (n >= 0 && n < live.length && !resolve(live[n])) n += dir || 1; // gone since the tour opened: skip it
-        if (n < 0) n = 0;
-        const res = n < live.length ? resolve(live[n]) : null;
-        if (!res) { close(true); return; }
+      let busy = false;
+      async function show(n, dir) {
+        if (busy || !ui) return;
+        busy = true;
+        let res = null;
+        try {
+          for (; n >= 0 && n < live.length; n += dir || 1) { // a step whose target is gone is skipped
+            const st = live[n];
+            if (typeof st.before === 'function') {
+              wrap.classList.add('yt-wait');
+              try { if ((await st.before(st)) === false) continue; } catch { continue; } finally { wrap.classList.remove('yt-wait'); }
+              if (!ui) return;
+            }
+            res = resolve(st);
+            if (res) break;
+          }
+        } finally { busy = false; }
+        if (!res) { if (n < 0 && i >= 0 && dir < 0) return; close(true); return; }
         i = n;
         const s = live[i];
         target = res.el;
@@ -250,6 +268,7 @@
           if (e.shiftKey && a <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
           else if (!e.shiftKey && (a === f.length - 1 || a === -1)) { e.preventDefault(); f[0].focus(); }
         }
+        e.stopPropagation(); // the page's own shortcuts wait until the tour is closed
       }
       function onClick(e) {
         const t = e.target;

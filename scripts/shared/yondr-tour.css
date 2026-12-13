@@ -20,6 +20,7 @@
 }
 .yt-block { position: absolute; inset: 0; pointer-events: auto; background: transparent; }
 .yt-root.yt-nospot .yt-block { background: var(--yt-dim); }
+.yt-root.yt-wait .yt-block, .yt-root.yt-wait .yt-card { cursor: progress; }
 .yt-ring { position: fixed; left: var(--yt-rx, 0); top: var(--yt-ry, 0); width: var(--yt-rw, 0); height: var(--yt-rh, 0); border-radius: 12px;
   box-shadow: 0 0 0 2px var(--yt-line), 0 0 0 7px var(--yt-glow), 0 0 0 200vmax var(--yt-dim); pointer-events: none; }
 .yt-ring[hidden] { display: none; }
