@@ -182,6 +182,7 @@ Light and dark use `light-dark()` exactly as the Brand Schedule: the device's se
 | `yondr-shell.js` | Renders and wires the sidebar from a config (`YondrShell.mount`), or wires a portal's own sidebar markup (`YondrShell.wire`); icon set (`YondrShell.icon`); `toolIcon` puts the portal's tile beside its name | public files |
 | `yondr-avatar.js` | Google photo or initials on a brand tint (`YondrAvatar.html/el/paint/load`) | public files |
 | `yondr-icons.js`, `yondr-icons.css` | The portal icon map and tile colours ([Portal icons](#portal-icons)) | public files, loaded before `yondr-shell.js` |
+| `yondr-tour.js`, `yondr-tour.css` | The one tour every portal uses ([Tours](#tours)); self-contained, so the Brand Schedule and Christmas Cards vendor them too | public files |
 
 All three are dependency-free and CSP-clean (no inline styles or scripts; no `eval`), and work as a classic `<script>`
 or an ES-module import (they set `globalThis.YondrShell` / `YondrAvatar`). `npm run build` here runs
@@ -191,10 +192,31 @@ Change them **here first**, then copy unchanged.
 
 ### The sidebar: behaviour and markup contract
 
-- **Expanded** 248 px; **rail** 64 px (icons only; labels become tooltips but stay in the accessible name; counts
-  become Lichen dots). The collapse button at the bottom has `aria-controls` and `aria-expanded`; **`[`** toggles it
-  (not while typing). The choice is **remembered per person** (localStorage key `yondr-ui.rail.<hash of the email>`,
-  any storage failure ignored). With no saved choice it **starts collapsed below 1024 px**.
+**Owner, 13 Dec 2026:** *"I don't think it should always be open unless people specifically want that. There is a reason
+to have it closed, and sometimes the user will want it open, but the logic can't be distracting or get in the way of
+the UI."*
+
+- **Default: the rail** (64 px; icons only; labels become tooltips but stay in the accessible name; counts become Lichen
+  dots), for everyone, unless the person pinned it open. The CSS default is the rail, so nothing opens late.
+- **Peek:** rest the pointer on the rail for **500 ms** (`YondrShell.PEEK_DELAY`, the one constant; a portal can pass
+  `peekDelay`), or move keyboard focus into it, and it floats open at 248 px **over** the page with a soft shadow. The
+  page never moves (its grid track stays 64 px: no layout shift). Every pointer move restarts the wait, so crossing the
+  rail, or sliding along it, never opens it. It closes **300 ms** after the pointer leaves, when focus leaves, or on
+  Escape. It never peeks during a drag (a button held, an HTML drag, or `y-dragging` on `<html>`), or while a dialog,
+  a bottom sheet (`aria-modal`) or the tour is open. Rail tooltips show only when it isn't peeking.
+- **Pin:** the pin button at the top of the open sidebar (`.y-sb-pin`, `aria-pressed`, "Keep the sidebar open")
+  docks it at 248 px, pushing the page; unpin returns to the rail. **`[`** toggles the pin (not while typing). The choice
+  is **remembered per person** in localStorage (`yondr-ui.pin.<hash of the email>`; any storage failure ignored), per
+  portal (each portal is its own origin). The last choice in this browser (`yondr-ui.pin.last`) is applied when
+  `yondr-shell.js` runs, before the shell is drawn; motion only starts from the second frame (`y-shell-ready`).
+- **Wide canvases stay the rail**, even pinned: `data-sidebar="rail"` on `<html>`, `<body>` or `.y-shell` (it may change
+  while the page is open; a single-page app sets it per view). Today: Tasks boards and timelines, the Asset Library's
+  asset pages (the review viewer). Below **1024 px** it is always the rail (no pin button there).
+- Classes on `<html>`: `y-docked` (pinned and allowed), `y-rail` (not docked; older portal code reads it), `y-peek`,
+  `y-rail-only`, `y-drawer-open`. API: `shell.pin(bool?)`, `isPinned()`, `peek(bool)`, `isPeeking()`,
+  `setRailOnly(bool)`; `collapse()`/`isCollapsed()` still work (collapse = unpin). `YondrShell.layout(state)` is the
+  pure rule. `npm run check:shell` (a global Playwright, not in CI) tests hover intent, no layout shift, the grace,
+  Escape, keyboard focus, drag, dialogs, the pin across reloads, rail-only pages, narrow screens and the phone drawer.
 - **Phones (≤ 720 px):** a slim top bar (`.y-mbar`: menu button, logo, tool label) and a **slide-over drawer**: focus
   moves into it, Tab stays inside, Escape or the scrim closes it, focus returns to the menu button, the page behind is
   `inert`. Labels always show in the drawer, and its list scrolls, whatever the saved rail choice.
@@ -241,8 +263,8 @@ holding `.y-sb-top` (`a.y-sb-logo` with light/dark `<img class="y-light-only|y-d
 `button.y-sb-close`), `.y-sb-search`, `.y-sb-action`, `nav.y-sb-nav` with `p.y-sb-h` group labels and `a.y-sb-i`
 items (an `svg.y-i` or `span.y-sb-sq[data-c]`, `span.y-sb-lb` label, optional `span.y-sb-cnt[aria-hidden]` plus a
 `.y-vh` spoken count; `aria-current="page"` on the active one; `data-y-tip` = the tooltip), and `.y-sb-foot` with
-`.y-sb-me` and `button.y-sb-toggle[aria-controls][aria-expanded]`; a `header.y-mbar` with `button.y-mbar-menu` first in
-`.y-main`. Then call `YondrShell.wire({ user })`. Only CSS is also fine (no rail memory, drawer or shortcut then).
+`.y-sb-me`; `button.y-sb-pin[aria-controls][aria-pressed]` goes in `.y-sb-top` (wire() adds it if missing); a `header.y-mbar` with `button.y-mbar-menu` first in
+`.y-main`. Then call `YondrShell.wire({ user })`. Only CSS is also fine (the rail only: no peek, pin, drawer or shortcut then).
 `YondrShell.sidebarHTML(config)` returns the exact markup, for server rendering.
 
 ### Avatars: Google photo, else initials
@@ -334,6 +356,69 @@ in a bottom sheet). **Live at <https://overyondrdev.com>** since 13 Dec 2026; th
   - `npm run check:home` tests the sheet (open, focus trap, Escape, ×, scrim, drag, timings, reduced motion, phone
     layout), Later, search, a click crawl, link safety and axe (with `AXE_PATH`), at 375, 768, 1280 and 1440 px.
   - Both use a global Playwright and are not in CI. `npm test` covers the hub's data paths with fake bindings.
+
+## Tours
+
+**Owner, 13 Dec 2026:** *"Each portal has its own tutorial. Brief but informative. Don't use the Lichen color as the
+outline to highlight. Shown on the first visit, tracked based on the user's login. It can always be accessed if they
+want to go back to it, but we aren't forcing it on the user. If we add a new feature then we do a mini tutorial on the
+new feature for existing users and add that step to the main tutorial if it's a major feature."*
+
+**One tour, in every portal:** `scripts/shared/yondr-tour.js` and `yondr-tour.css` (unchanged copies everywhere; each
+portal's CI compares them with main here; `scripts/check-shared-tour.mjs` runs in the build, and `npm run check:shell`
+drives it in a browser). The CSS uses the kit's tokens when present and its own brand values otherwise, so the Brand
+Schedule and Christmas Cards (no UI kit) vendor the same two files rather than an adapted copy.
+
+- **Spotlight on the real element:** a soft Dark Green 2 px outline (ink in dark mode) with a gentle shadow, **never
+  Lichen**; the page outside is dimmed and clicks there do nothing. A small white card: the step count, a title, one
+  line, Back / Next (Done, or Got it for one step) / Skip. A step pointing into the kit's sidebar opens the rail while
+  it shows.
+- **Never forced:** Skip and Escape always close it, and both count as seen. **Tour** in the sidebar footer (or the
+  portal's own Help / "?" button) replays the full tour any time.
+- **Keyboard and screen readers:** focus moves to Next and stays in the card (Tab), ← → step, Escape closes, focus goes
+  back; the card is a labelled dialog and each step is announced (`aria-live`). Reduced motion: no movement. **Phones
+  (≤ 720 px): a bottom card** (the top when the target sits where the card would be).
+- **A missing target skips the step**; a target that exists but is hidden (the phone drawer) gets the card without a
+  spotlight. A step can open its page first (`before`), and the tour returns to where it started.
+- **Tracked by login in the portal's own database:** an additive table `tour_progress (email, tour_id, seen_version,
+  completed_at, updated_at)`; `GET /api/tour?tour=<id>` and `POST /api/tour { tour, seen_version, done }` (signed in,
+  the portal's CSRF rule on POST; the version only ever goes up). localStorage is only the fallback when the API can't
+  be reached. The home uses the small D1 `yondr-home` (V1 binding `HOME_DB`). Staging resets empty the table, so test
+  people start fresh. End-to-end tests that aren't about the tour set `localStorage['yondr-tour.off'] = '1'`.
+
+**Adding a feature to a tour:** add a step with `since: tourVersion + 1` and bump the portal's `tourVersion`. People who
+saw the tour get a **mini tour of only the new steps**, once ("New · 1 of 1"). A step is **major** by default and joins
+the full tour for new people; `major: false` keeps a minor step out of the full tour (its text then lives in the
+portal's Help or README). Steps can be limited to roles (`roles: ['admin']`).
+
+```js
+const tour = YondrTour.create({
+  id: 'assets', version: 1, user: me.email, roles: ['admin'],
+  api: '/api/tour', headers: { 'X-Yondr-Assets': '1' },                   // the portal's CSRF header
+  steps: [{ id: 'find', target: '.y-sb-search', title: 'Find any asset', body: 'Search by name…', since: 1 },
+          { id: 'download', target: '[data-dl]', before: openAnAsset, title: 'Download the right file', body: '…', since: 1 }],
+});
+tour.auto();   // page load: the full tour on a first visit, or a mini tour of new steps
+tour.start();  // the Tour button
+```
+
+**The tours (version 1):**
+
+| Portal | Steps (title: line) |
+| --- | --- |
+| Home | Your next thing: Each day we pick the one thing that needs you most. Start here. · Do it, or Later: Do it opens it where it lives. Later moves it to the back for today. · See everything: Everything you have going on, across every portal, in one list. · Search everything: Press ⌘K (Ctrl K) to find requests, tasks, assets, ads and people. · Every app, one click: The sidebar takes you to each portal. A number means something is waiting. |
+| Marketing Requests | Start a request: Tell us what you need in a few short questions, about 3–5 minutes. · Track it here: My requests shows where each one stands and who is on it. · Reviews and delivery *(requesters)*: Questions, reviews and finished work that need you land in Your work. · Approve requests *(approvers)*: Requests from your team wait here. Approve or decline in one click. · Pick up new work *(marketing team)*: New requests land in the Work queue. Assign them, or take one. · People and routing *(leads)*: Choose who handles each request type, and who approves. |
+| Yondr Tasks | Your day starts here: My tasks shows everything assigned to you, in every project. · Your own board: Your private to-dos in To do, Doing and Done. Only you see it. · Drag to move work: Open a project as a board and drag cards between columns. On a phone, press and hold. · Everything about a task: Click a task to open its panel: dates, files, comments and subtasks. · Only what needs you: The Inbox collects mentions, replies and due dates. Workload shows who has room. |
+| Asset Library | Find any asset: Search by name, or pick your vertical in the sidebar. Press / anywhere. · Download the right file: Every asset page has its sizes and formats. Drafts never download. · Comment on the spot: Click the asset to comment. Reply, agree, or @mention a colleague. · Keep your favourites: Save the assets you use most in a collection. · Add new assets *(contributors)*: Upload here. A Brand admin approves them before anyone sees them. · Approve uploads *(Brand admins)*: New uploads and review rounds wait here for your approval. |
+| Ad Library | Start with a campaign: Each card shows a campaign’s status, dates and approved ads. Open one to see it all. · Find and download ads: Filter by size or status, open an ad, or tick several to download a zip. · Review waiting ads *(editors)*: Review lists every ad waiting for approval, oldest first. · Edit the copy *(editors)*: Click Edit to change an ad’s text with a live preview. · Give people access *(admins)*: On People, make someone a viewer, editor or admin. · Need anything else? *(viewers)*: Help has answers to everything, and this tour. |
+| Feedback admin | Everything people sent: New feedback lands in the Inbox. Open an item to read it in full. · Decide in one click *(owners)*: Implement has it built, Later parks it with a reminder, Deny closes it. · Open an item *(admins)*: Reply, assign an owner or move it along. Owners make the final call. · See the flow: The Board shows every item by stage. Drag a card to move it on. · Find any item: Search by words, page or person. Press / anywhere. |
+| Yondr Ops | Today at a glance: The Overview shows what is up, what broke and what needs you. · Issues to look at: Everything that needs a person, each with an owner and a status. · Every site, watched: Checks run every five minutes. Run them now from here. · Fixes waiting for you: Auto-fixes wait here until an owner approves them for live. · People and roles *(owners)*: Change who can do what in every portal, from one place. |
+| Brand Schedule | Change when: Drag a bar sideways to change when. · Change the order: Drag a name up or down to change the order. Dates reflow. · Open the details: Click any item to open details and comment. · Careful with live work *(editors)*: Items in progress ask you to confirm twice. · Moves become requests *(everyone else)*: Items in progress need the owner’s OK: your move becomes a request. |
+| Christmas Cards | Add your clients: Add one person at a time, or upload our address spreadsheet. · Your list: Only you and the card team see it. Fix anything marked Needs a look. · For the card team *(admins)*: Admin has everyone’s clients, the deadline and the export. |
+
+Each tour replaces that portal's earlier one (the Asset Library's 5 steps and its review viewer's tutorial, Tasks' 7,
+the Schedule's 4, the Ad Library's role tour, the Requests "How it works" toggle, the Christmas card guide). The
+Requests staging **Walkthrough** (the owner's role-by-role demo on staging) is a test tool, not a tour, and stays.
 
 ## Portal icons
 
