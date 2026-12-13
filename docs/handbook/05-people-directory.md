@@ -41,6 +41,12 @@ If a sync is missed, the next use of the picker after 7 hours triggers a catch-u
 - Optional: a **Team** column (header `Team` or `Department`, any case) and a **Manager E-Mail** column (header
   `Manager` or `Manager E-Mail`; the manager's @overyondr.com address). Spell each team the same way on every row
   ("Marketing", not "Mktg"); capitals don't matter. Without these columns everything works as before.
+  **Marketing Requests reads the Team column as a person's department and vertical** (13 Dec 2026): use a name from
+  its Department list (Sales, Account Relations, Partnerships, Customer Success, Operations, Product, Policy &
+  Government Affairs, People, Finance, Executive, Marketing, Other) or a vertical (Education, Entertainment, Commercial,
+  Special Events); other names it knows (e.g. "Partner Success", "Tours & Talent") are listed in its People & routing →
+  *Vertical and department rules*. Until the column exists (it doesn't yet, Dec 2026), the job title and reporting line
+  are used.
 - Removing someone from the sheet removes them from suggestions at the next sync.
 - Changes appear within about 6 hours. Need it sooner? Ask the hub session to run a sync.
 

@@ -187,6 +187,13 @@ How to add it to a field:
 5. Keep server-side validation as it is (work emails only where the field requires it). The picker helps people
    type; it doesn't replace checks.
 
+**Department and vertical (13 Dec 2026).** The directory itself only carries title, team and manager. Marketing
+Requests works out each person's vertical (Education, Entertainment, Commercial, Special Events, or Inside Team) and
+pre-fills their department from those (team → job title → reporting line), with rules stored as data in its People &
+routing (marketing-request-portal README "Vertical and department"). Other portals that need a person's department or
+vertical should reuse those rules (`public/js/shared/departments.js` there), not keep a second list. The sheet has no
+Team column yet; when HR adds one (header `Team` or `Department`), use the names from that list.
+
 Teams come from the sheet's optional `Team` column (`GET https://auth.overyondrdev.com/api/people/teams` lists them
 with counts). Rules that route or approve should name a team (`team:Design`) or a person (`person:<email>`), never a
 hard-coded list of people (handbook 05, "Teams, managers and approvers").
