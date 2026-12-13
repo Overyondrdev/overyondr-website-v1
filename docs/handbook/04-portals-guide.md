@@ -63,8 +63,17 @@ at <https://overyondrdev.com/classic> until 20 Dec 2026, then goes.
   Done), who is on it, the due date and the one thing you need to do next. **Your work** (a column on wide screens, a
   button on smaller ones) puts what waits on you first, then your **projects** and their requests. Group related
   requests into a **project** from the brief's first step.
-- **Your details**: on first visit you confirm your department, vertical, region and manager once; your Google profile
+- **Your details**: on first visit you confirm your department, region and manager once; your Google profile
   photo shows as your avatar (initials when there is none).
+- **Vertical and department** (owner, 13 Dec 2026): your **vertical** is worked out automatically, not chosen:
+  Education, Entertainment, Commercial, Special Events, or **Inside Team** for everyone else. It comes from the staff
+  directory (job title, team, reporting line) and imported org charts, and is shown read-only (*Vertical: Education*,
+  *From the staff directory*) with **Not right? Let us know**, a correction a marketing admin approves. Your
+  **department** stays your selection from the same list as before (Sales, Account Relations, Partnerships, Customer
+  Success, Operations, Product, Policy & Government Affairs, People, Finance, Executive, Marketing, Other), pre-filled
+  the same way. Admins override either in **People & routing**, where the **Vertical and department rules** (words in a
+  job title, other names) are data they can edit without code. What a person, an admin or an org chart chose is never
+  replaced by the directory. Routing is unchanged: Inside Team requests go to the manager.
 - **Approvals**: your manager is the default approver. Pick someone else from the directory if needed.
 - **Approver by vertical** (live 12 Dec 2026, marketing-request-portal#30): **People & routing → Process → Approver by
   vertical** names one approver per vertical (directory picker; admins and owners; audited). Commercial and Entertainment
