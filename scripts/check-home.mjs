@@ -53,7 +53,9 @@ async function open(width, kind = 'busy', extra = {}) {
   page.on('pageerror', (e) => errors.push(String(e.message || e)));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await page.route(`${PORTAL}/api/hub/**`, hubRoute(kind));
-  await page.route(`${PORTAL}/**`, (r) => (new URL(r.request().url()).pathname.startsWith('/api/hub/') ? r.fallback() : serve(r)));
+  // The home tour has been seen (check-portal-layout.mjs checks the tour itself).
+  await page.route(`${PORTAL}/api/tour**`, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"seen_version":1000,"ok":true}' }));
+  await page.route(`${PORTAL}/**`, (r) => (/^\/api\/(hub\/|tour)/.test(new URL(r.request().url()).pathname) ? r.fallback() : serve(r)));
   await page.route('https://auth.overyondrdev.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"people":[],"photos":{}}' }));
   // Links are never followed: the crawl only checks them.
   await page.route(/^https:\/\/(?!overyondrdev\.com\/)/, (r) => r.fulfill({ status: 204, body: '' }));

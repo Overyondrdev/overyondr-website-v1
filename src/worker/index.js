@@ -10,6 +10,8 @@ import { loginUrl, yondrUser } from './yondr-session.js';
 import { isYondrFont, serveFont } from '../../scripts/shared/fonts.js';
 // The hub behind the Yondr home: asks every portal what needs the signed-in person (handbook 02 "Hub API").
 import { HUB_PATHS, hubPreflight, hubRoute } from './hub.js';
+// The home tour's progress per person (D1 yondr-home, handbook 13 "Tours").
+import { TOUR_PATH, tourRoute } from './tour.js';
 
 // The feedback tool is its own Worker (repo Overyondrdev/yondr-feedback, feedback.overyondrdev.com). This site only
 // embeds its script and sends the old dashboard address there.
@@ -117,6 +119,7 @@ async function route(request, env, user) {
     // 13 "The Yondr home"); remove it (and src/pages/portal-classic.astro) after 20 Dec 2026.
     if (url.pathname === '/classic') return portalPage(env, request, '/portal-classic');
     if (HUB_PATHS.has(url.pathname)) return hubRoute(request, env, user.email);
+    if (url.pathname === TOUR_PATH) return tourRoute(request, env, user.email);
     if (url.pathname === '/website/') return Response.redirect(new URL('/website', url), 301);
     if (url.pathname === '/autofix-test') return portalPage(env, request, '/portal-autofix-test'); // auto-fix test page (Dev Portal only)
     if (url.pathname === '/design') return portalPage(env, request, '/portal-design'); // the UI kit, every component (handbook 13)
@@ -210,7 +213,7 @@ async function handle(request, env) {
   const user = await currentUser(request, env).catch(() => null); // DEV_EMAIL counts on localhost only
   if (SIGNIN_HOST.test(host) && !user) {
     // Pages go to the sign-in; the hub API answers 401 JSON (the page reloads, which signs in).
-    if ((request.method === 'GET' || request.method === 'HEAD') && !HUB_PATHS.has(url.pathname))
+    if ((request.method === 'GET' || request.method === 'HEAD') && !HUB_PATHS.has(url.pathname) && url.pathname !== TOUR_PATH)
       return new Response(null, { status: 302, headers: { location: loginUrl(request), 'cache-control': 'no-store' } });
     return new Response(JSON.stringify({ error: 'Please sign in with your Yondr Google account.' }), {
       status: 401,
