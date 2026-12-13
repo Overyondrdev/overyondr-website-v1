@@ -6,35 +6,35 @@ import Portal from '../layouts/Portal.astro';
 
 const portals = [
   {
-    key: '1', id: 'website', href: '/website', host: 'overyondrdev.com/website',
+    key: '1', id: 'website', c: 'forest', href: '/website', host: 'overyondrdev.com/website',
     name: 'Website Review', kicker: 'Review & feedback',
     blurb: 'Explore today’s site and the redesign side by side, and leave feedback on any page.',
     cta: 'Review the website',
     icon: '<rect x="3" y="4" width="18" height="14" rx="2.5"/><path d="M3 8.5h18M7 6.25h.01M9.5 6.25h.01"/><path d="M8 21h8M12 18v3"/>',
   },
   {
-    key: '2', id: 'requests', href: 'https://requests.overyondrdev.com/', host: 'requests.overyondrdev.com',
+    key: '2', id: 'requests', c: 'moss', href: 'https://requests.overyondrdev.com/', host: 'requests.overyondrdev.com',
     name: 'Marketing Requests', kicker: 'Ask the marketing team',
     blurb: 'Request work from marketing, share a brief, and follow it all the way to delivery.',
     cta: 'Make a request',
     icon: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
   },
   {
-    key: '3', id: 'ads', href: 'https://ads.overyondrdev.com/', host: 'ads.overyondrdev.com',
+    key: '3', id: 'ads', c: 'lichen', href: 'https://ads.overyondrdev.com/', host: 'ads.overyondrdev.com',
     name: 'Ad Campaigns', kicker: 'Display ad library',
     blurb: 'Browse, review and download Yondr’s display ads, and update their copy.',
     cta: 'Open the ad library',
     icon: '<path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
   },
   {
-    key: '4', id: 'assets', href: 'https://assets.overyondrdev.com/', host: 'assets.overyondrdev.com',
+    key: '4', id: 'assets', c: 'sage', href: 'https://assets.overyondrdev.com/', host: 'assets.overyondrdev.com',
     name: 'Asset Library', kicker: 'Logos, fonts & photos',
     blurb: 'Find the right approved logo, font or photo, see how to use it, and download it in the size and format you need.',
     cta: 'Find an asset',
     icon: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m21 15-4.5-4.5L8 19"/>',
   },
   {
-    key: '5', id: 'cards', href: 'https://cards.overyondrdev.com/', host: 'cards.overyondrdev.com',
+    key: '5', id: 'cards', c: 'offwhite', href: 'https://cards.overyondrdev.com/', host: 'cards.overyondrdev.com',
     name: 'Christmas Card Request', kicker: 'Client gifting', seasonal: true,
     blurb: 'Add the clients who should receive a Yondr Christmas card this year.',
     cta: 'Add card recipients',
@@ -42,7 +42,7 @@ const portals = [
   },
   {
     // Live since 11 Dec 2026 (the owner's "put tasks live").
-    key: '6', id: 'tasks', href: 'https://tasks.overyondrdev.com/', host: 'tasks.overyondrdev.com',
+    key: '6', id: 'tasks', c: 'stone', href: 'https://tasks.overyondrdev.com/', host: 'tasks.overyondrdev.com',
     name: 'Yondr Tasks', kicker: 'Marketing team projects',
     blurb: 'Plan projects and run your day: boards, lists, calendars and timelines, with an Inbox that only tells you what needs you.',
     cta: 'Open Yondr Tasks',
@@ -67,156 +67,109 @@ const comingSoon = [
 ---
 <Portal title="Yondr Dev Portal" description="The Yondr Dev Portal: Website Review, Marketing Requests, Ad Campaigns, Asset Library, Christmas Card Requests and Yondr Tasks.">
   <style>
-    /* The page's one Dark Green statement panel (brand guidelines §4, §6), with a soft lichen light in the corner. */
-    .hello { position: relative; overflow: hidden; isolation: isolate; margin-bottom: clamp(20px, 3vw, 28px);
-      padding: clamp(32px, 6vw, 72px) clamp(24px, 5vw, 64px); border-radius: calc(var(--yondr-radius) + 8px);
-      background: var(--yondr-forest); color: var(--yondr-offwhite); }
-    .hello::before { content: ''; position: absolute; z-index: -1; inset: -40% -20% auto auto; width: min(720px, 90%); aspect-ratio: 1; border-radius: 50%;
-      background: radial-gradient(closest-side, rgb(218 255 107 / .22), rgb(218 255 107 / .06) 55%, transparent); }
-    .hello::after { content: ''; position: absolute; z-index: -1; inset: auto auto -55% -15%; width: min(560px, 70%); aspect-ratio: 1; border-radius: 50%;
-      background: radial-gradient(closest-side, rgb(157 174 126 / .22), transparent); }
-    h1 { font: var(--weight-h1) clamp(2.5rem, 6vw, 4.5rem)/1.03 var(--font-display); letter-spacing: var(--track-h1); margin: 0 0 18px; color: var(--yondr-offwhite); max-width: 16ch; }
-    h1 em { font-style: normal; color: var(--yondr-lichen); }
-    .lede { margin: 0; font-size: clamp(17px, 2vw, 20px); line-height: 1.5; color: var(--yondr-sage); max-width: 46ch; }
-    .count { display: inline-flex; align-items: center; gap: 10px; margin-top: clamp(24px, 3vw, 32px); font-size: 14px; font-weight: 600; color: var(--yondr-offwhite); }
-    .count i { width: 8px; height: 8px; border-radius: 50%; background: var(--yondr-lichen); box-shadow: 0 0 0 5px rgb(218 255 107 / .18); }
+    /* The warm Mist band with the greeting and your avatar (UI kit .y-band), then a card per portal. Little text. */
+    .hi { display: flex; align-items: center; gap: 18px; }
+    .hi .y-av { flex: none; width: 56px; height: 56px; font-size: 19px; }
+    .hi .y-h1 { font-size: clamp(30px, 3.4vw, 42px); }
+    .hi-sub { margin: 6px 0 0; color: var(--y-sub); }
+    .count { margin-top: 14px; }
 
-    .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 24px); }
+    .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 18px; }
     .grid > li { display: flex; }
-    .tile {
-      position: relative; isolation: isolate; flex: 1; display: grid; grid-template-columns: auto 1fr; gap: 20px 22px; align-content: start;
-      padding: clamp(24px, 3vw, 36px); border-radius: calc(var(--yondr-radius) + 4px); text-decoration: none; overflow: hidden;
-      background: #fff; color: var(--yondr-ink); border: 1px solid var(--yondr-stone);
-      box-shadow: 0 1px 0 rgb(28 48 11 / .04);
-      transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .35s var(--ease), background .35s var(--ease);
-    }
-    /* A soft lichen glow that follows the card's corner on hover. */
-    .tile::after { content: ''; position: absolute; inset: auto -30% -60% auto; width: 70%; aspect-ratio: 1; border-radius: 50%;
-      background: radial-gradient(closest-side, rgb(218 255 107 / .55), transparent); opacity: 0; transition: opacity .45s var(--ease); z-index: -1; }
-    .tile:hover { transform: translateY(-4px); border-color: var(--yondr-forest); box-shadow: 0 28px 56px -32px rgb(28 48 11 / .45); }
-    .tile:hover::after, .tile:focus-visible::after { opacity: 1; }
-    .tile:focus-visible { outline: 3px solid var(--yondr-forest); outline-offset: 4px; }
-    .tile:active { transform: translateY(-1px); }
+    .tile { position: relative; flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 16px; align-items: start;
+      padding: 22px 22px 20px; text-decoration: none; color: inherit; transition: border-color var(--y-speed) var(--y-ease), transform var(--y-speed) var(--y-ease); }
+    .tile:hover { border-color: var(--y-rule); transform: translateY(-2px); }
+    .tile:focus-visible { outline: 3px solid var(--y-focus); outline-offset: 3px; }
+    .tile .y-tile-ic { grid-row: span 2; }
+    .tile .y-tile-ic svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .tile h2 { margin: 2px 0 0; font: var(--y-w) 18px/1.3 var(--y-font); color: var(--y-head); }
+    .tile .kicker { grid-column: 2; margin: 0; color: var(--y-sub); font-size: 14px; }
+    .tile .go { grid-row: 1; grid-column: 3; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: var(--y-r-pill); color: var(--y-head);
+      border: 1.5px solid var(--y-rule); transition: background var(--y-speed) var(--y-ease), border-color var(--y-speed) var(--y-ease); }
+    .tile:hover .go { background: var(--y-accent); border-color: var(--y-accent); color: var(--y-on-accent); }
+    .tile .meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+    .tile .host { color: var(--y-sub); font-size: 13px; overflow-wrap: anywhere; }
+    .tile kbd { margin-left: auto; }
+    .y-chip[hidden] { display: none; }
 
-    .icon { grid-row: span 2; width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center;
-      background: var(--yondr-forest); color: var(--yondr-lichen); transition: transform .35s var(--ease), background .35s var(--ease); }
-    .icon svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .tile:hover .icon { transform: rotate(-4deg) scale(1.04); }
-
-    .head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
-    .kicker { font: var(--weight-eyebrow) 13px/1.2 var(--font-display); letter-spacing: var(--track-eyebrow); text-transform: uppercase; color: var(--yondr-moss); }
-    .pill { font: 700 11px/1 var(--yondr-font-text); letter-spacing: .08em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
-    .pill.season { background: var(--yondr-lichen); color: var(--yondr-forest); }
-    .pill.last { background: var(--yondr-mist); color: var(--yondr-forest); }
-    .pill[hidden] { display: none; }
-    kbd { margin-left: auto; font: 600 12px/1 var(--yondr-font-text); padding: 5px 8px; border-radius: 6px; border: 1px solid var(--yondr-stone); color: var(--yondr-moss); background: var(--yondr-paper); }
-    h2 { grid-column: 2; font: var(--weight-h2) clamp(1.5rem, 2.2vw, 1.75rem)/1.15 var(--font-h2); letter-spacing: 0; margin: -4px 0 0; color: var(--yondr-forest); }
-    .blurb { grid-column: 1 / -1; margin: 0; font-size: 16px; line-height: 1.55; color: var(--yondr-ink); max-width: 46ch; }
-    .foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-top: 6px; }
-    .cta { display: inline-flex; align-items: center; gap: 10px; font: var(--weight-button) 15px/1.2 var(--font-button); min-height: var(--yondr-control-h); padding: 0 18px; border-radius: 999px;
-      background: var(--yondr-forest); color: var(--yondr-offwhite); transition: background .25s var(--ease); }
-    .cta svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--ease); }
-    .tile:hover .cta { background: var(--yondr-forest-deep); }
-    .tile:hover .cta svg { transform: translateX(4px); }
-    .host { font-size: 13px; color: var(--yondr-moss); overflow-wrap: anywhere; }
-
-    /* Coming soon: smaller, muted, not interactive. */
-    .soon { margin-top: clamp(28px, 4vw, 40px); }
-    .soon h2.soon-h { grid-column: auto; margin: 0 0 14px; font: var(--weight-eyebrow) 13px/1.4 var(--font-display); letter-spacing: var(--track-eyebrow); text-transform: uppercase; color: var(--yondr-moss); }
-    .soon ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 18px); }
-    .soon li { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: start; padding: 18px 20px;
-      border-radius: var(--yondr-radius); border: 1px dashed var(--yondr-stone); background: var(--yondr-paper); color: var(--yondr-ink); }
-    .soon .sicon { grid-row: span 3; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--yondr-mist); color: var(--yondr-moss); }
-    .soon .sicon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .soon .sname { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font: var(--weight-h2) 1.125rem/1.2 var(--font-h2); color: var(--yondr-forest); }
-    .soon .pill.soon-pill { background: var(--yondr-mist); color: var(--yondr-moss); border: 1px solid var(--yondr-stone); }
-    .soon p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--yondr-moss); }
-    @media (max-width: 860px) { .soon ul { grid-template-columns: 1fr; } }
-    .after { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-top: 28px; }
-    .hint { margin: 0; font-size: 14px; color: var(--yondr-moss); }
-    .hint kbd { margin: 0 2px; }
-    .admin { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 14px; color: var(--yondr-moss); }
+    .soon { margin-top: 32px; }
+    .soon ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+    .soon li { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1.5px dashed var(--y-rule); border-radius: var(--y-r-card); color: var(--y-sub); }
+    .soon .y-tile-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .soon .sname { color: var(--y-head); }
+    .after { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 28px; }
+    .hint { margin: 0; font-size: 13.5px; color: var(--y-sub); }
+    .admin { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .admin[hidden] { display: none; }
-    .admin a { display: inline-flex; align-items: center; min-height: var(--yondr-control-h); text-decoration: none; font: var(--weight-button) 15px/1.2 var(--font-button); color: var(--yondr-forest); border: 1.5px solid var(--yondr-stone); padding: 0 14px; border-radius: 999px; transition: border-color .2s, background .2s; }
-    .admin a:hover { border-color: var(--yondr-forest); background: var(--yondr-mist); }
-
-    /* An odd last tile spans the row on desktop so the grid never ends with a gap. */
-    .grid > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
-    @media (max-width: 420px) {
-      .tile { grid-template-columns: 1fr; gap: 14px; }
-      .icon { grid-row: auto; width: 52px; height: 52px; border-radius: 14px; }
-      .icon svg { width: 26px; height: 26px; }
-      h2 { grid-column: 1; margin: 0; }
-      .cta { width: 100%; justify-content: center; }
-      .host { display: none; }
-      .blurb { font-size: 15px; }
-    }
     @media (hover: none) { .hint, .tile kbd { display: none; } }
-    @media (pointer: coarse) { .admin a { min-height: 44px; display: inline-flex; align-items: center; } }
+    @media (max-width: 420px) { .tile .host { display: none; } .hi .y-av { width: 44px; height: 44px; font-size: 15px; } }
   </style>
 
-  <section class="hello dark rise" aria-labelledby="hello">
-    <p class="eyebrow">Yondr Dev Portal</p>
-    <h1 id="hello"><span data-greeting>Welcome</span><em data-name></em>.</h1>
-    <p class="lede">Everything the Yondr team builds and shares, in one place. Where would you like to go?</p>
-    <p class="count"><i aria-hidden="true"></i>{portals.length} portals, one sign-in</p>
+  <section class="y-band hello-band" aria-labelledby="hello">
+    <div class="pt-wrap">
+      <div class="hi rise">
+        <span class="y-av y-av--lg" data-pt-av data-y-av="" aria-hidden="true"></span>
+        <div>
+          <p class="y-eyebrow">Yondr Dev Portal</p>
+          <h1 class="y-h1" id="hello"><span data-greeting>Welcome</span><span data-name></span></h1>
+        </div>
+      </div>
+      <p class="count"><span class="y-chip y-chip--lichen"><span class="y-chip-dot" aria-hidden="true"></span>{portals.length} portals, one sign-in</span></p>
+    </div>
   </section>
 
-  <nav aria-label="Portals">
-    <ul class="grid">
-      {portals.map((p, i) => (
-        <li class="rise" style={`--i:${i + 1}`}>
-          <a class="tile" href={p.href} data-portal={p.id} data-key={p.key} aria-describedby={`d-${p.id}`}>
-            <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={p.icon} /></span>
-            <span class="head">
-              <span class="kicker">{p.kicker}</span>
-              {p.seasonal && <span class="pill season">Seasonal</span>}
-              <span class="pill last" data-last hidden>Last visited</span>
-              <kbd aria-hidden="true">{p.key}</kbd>
-            </span>
-            <h2>{p.name}</h2>
-            <p class="blurb" id={`d-${p.id}`}>{p.blurb}</p>
-            <span class="foot">
-              <span class="cta">{p.cta}<svg viewBox="0 0 24 24" aria-hidden="true" set:html={arrow} /></span>
-              <span class="host">{p.host}</span>
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </nav>
+  <div class="pt-wrap">
+    <nav aria-label="Portals">
+      <ul class="grid">
+        {portals.map((p, i) => (
+          <li class="rise" style={`--i:${i + 1}`}>
+            <a class="tile y-card" href={p.href} title={p.blurb} data-portal={p.id} data-key={p.key} aria-describedby={`d-${p.id}`}>
+              <span class="y-tile-ic y-tile-ic--lg" data-c={p.c} aria-hidden="true"><svg viewBox="0 0 24 24" set:html={p.icon} /></span>
+              <h2>{p.name}</h2>
+              <span class="go" aria-hidden="true"><svg class="y-i y-i--sm" viewBox="0 0 24 24" set:html={arrow} /></span>
+              <p class="kicker" id={`d-${p.id}`}>{p.kicker}</p>
+              <span class="meta">
+                {p.seasonal && <span class="y-chip y-chip--live">Seasonal</span>}
+                <span class="y-chip y-chip--sage" data-last hidden>Last visited</span>
+                <span class="host">{p.host}</span>
+                <kbd class="y-kbd" aria-hidden="true">{p.key}</kbd>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
 
-  <section class="soon rise" style={`--i:${portals.length + 1}`} aria-labelledby="soon-h">
-    <h2 class="soon-h" id="soon-h">Coming soon</h2>
-    <ul>
-      {comingSoon.map((c) => (
-        <li data-soon={c.id}>
-          <span class="sicon" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={c.icon} /></span>
-          <span class="sname">{c.name} <span class="pill soon-pill">Coming soon</span></span>
-          <p>{c.blurb}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
+    <section class="soon rise" style={`--i:${portals.length + 1}`} aria-labelledby="soon-h">
+      <h2 class="y-eyebrow" id="soon-h">Coming soon</h2>
+      <ul>
+        {comingSoon.map((c) => (
+          <li data-soon={c.id} title={c.blurb}>
+            <span class="y-tile-ic" data-c="stone" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={c.icon} /></span>
+            <span class="sname">{c.name}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
 
-  <div class="after">
-    <p class="hint">Tip: press <kbd>1</kbd>–<kbd>{portals.length}</kbd> to jump straight in.</p>
-    <div class="admin" data-admin-link hidden>
-      <span>Admin:</span>
-      <a href="https://feedback.overyondrdev.com/admin">Feedback dashboard</a>
-      <a href="https://ops.overyondrdev.com/">Yondr Ops</a>
+    <div class="after">
+      <p class="hint">Press <kbd class="y-kbd">1</kbd>–<kbd class="y-kbd">{portals.length}</kbd> to jump in</p>
+      <div class="admin" data-admin-link hidden>
+        <a class="y-btn y-btn--sm" href="https://feedback.overyondrdev.com/admin">Feedback dashboard</a>
+        <a class="y-btn y-btn--sm" href="https://ops.overyondrdev.com/">Yondr Ops</a>
+      </div>
     </div>
   </div>
 
   <script is:inline>
     (function () {
-      // Greeting by time of day, and a first name from the signed-in address (chad.smith@… → Chad).
+      // Greeting by time of day, and your first name from the signed-in address (chad.smith@… → Chad).
       var h = new Date().getHours();
       document.querySelector('[data-greeting]').textContent = h < 5 ? 'Welcome' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-      var email = (document.querySelector('[data-user-email]') || {}).textContent || '';
-      var first = email.split('@')[0].split(/[._-]/)[0];
-      if (/^[a-z]{2,}$/i.test(first)) document.querySelector('[data-name]').textContent = ', ' + first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
+      window.addEventListener('yondr:me', function (e) {
+        var first = (e.detail.email || '').split('@')[0].split(/[._-]/)[0];
+        if (/^[a-z]{2,}$/i.test(first)) document.querySelector('[data-name]').textContent = ', ' + first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
+      });
 
       var KEY = 'yondr-portal-last';
       var last = null;
