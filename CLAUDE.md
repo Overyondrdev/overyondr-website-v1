@@ -18,7 +18,7 @@ Every merge to `main` is built by Cloudflare Workers Builds and live about a min
 
 | Host | Serves |
 | --- | --- |
-| `overyondrdev.com`, `www.` | The **Yondr Dev Portal**: home `/` lists every portal (Website Review, Marketing Requests, Ad Campaigns, Asset Library, Christmas Card Request; `src/pages/portal.astro`); `/website` is Website Review with the V1 / V2 choice (`src/pages/portal-website.astro`). Add a portal = one entry in `portals` there + its host in `auth/src/pages.js` `SITES` |
+| `overyondrdev.com`, `www.` | The **Yondr Dev Portal**: home `/` lists every portal (Website Review, Marketing Requests, Ad Campaigns, Asset Library, Christmas Card Request; `src/pages/portal.astro`); `/website` is Website Review with the V1 / V2 choice (`src/pages/portal-website.astro`); `/home-next` is the new Yondr home in preview (`src/pages/portal-home-next.astro`, `public/js/home-next.js`), fed by the hub API `/api/hub/*` (`src/worker/hub.js`: service bindings to each portal's binding-only `Hub` entrypoint, as the person; docs/PLATFORM.md §10). Add a portal = one entry in `portals` there + its host in `auth/src/pages.js` `SITES` |
 | `v1.overyondrdev.com` | The migrated V1 site |
 | `v2.overyondrdev.com` | **Not this repo.** V2 (the Loba redesign) is its own Worker `overyondr-website-v2`, repo [Overyondrdev/overyondr-website-v2](https://github.com/Overyondrdev/overyondr-website-v2). Don't add V2 code here |
 | `cards.overyondrdev.com` | Christmas card list app: its own repo, [Overyondrdev/christmass-cards](https://github.com/Overyondrdev/christmass-cards) |
@@ -109,6 +109,9 @@ Never force-push `main`. Never commit `dist/`, `node_modules/`, `.migrate/`, `.e
 - `npx wrangler dev` — run the real Worker + assets locally (after `npm run build`)
 - `npm run check:links` — broken-link check through the real Worker (`scripts/check-links.mjs`, after `npm run build`;
   internal links only, blocking in CI)
+- `npm test` — the hub's tests with fake service bindings (`test/hub.test.mjs`; also run by `npm run build`)
+- `npm run check:home` — the Yondr home's behaviour check (bottom sheet, focus trap, drag, reduced motion, search, click
+  crawl, axe with `AXE_PATH`) at 375–1440 px (`scripts/check-home.mjs`, after `npm run build`; global Playwright, not in CI)
 - `npm run check:layout` — layout check of the Dev Portal pages and the sign-in pages at 375–1440 px
   (`scripts/check-portal-layout.mjs`, after `npm run build`; handbook 13). Uses a globally installed Playwright, no
   dependency here; skips with a message without one. Not in CI

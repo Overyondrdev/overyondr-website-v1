@@ -9,7 +9,7 @@ Everything runs on **Cloudflare** (one account, `3fac6c19097c5692e17198cffa81808
 
 | Address | What it is | Worker | Repository | Deploys |
 | --- | --- | --- | --- | --- |
-| `overyondrdev.com`, `www.` | Dev Portal home; `/website` = Website Review | `overyondr-website-v1` | `overyondr-website-v1` | Workers Builds on merge |
+| `overyondrdev.com`, `www.` | Dev Portal home; `/website` = Website Review; `/home-next` = the new Yondr home (preview) and its hub API (`/api/hub/*`) | `overyondr-website-v1` | `overyondr-website-v1` | Workers Builds on merge |
 | `v1.overyondrdev.com` | Website V1: overyondr.com rebuilt off Squarespace | `overyondr-website-v1` | `overyondr-website-v1` | Workers Builds on merge |
 | `v2.overyondrdev.com` | Website V2: the redesign (future overyondr.com) | `overyondr-website-v2` | `overyondr-website-v2` | Workers Builds on merge |
 | `v3.overyondrdev.com` | Website V3: a new design concept (the "Be Here Now" homepage, dynamic and animated; home page only; never public) | `overyondr-website-v3` | `overyondr-website-v3` | Workers Builds on merge |
@@ -39,6 +39,35 @@ Worker serves the fonts itself, same-origin and **only behind its own sign-in**,
 `yondr-v1-licensed-fonts`; the files never sit in a repository (all are public) and the Asset Library never offers them
 for download. Public pages keep open-licence fonts: the Christmas card's `/holiday` (Fraunces, Inter Tight) and, out of
 scope, the future public overyondr.com. How a tool adopts it: [13 → Brand type](13-design-system.md#brand-type-exposure-and-milling).
+
+## Hub API: one home across the portals
+
+The **Yondr home** (`overyondrdev.com/home-next`, in preview until the owner says "ship it") shows each person what
+needs them in every portal, one thing at a time. The Dev Portal Worker (`overyondr-website-v1`, `src/worker/hub.js`) is
+the hub.
+
+- **How it asks:** over a service binding to each portal's binding-only entrypoint `Hub`: Requests, Tasks, the Asset
+  Library, the Ad Library, Feedback and the Brand Schedule. It forwards the person's own `yondr_session` and nothing
+  else, so each portal answers only what that person may open.
+- **Timing:** each portal gets 1.5 s; a slow one drops out quietly. Answers are cached 30 s per person.
+- **Other sources:** Yondr Ops' staff status (binding `OPS`) and the people directory (binding `AUTH`).
+- **Public hosts:** on every portal's public host, `/api/hub/*` answers 404.
+- **Why the Dev Portal:** keep the sign-in Worker small, so a hub problem can never stop sign-in.
+
+The full contract and how to add a portal: [PLATFORM.md §10](../PLATFORM.md#10-hub-api-one-home-across-the-portals).
+The page itself: [04](04-portals-guide.md#the-new-yondr-home-preview-overyondrdevcomhome-next) and
+[13](13-design-system.md#the-yondr-home-one-thing-at-a-time).
+
+| Binding (V1) | Worker | Entrypoint | Summary gives |
+| --- | --- | --- | --- |
+| `HUB_REQUESTS` | `yondr-marketing-requests` | `Hub` | approvals, final reviews, rounds ready for your review, questions, release checks (leads), your requests |
+| `HUB_TASKS` | `yondr-tasks` | `Hub` | Inbox items that need you, tasks due today or overdue, your week, the portfolio pulse (owners/admins) |
+| `HUB_ASSETS` | `yondr-asset-library` | `Hub` | assets waiting for approval and open requests (Brand admins), what's newly published for you |
+| `HUB_ADS` | `yondr-ad-portal` | `Hub` | campaigns with ads to review (editors), unread notifications, recently approved campaigns |
+| `HUB_FEEDBACK` | `yondr-feedback` | `Hub` | review rounds you're named on, items assigned to you, mentions, urgent owner decisions |
+| `HUB_SCHEDULE` | `yondr-schedule` | `Hub` | key dates and your inbox, members only |
+| `OPS` | `yondr-ops` | (default) | `GET /api/status/public` |
+| `AUTH` | `yondr-auth` | (default) | `GET /api/people` (names, people in search) |
 
 ## Data: where it lives
 

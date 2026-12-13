@@ -26,6 +26,31 @@ _Screenshots below use example data._
 
 Adding a portal: [Runbooks](09-runbooks.md#add-a-new-site-or-portal).
 
+## The new Yondr home (preview: overyondrdev.com/home-next)
+
+The owner-approved new home, **"One thing at a time"** (13 Dec 2026). It is live as a preview at
+<https://overyondrdev.com/home-next>, signed in only. The current home stays at `/` until the owner says "ship it".
+
+- **A personal greeting:** your photo (or initials), "Good morning, *first name*", and how many things need you today.
+- **The next thing, one card at a time:** what it is, which portal and who it's from, when it's due.
+  - **Do it** opens it where it lives.
+  - **Later** moves it to the back for today (remembered in your browser only).
+  - "Then:" shows what's after it.
+  - When nothing needs you: **You're all caught up.**
+- **See everything you have going on** (the handle at the bottom) opens a sheet:
+  - the flow **Request → Approval → Tasks → Review → Library**, with what needs you highlighted, plus what's off the path
+    (feedback, the schedule);
+  - your **week**, **Start something** (new request, new task, upload or find an asset), **Upcoming** dates (the Brand
+    Schedule's key dates for its members, otherwise a short list the owner edits) and **What's new**.
+  - Close it with Escape, ×, a click outside, or by dragging it down. On phones it fills the screen and the stages are a
+    list.
+- **The sidebar is the app switcher:** your apps with a count of what needs you in each. You only see the apps you can
+  use. Someone who only asks for work sees Requests, the Asset Library and Website review; Tasks, the Ad Library,
+  Feedback and the Brand Schedule appear for people with a role there.
+- **Search everything:** Cmd K (Mac) or Ctrl K (or `/`) searches requests, tasks and projects, assets, campaigns and
+  ads, feedback, the schedule's key dates and people, and returns only what you can open.
+- If a portal is slow, the home shows the rest and says which one didn't answer.
+
 ## Website Review (overyondrdev.com/website)
 
 ![Website Review: choose V1, V2 or V3](images/website-review.png)

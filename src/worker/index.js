@@ -1,12 +1,15 @@
 // Routes requests by hostname; all content is static assets in dist/.
-//   overyondrdev.com, www.  -> the Dev Portal: home (/) with every portal, Website Review (/website, V1 / V2 / V3) and
-//                              the UI kit (/design)
+//   overyondrdev.com, www.  -> the Dev Portal: home (/) with every portal, Website Review (/website, V1 / V2 / V3),
+//                              the UI kit (/design), the new Yondr home in preview (/home-next) and its hub API
+//                              (/api/hub/*, ./hub.js)
 //   v2.overyondrdev.com     -> NOT here: V2 is its own Worker (repo Overyondrdev/overyondr-website-v2)
 //   anything else (v1.overyondrdev.com, and overyondr.com after cutover) -> the V1 site
-import site from '../v1/site.json';
+import site from '../v1/site.json' with { type: 'json' };
 import { loginUrl, yondrUser } from './yondr-session.js';
 // The brand type (Exposure + Milling) for the Dev Portal pages: the canonical helper every tool copies (handbook 13).
 import { isYondrFont, serveFont } from '../../scripts/shared/fonts.js';
+// The hub behind the Yondr home: asks every portal what needs the signed-in person (handbook 02 "Hub API").
+import { HUB_PATHS, hubPreflight, hubRoute } from './hub.js';
 
 // The feedback tool is its own Worker (repo Overyondrdev/yondr-feedback, feedback.overyondrdev.com). This site only
 // embeds its script and sends the old dashboard address there.
@@ -86,20 +89,22 @@ function queryRoute(url) {
 const DEV_HOST = /(^|\.)overyondrdev\.com$|^(127\.0\.0\.1|localhost)$/;
 // The Dev Portal home and the UI kit page (/design) are not website pages, so they get the widget without the website
 // toolbar and tour.
+// Pages without the website toolbar: the Dev Portal home, the new home in preview and the UI kit page.
+const NO_TOOLBAR = new Set(['/', '/home-next', '/design']);
 function withWidget(res, url) {
   const host = url.hostname;
   const type = res.headers.get('content-type') || '';
   if (!DEV_HOST.test(host) || !type.includes('text/html')) return res;
   const portal = PORTAL_HOSTS.has(host);
   const project = portal ? 'portal' : 'v1';
-  const toolbar = portal && (url.pathname === '/' || url.pathname === '/design') ? '' : ' data-toolbar="website"';
+  const toolbar = portal && NO_TOOLBAR.has(url.pathname) ? '' : ' data-toolbar="website"';
   const tag = `<script src="${FEEDBACK}/widget.js" data-project="${project}"${toolbar} defer></script>`;
   return new HTMLRewriter()
     .on('body', { element(el) { el.append(tag, { html: true }); } })
     .transform(res);
 }
 
-async function route(request, env) {
+async function route(request, env, user) {
   const url = new URL(request.url);
   const host = url.hostname;
   const font = await licensedFont(request, env, url);
@@ -108,6 +113,9 @@ async function route(request, env) {
   if (PORTAL_HOSTS.has(host)) {
     if (url.pathname === '/') return portalPage(env, request, '/portal');
     if (url.pathname === '/website') return portalPage(env, request, '/portal-website');
+    // The new Yondr home, in preview until the owner says "ship it" (then it moves to /; handbook 13 "The Yondr home").
+    if (url.pathname === '/home-next') return portalPage(env, request, '/portal-home-next');
+    if (HUB_PATHS.has(url.pathname)) return hubRoute(request, env, user.email);
     if (url.pathname === '/website/') return Response.redirect(new URL('/website', url), 301);
     if (url.pathname === '/autofix-test') return portalPage(env, request, '/portal-autofix-test'); // auto-fix test page (Dev Portal only)
     if (url.pathname === '/design') return portalPage(env, request, '/portal-design'); // the UI kit, every component (handbook 13)
@@ -192,9 +200,13 @@ export default {
 async function handle(request, env) {
   const url = new URL(request.url);
   const host = url.hostname;
+  // The hub API's CORS preflight (other portals' Cmd+K) carries no cookie, so it is answered before the sign-in check;
+  // it says only which origins may ask (https://*.overyondrdev.com), never anything about a person.
+  if (request.method === 'OPTIONS' && PORTAL_HOSTS.has(host) && HUB_PATHS.has(url.pathname)) return hubPreflight(request);
   const user = await currentUser(request, env).catch(() => null); // DEV_EMAIL counts on localhost only
   if (SIGNIN_HOST.test(host) && !user) {
-    if (request.method === 'GET' || request.method === 'HEAD')
+    // Pages go to the sign-in; the hub API answers 401 JSON (the page reloads, which signs in).
+    if ((request.method === 'GET' || request.method === 'HEAD') && !HUB_PATHS.has(url.pathname))
       return new Response(null, { status: 302, headers: { location: loginUrl(request), 'cache-control': 'no-store' } });
     return new Response(JSON.stringify({ error: 'Please sign in with your Yondr Google account.' }), {
       status: 401,
@@ -207,6 +219,6 @@ async function handle(request, env) {
     const font = await serveFont(request, env, { signedIn: true });
     if (font) return font;
   }
-  const res = await route(request, env);
+  const res = await route(request, env, user);
   return withWidget(res, url);
 }

@@ -299,6 +299,54 @@ items (an `svg.y-i` or `span.y-sb-sq[data-c]`, `span.y-sb-lb` label, optional `s
 8. **Check**: the layout check (`layout.mjs`) and the portal's click crawler at 375, 768 and 1280 px, in light and dark;
    the rail, drawer, `[` and the remembered choice by hand; axe at 1280 and 375. Staging first, as always.
 
+## The Yondr home: one thing at a time
+
+**Owner-approved design, 13 Dec 2026** ("One thing at a time", with a prominent personal greeting and "See everything"
+in a bottom sheet). Preview at <https://overyondrdev.com/home-next>. It moves to `/` when the owner says "ship it".
+
+**Files (overyondr-website-v1):**
+
+| File | Holds |
+| --- | --- |
+| `src/pages/portal-home-next.astro` | the page |
+| `public/css/home-next.css` | its styles, on the kit's tokens |
+| `public/js/home-next.js` | its behaviour |
+| `src/worker/hub.js` | the data (handbook [02](02-platform-map.md#hub-api-one-home-across-the-portals)) |
+| `src/data/whats-new.json` | **What's new**: a static changelog, newest first; add a line in the same PR as the change |
+| `src/data/upcoming.json` | the owner-edited **Upcoming** list for people who aren't Brand Schedule members; past items drop off; empty hides the card |
+
+- **Kit:** the sidebar is the kit's (`YondrShell.mount`, rail, drawer, `[`) and serves as the app switcher, with each
+  app's tile from the portal icon map. Avatars come from `yondr-avatar.js`. Light only for now (`data-theme="light"`).
+- **The sheet** (the interaction spec):
+  - `role="dialog"` with `aria-modal`; focus moves to its title and Tab stays inside;
+  - Escape, ×, a scrim click or a drag down past a third closes it, and focus goes back to the handle; the page
+    behind is `inert`;
+  - 250 ms up and 200 ms down; under reduced motion a 150 ms fade (the kit turns every other transition off);
+  - on phones (≤ 720 px) it is full height, with the stages as a vertical list (≤ 900 px).
+- **Search** (Cmd/Ctrl+K, `/`): a dialog with a combobox and listbox, arrow keys, Enter and Escape; focus stays inside.
+- **Checks:**
+  - `npm run check:layout` includes `/home-next`, with fictional hub data from `scripts/hub-fixture.mjs`.
+  - `npm run check:home` tests the sheet (open, focus trap, Escape, ×, scrim, drag, timings, reduced motion, phone
+    layout), Later, search, a click crawl, link safety and axe (with `AXE_PATH`), at 375, 768, 1280 and 1440 px.
+  - Both use a global Playwright and are not in CI. `npm test` covers the hub's data paths with fake bindings.
+
+## Portal icons
+
+One family for every tool (designed 13 Dec 2026, the owner's final OK pending): a 24 px grid, a 1.75 stroke, round caps
+and joins, and one solid **pin** dot in every glyph (the lock pin of the Yondr pouch, the family's signature).
+
+- **Two forms:**
+  - the line glyph, in `currentColor`: `YondrIcons.line(name)`;
+  - a coloured tile on the portal's brand tint, `YondrIcons.tile(name, { size: 'xs' | 'sm' | 'md' | 'lg' })`, sized
+    24, 28, 40 or 52 px.
+- **Names:** home, requests, tasks, library, ads, website, feedback, schedule, cards, status, ops.
+- **The Home glyph** is a drawn abstraction of the pouch, **not official brand art**: no official pouch icon exists in
+  the brand files.
+- **Where the map lives:** `scripts/shared/yondr-icons.js` holds the paths and `yondr-icons.css` the tile colours, with
+  no inline styles. Both are copied into `dist/` at build.
+- **Using it:** the Yondr home uses it today. A portal adopts it by copying both files unchanged. To swap an icon,
+  change its path in the JS (and its colours in the CSS); every page using the map follows.
+
 ## Focus and accessibility
 
 - **Focus ring**: `:focus-visible { outline: 3px solid forest; outline-offset: 2px }`; **lichen** on forest surfaces
@@ -420,7 +468,7 @@ Bottom centre, fixed, max 480–520 px wide, forest background, off-white text, 
 
 | Tool (repository) | Stylesheet | Buttons | Inputs / filters | Header shell |
 | --- | --- | --- | --- | --- |
-| Dev Portal (overyondr-website-v1) | `/css/yondr-ui.css` (UI kit) + `src/layouts/Portal.astro`, `src/pages/portal*.astro` | `.y-btn` (`--primary` Give feedback, `--quiet`, `--sm`) | (none) | **UI kit, live** (12 Dec 2026): the kit look, **no sidebar** (a launcher): slim top bar with your avatar, Mist band, portal cards |
+| Dev Portal (overyondr-website-v1) | `/css/yondr-ui.css` (UI kit) + `src/layouts/Portal.astro`, `src/pages/portal*.astro`; the new home `/css/home-next.css` + `/css/yondr-icons.css` | `.y-btn` (`--primary` Give feedback, `--quiet`, `--sm`) | (none) | **UI kit, live** (12 Dec 2026): the kit look, **no sidebar** (a launcher): slim top bar with your avatar, Mist band, portal cards. The new home (`/home-next`, preview): **the kit sidebar as the app switcher**, portal tiles |
 | Marketing Requests (marketing-request-portal) | `public/css/yondr-ui.css` (UI kit) + `public/css/base.css`, `work.css` | `.btn` `.primary` `.lime` `.danger` `.sm` `.lg` (kit look) | `.input` `.select`, `.filters`, `.filter-search` | **UI kit, live** (12 Dec 2026): UI kit sidebar (`YondrShell.mount`), drawer on phones |
 | Ad Campaigns (digital-ads-portal) | `public/yondr-ui.css` (UI kit) + `public/app.css` | `.btn` `.forest` `.lime` `.line` `.sm` (kit look) | `.input`, `.toolbar`, `.chip`, `.tb-search` | **UI kit, live** (12 Dec 2026): UI kit sidebar |
 | Asset Library (asset-library) | `public/yondr-ui.css` (UI kit) + `public/yondr-type.css` (shared, brand type) + `public/app.css` | `.btn` `.primary` `.lichen` `.danger` `.sm` (kit look) | `.input`, `.toolbar`, `.chip`, `.search-in` | **UI kit, live** (12 Dec 2026): UI kit sidebar (replaces the top bar) |
