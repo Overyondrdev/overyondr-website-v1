@@ -12,7 +12,8 @@
     "check:layout": "node scripts/check-portal-layout.mjs",
     "deploy": "npm run build && wrangler deploy",
     "test": "node --test --test-reporter=dot test/*.test.mjs",
-    "check:home": "node scripts/check-home.mjs"
+    "check:home": "node scripts/check-home.mjs",
+    "check:shell": "node scripts/check-shell.mjs"
   },
   "license": "UNLICENSED",
   "dependencies": {
