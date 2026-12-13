@@ -4,14 +4,15 @@
 for work, finds display ads, collects Christmas card recipients, and where admins run the whole estate. It started as a
 place to evaluate the new website and has grown into a full internal portal.
 
-![The Dev Portal home: one sign-in, then choose a portal](images/portal-home.png)
+![The Yondr home: one sign-in, then what needs you across every portal, one thing at a time (example data)](images/portal-home.png)
 
 ## The five-minute version
 
 1. **Who can get in:** anyone with an **@overyondr.com** Google account. Nobody else. There is one sign-in for every
    site (12 hours), at `auth.overyondrdev.com`. → [Sign-in](03-sign-in-and-access.md)
 2. **What's there** (each is its own small Cloudflare Worker on its own address): → [Platform map](02-platform-map.md)
-   - **overyondrdev.com**: the Dev Portal home. Pick a portal.
+   - **overyondrdev.com**: the Yondr home. What needs you across every portal, one thing at a time; the sidebar
+     switches between the portals you can use.
    - **Website Review** (`overyondrdev.com/website`): **V1** = today's overyondr.com rebuilt off Squarespace;
      **V2** = the redesign that will become overyondr.com. Leave feedback on any page.
    - **Marketing Requests** (`requests.`), **Ad Campaigns** (`ads.`), **Asset Library** (`assets.`: approved logos,

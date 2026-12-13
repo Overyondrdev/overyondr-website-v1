@@ -1,4 +1,4 @@
-// The Yondr home's behaviour check (/home-next; handbook 13 "The Yondr home"), at 375, 768, 1280 and 1440 px:
+// The Yondr home's behaviour check (/; handbook 13 "The Yondr home"), at 375, 768, 1280 and 1440 px:
 // - the bottom sheet: role=dialog + aria-modal; focus moves in and stays in (Tab and Shift+Tab); the page behind is inert;
 //   Escape, ×, the scrim and a drag down past a third close it (focus back on the opener); a short drag springs back;
 //   250 ms up / 200 ms down; under reduced motion a fade (no slide); on phones full height with the stages as a list;
@@ -12,7 +12,7 @@
 //   AXE_PATH=/path/to/axe.min.js npm run check:home     # axe-core's browser file (no dependency here)
 //
 // Like the layout check: a globally installed Playwright, no dependency in package.json; it skips without one. The built
-// page is served as https://overyondrdev.com/home-next and the hub API answers from scripts/hub-fixture.mjs (fictional).
+// page is served as https://overyondrdev.com/ and the hub API answers from scripts/hub-fixture.mjs (fictional).
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
@@ -31,13 +31,13 @@ function load(name) {
 }
 const pw = load('playwright');
 if (!pw) { console.log('home check skipped: no global Playwright (npm i -g playwright && npx playwright install chromium)'); process.exit(0); }
-if (!existsSync('dist/portal-home-next.html')) { console.error('dist/ has no /home-next page: run npm run build first'); process.exit(1); }
+if (!existsSync('dist/portal.html')) { console.error('dist/ has no home page (portal.html): run npm run build first'); process.exit(1); }
 const AXE = [process.env.AXE_PATH, (() => { try { return req.resolve('axe-core/axe.min.js'); } catch { return null; } })()].find((p) => p && existsSync(p));
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 function serve(route) {
   const p = new URL(route.request().url()).pathname;
-  const file = p === '/home-next' ? 'dist/portal-home-next.html' : join('dist', decodeURIComponent(p));
+  const file = p === '/' ? 'dist/portal.html' : join('dist', decodeURIComponent(p));
   if (!file.startsWith('dist') || !existsSync(file)) return route.fulfill({ status: 404, body: '' });
   return route.fulfill({ status: 200, contentType: TYPES[extname(file)] || 'application/octet-stream', body: readFileSync(file) });
 }
@@ -57,7 +57,7 @@ async function open(width, kind = 'busy', extra = {}) {
   await page.route('https://auth.overyondrdev.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"people":[],"photos":{}}' }));
   // Links are never followed: the crawl only checks them.
   await page.route(/^https:\/\/(?!overyondrdev\.com\/)/, (r) => r.fulfill({ status: 204, body: '' }));
-  await page.goto(`${PORTAL}/home-next`);
+  await page.goto(`${PORTAL}/`);
   await page.waitForSelector('.hn-next h2, .hn-done');
   await page.evaluate(() => document.fonts.ready);
   return { ctx, page, errors };

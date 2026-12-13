@@ -1,4 +1,4 @@
-// The Yondr home, "One thing at a time" (src/pages/portal-home-next.astro; handbook 13 "The Yondr home").
+// The Yondr home, "One thing at a time" (src/pages/portal.astro; handbook 13 "The Yondr home").
 // Renders everything from the hub: GET /api/hub/me and /api/hub/inbox (src/worker/hub.js), with your time zone.
 //
 // - The sidebar is the app switcher (UI kit yondr-shell.js, rendered with YondrShell.mount, then each app's tile from the
@@ -95,10 +95,10 @@
       return { id: a.id, label: a.label, href: a.url, count: n || '', countLabel: down ? 'something isn’t right' : a.countLabel || '' };
     };
     const cfg = {
-      tool: 'Home', home: '/home-next', navLabel: 'Yondr apps', portalHome: 'https://overyondrdev.com/',
+      tool: 'Home', home: '/', navLabel: 'Yondr apps', portalHome: 'https://overyondrdev.com/',
       logo: { light: '/brand/yondr-dark-green.svg' },
       groups: [
-        { items: [{ id: 'home', label: 'Home', href: '/home-next' }] },
+        { items: [{ id: 'home', label: 'Home', href: '/' }] },
         { label: 'Apps', items: apps.filter((a) => a.group === 'apps').map(item) },
         { label: 'More', items: apps.filter((a) => a.group !== 'apps').map(item) },
       ],

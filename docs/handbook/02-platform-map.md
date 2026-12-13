@@ -9,7 +9,7 @@ Everything runs on **Cloudflare** (one account, `3fac6c19097c5692e17198cffa81808
 
 | Address | What it is | Worker | Repository | Deploys |
 | --- | --- | --- | --- | --- |
-| `overyondrdev.com`, `www.` | Dev Portal home; `/website` = Website Review; `/home-next` = the new Yondr home (preview) and its hub API (`/api/hub/*`) | `overyondr-website-v1` | `overyondr-website-v1` | Workers Builds on merge |
+| `overyondrdev.com`, `www.` | the Yondr home (`/`, live 13 Dec 2026) and its hub API (`/api/hub/*`); `/website` = Website Review; `/home-next` 301s to `/`; `/classic` = the previous home until 20 Dec | `overyondr-website-v1` | `overyondr-website-v1` | Workers Builds on merge |
 | `v1.overyondrdev.com` | Website V1: overyondr.com rebuilt off Squarespace | `overyondr-website-v1` | `overyondr-website-v1` | Workers Builds on merge |
 | `v2.overyondrdev.com` | Website V2: the redesign (future overyondr.com) | `overyondr-website-v2` | `overyondr-website-v2` | Workers Builds on merge |
 | `v3.overyondrdev.com` | Website V3: a new design concept (the "Be Here Now" homepage, dynamic and animated; home page only; never public) | `overyondr-website-v3` | `overyondr-website-v3` | Workers Builds on merge |
@@ -42,7 +42,7 @@ scope, the future public overyondr.com. How a tool adopts it: [13 → Brand type
 
 ## Hub API: one home across the portals
 
-The **Yondr home** (`overyondrdev.com/home-next`, in preview until the owner says "ship it") shows each person what
+The **Yondr home** (`overyondrdev.com`, live since 13 Dec 2026) shows each person what
 needs them in every portal, one thing at a time. The Dev Portal Worker (`overyondr-website-v1`, `src/worker/hub.js`) is
 the hub.
 
@@ -55,7 +55,7 @@ the hub.
 - **Why the Dev Portal:** keep the sign-in Worker small, so a hub problem can never stop sign-in.
 
 The full contract and how to add a portal: [PLATFORM.md §10](../PLATFORM.md#10-hub-api-one-home-across-the-portals).
-The page itself: [04](04-portals-guide.md#the-new-yondr-home-preview-overyondrdevcomhome-next) and
+The page itself: [04](04-portals-guide.md#the-yondr-home-overyondrdevcom) and
 [13](13-design-system.md#the-yondr-home-one-thing-at-a-time).
 
 | Binding (V1) | Worker | Entrypoint | Summary gives |

@@ -4,8 +4,9 @@ _Updated 7 December 2026. The daily status report is the live view; this page is
 
 ## Live and working
 
-- **Dev Portal home** with five portals (Website Review, Marketing Requests, Ad Campaigns, Asset Library, Christmas
-  Card Request) and two Coming soon tiles; Website Review at `/website`.
+- **The Yondr home** at overyondrdev.com (live 13 Dec 2026): what needs you across every portal, one thing at a time,
+  with the sidebar as the app switcher and Cmd K search; Website Review at `/website`. The previous tile home stays at
+  `/classic` until 20 Dec 2026.
 - **Yondr Google sign-in** on every site. **0 Cloudflare seats**: every Access rule is Bypass, Ops alerts on any
   change, and the leftover seats from the old sign-in codes were removed on 30 Nov 2026.
 - **Website V1** (Squarespace rebuild) and **V2** (redesign) as separate sites, each with the feedback widget and
