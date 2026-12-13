@@ -272,3 +272,62 @@ journeys through the real UI as each role, and check permissions (people can't s
 admin pages, signed out = sign-in page / 401, the live site refuses a test session). The GitHub Actions workflow
 `e2e-staging.yml` runs them after every staging deploy (`npm run deploy:staging` sends a `staging-deployed` event),
 nightly on weekdays and on demand, with actions pinned by SHA and traces off, then re-seeds the sample data.
+
+## 10. Hub API: one home across the portals
+
+The Yondr home (`overyondrdev.com/home-next`, in preview until the owner says "ship it") shows each person what needs
+them in every portal. It is fed by the **hub** in the Dev Portal Worker (`src/worker/hub.js`). The hub lives there,
+not in `yondr-auth`, so that a hub problem can never stop sign-in.
+
+**The hub's own API** (signed in, `GET` only, `cache-control: private, no-store`; signed out: 401 JSON):
+
+| Path | Answers |
+| --- | --- |
+| `/api/hub/me?tz=` | `{ email, name, first, title, photo, simple, apps: [{ id, label, url, icon, group, role, count, countLabel }], needs_you, roles, status, partial }`. The apps are the sidebar: only those the person can use; a requester (`simple`) gets Requests, the Asset Library, Website review and the extras |
+| `/api/hub/inbox?tz=` | `{ today, needs_you: [item], flow: { stages: [{ id, items, you }], off }, total, week, upcoming, pulse, partial }`. `needs_you` is in the order to do it: late, then due today, then approvals, reviews, questions, tasks, then oldest first |
+| `/api/hub/search?q=` | `{ q, groups: [{ id, label, results: [{ type, id, title, subtitle, url }] }], partial }`: Dev Portal pages, each portal's results, and people from the directory |
+
+`item` = `{ key, portal, source, id, kind, title, label, url, stage, action, at, due, from, from_name, late, you }`.
+Every link is checked: only https on `*.overyondrdev.com`, or a path. Anything else becomes the portal's home.
+
+Credentialed CORS is allowed for `https://*.overyondrdev.com` only (the feedback tool's rule), so another portal's
+Cmd/Ctrl+K can ask. The preflight is answered before the sign-in check and says nothing about a person.
+
+**How the hub asks the portals:** each portal exports a named entrypoint `Hub`. The V1 Worker has a service binding to
+each one (`wrangler.jsonc`: `HUB_REQUESTS`, `HUB_TASKS`, `HUB_ASSETS`, `HUB_ADS`, `HUB_FEEDBACK`, `HUB_SCHEDULE`, with
+`"entrypoint": "Hub"`). A named entrypoint can be reached **only** through such a binding. On every portal's public
+host, `/api/hub/*` answers 404, even for someone signed in.
+
+The hub forwards the person's own `yondr_session` cookie and nothing else. Each portal then answers as that person,
+with its own rules: Requests uses `canView` and Home's queries; the Asset Library `canSee`; the Ad Library `visibleAds`;
+Tasks `visibleProjects`; the Brand Schedule members only; Feedback only the person's own items unless they are an admin.
+
+- **Timeouts:** each call has 1.5 s. A slow or failing portal drops out quietly: its id goes in `partial`, the page
+  says so in one line, and the rest works.
+- **Cache:** 30 s per person (in the Worker isolate's memory), complete answers only. Ops status and the directory are
+  cached 60 s, shared.
+- **Other sources:** Yondr Ops `GET /api/status/public` (binding `OPS`) and the people directory, yondr-auth
+  `GET /api/people` (binding `AUTH`). Both are called with the same forwarded session.
+
+**The portal side of the contract** (each portal's README, "The Yondr home (hub API)"):
+
+- `GET /api/hub/summary[?tz=]` → `{ portal, role, unread, counts: { needs_you, … }, needs_you: [item] (≤ 10) }`, plus
+  `mine`, `recent`, `week`, `pulse` or `key_dates` where they apply. `role: null` = no role here.
+- `GET /api/hub/search?q=` → `{ results: [{ type, id, title, subtitle, url }] (≤ 8) }`.
+- Items: `{ id, kind, title, url, stage, label, at, due?, from?, action? }`. `stage` is one of `request`, `approval`,
+  `tasks`, `review`, `library`, `off`.
+- Both are read-only: nothing is written and nothing is marked read.
+- Tests in each portal check:
+  - the public 404;
+  - the entrypoint's two paths only;
+  - 401 without a session;
+  - that the answer is filtered as the person.
+
+**Adding a portal to the hub:**
+1. In the portal: add a `Hub` entrypoint with the two paths and the tests, and deploy it.
+2. In this repository: add a `HUB_*` binding in `wrangler.jsonc` and a line in `PORTALS` in `src/worker/hub.js`. Its
+   icon name comes from `scripts/shared/yondr-icons.js`.
+3. Deploy the portal first. The V1 binding names its entrypoint, so the portal must already export it.
+
+V1 has no staging twin: these bindings point at the production Workers. Locally and in tests, fake bindings stand in
+(`test/hub.test.mjs`; `scripts/hub-fixture.mjs` for the page checks).

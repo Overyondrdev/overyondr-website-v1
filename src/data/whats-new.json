@@ -1,0 +1,9 @@
+{
+  "_about": "What's new on the Yondr home (/home-next): a short, static changelog, newest first. Add an entry in the same PR as the change it announces (handbook 13 'The Yondr home'). Keep each line plain and short; link to where it lives.",
+  "items": [
+    { "date": "2026-12-13", "title": "One home for everything", "text": "See what needs you across every portal, one thing at a time, and search everything with Cmd K.", "url": "/home-next" },
+    { "date": "2026-12-12", "title": "A calmer Yondr Tasks", "text": "A calm task panel and My board, in the new warm look.", "url": "https://tasks.overyondrdev.com/" },
+    { "date": "2026-12-12", "title": "The warm look, everywhere", "text": "Requests, Tasks, the libraries, Feedback and Ops now share one look and your Google avatar." },
+    { "date": "2026-12-11", "title": "Media releases in Requests", "text": "Upload signed releases on a request; marketing checks them before work starts.", "url": "https://requests.overyondrdev.com/" }
+  ]
+}

@@ -18,6 +18,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { layoutProblems } from './layout.mjs';
 import { signInPage, messagePage } from '../auth/src/pages.js';
+import { hubRoute } from './hub-fixture.mjs';
 
 const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : null; };
 const SHOTS = arg('--shots');
@@ -44,7 +45,7 @@ if (!existsSync('dist/portal.html')) {
 }
 
 // The portal routes (src/worker/index.js) and their built pages.
-const PORTAL_PAGES = { '/': 'portal.html', '/website': 'portal-website.html', '/autofix-test': 'portal-autofix-test.html', '/design': 'portal-design.html' };
+const PORTAL_PAGES = { '/': 'portal.html', '/website': 'portal-website.html', '/autofix-test': 'portal-autofix-test.html', '/design': 'portal-design.html', '/home-next': 'portal-home-next.html' };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.json': 'application/json' };
 // The brand type: the Worker serves /fonts/* from R2 to signed-in people. Locally, point YONDR_FONTS_DIR at a folder
@@ -57,7 +58,7 @@ function portalResponse(path) {
   if (!file.startsWith('dist') || !existsSync(file)) return { status: 404, body: 'not found' };
   let body = readFileSync(file);
   if (PORTAL_PAGES[path]) { // as withWidget: no website toolbar on the home page
-    const toolbar = path === '/' || path === '/design' ? '' : ' data-toolbar="website"';
+    const toolbar = path === '/' || path === '/design' || path === '/home-next' ? '' : ' data-toolbar="website"';
     body = body.toString().replace('</body>', `<script src="${FEEDBACK}/widget.js" data-project="portal"${toolbar} defer></script></body>`);
   }
   return { status: 200, contentType: TYPES[extname(file)] || 'application/octet-stream', body };
@@ -88,7 +89,7 @@ async function quietFeedback(page) {
 // The portal's panels and cards (tiles, previews) keep the tab's strip clear too, not only their text: a tab laid
 // over a card's edge or a preview image looks broken (handbook 13 "Leave room for the feedback tab").
 // The Mist band (.y-band) is full width by design: its content keeps the strip clear (the kit's --y-tab-room).
-const PANELS = '.tile, .soon li, .cards > .card, .pt-foot nav';
+const PANELS = '.tile, .soon li, .cards > .card, .pt-foot nav, .hn-next, .hn-done, .hn-opener button, .hn-qa, .hn-search';
 async function panelsUnderTab(page) {
   return page.evaluate((sel) => {
     const vw = document.documentElement.clientWidth;
@@ -112,7 +113,11 @@ try {
       // The website tour has been seen (widget cookie), so the page itself is checked, not the tour on top of it.
       await ctx.addCookies([{ name: 'yfb_tour', value: 'done', domain: '.overyondrdev.com', path: '/', secure: true, sameSite: 'Lax' }]);
       const page = await ctx.newPage();
-      await page.route(`${PORTAL}/**`, (r) => r.fulfill(portalResponse(new URL(r.request().url()).pathname)));
+      // The Yondr home's hub API answers from the fictional fixture (scripts/hub-fixture.mjs), so /home-next is checked full.
+      await page.route(`${PORTAL}/**`, (r) => {
+        const p = new URL(r.request().url()).pathname;
+        return p.startsWith('/api/hub/') ? hubRoute('busy')(r) : r.fulfill(portalResponse(p));
+      });
       await page.route(`${AUTH}/**`, (r) => {
         const html = AUTH_PAGES[new URL(r.request().url()).pathname];
         return html ? r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html }) : r.fulfill({ status: 200, contentType: 'text/javascript', body: '' });

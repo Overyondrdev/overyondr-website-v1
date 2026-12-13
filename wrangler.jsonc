@@ -22,6 +22,21 @@
     { "binding": "LICENSED_FONTS", "bucket_name": "yondr-v1-licensed-fonts" },
     { "binding": "YONDR_FONTS", "bucket_name": "yondr-v1-licensed-fonts" }
   ],
+  // The Yondr home's hub (src/worker/hub.js; handbook 02 "Hub API"): service bindings to each portal's named entrypoint
+  // `Hub`, which only a binding can reach (never the internet). The hub forwards the signed-in person's own
+  // yondr_session and nothing else, so each portal answers only what that person may open. Read only.
+  // OPS: Yondr Ops' staff status (GET /api/status/public). AUTH: the people directory (yondr-auth GET /api/people).
+  // V1 has no staging twin: these are the production Workers.
+  "services": [
+    { "binding": "HUB_REQUESTS", "service": "yondr-marketing-requests", "entrypoint": "Hub" },
+    { "binding": "HUB_TASKS", "service": "yondr-tasks", "entrypoint": "Hub" },
+    { "binding": "HUB_ASSETS", "service": "yondr-asset-library", "entrypoint": "Hub" },
+    { "binding": "HUB_ADS", "service": "yondr-ad-portal", "entrypoint": "Hub" },
+    { "binding": "HUB_FEEDBACK", "service": "yondr-feedback", "entrypoint": "Hub" },
+    { "binding": "HUB_SCHEDULE", "service": "yondr-schedule", "entrypoint": "Hub" },
+    { "binding": "OPS", "service": "yondr-ops" },
+    { "binding": "AUTH", "service": "yondr-auth" }
+  ],
   "vars": {
     // Yondr Google sign-in (auth.overyondrdev.com): public key of the shared session cookie. Safe to commit.
     "YONDR_AUTH_PUBLIC_JWK": "{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"BpCjLJMykOsJbtPTm63rdbw2BzRUTNTz3jj9LWqK6AM\",\"y\":\"RyW0y7Dki1BQ6GnYdD-4FPovGYfoaMmDgr21lNU7xXQ\",\"kid\":\"yondr-2026-11-26-a3a7e6\"}",
