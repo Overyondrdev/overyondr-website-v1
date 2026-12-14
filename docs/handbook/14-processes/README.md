@@ -38,5 +38,10 @@ from here, then update the map in the same pull request as the code.
   `OWNER_EMAILS` secret (Marketing Requests, Ad Campaigns, Asset Library) or from a database row (Christmas cards,
   Feedback). The Feedback admin list is also the Yondr Ops admin list.
 - **Person fields** use the shared directory picker ([People directory](../05-people-directory.md)).
+- **Tour** (live since 13 Dec 2026): every portal has one short tour on the kit's `yondr-tour.js`, shown once per
+  person and tracked by login (`tour_progress`, `GET`/`POST /api/tour`); the Tour button replays it. **A process change
+  people should notice gets a tour step**: add it with `since: TOUR_VERSION + 1`, bump `TOUR_VERSION`, and mark it
+  `major: false` unless it belongs in the full tour ([13 Tours](../13-design-system.md#tours)). Update the step text
+  in the same PR when a step's screen or wording changes.
 - **Feedback about a portal** reaches the team only where the feedback widget is embedded. Today that is the Dev Portal,
   V1, V2 and Marketing Requests (see [Feedback](feedback.md#known-gaps-and-friction)).

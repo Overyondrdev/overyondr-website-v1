@@ -135,6 +135,12 @@ its own approvers later (a row here, changed with the owner's agreement).
 6. Merge (squash). Deploy if the repository deploys by hand (`npm run deploy`). Check it live.
 7. Update the handbook if needed (same PR), and tell the owner in plain words what changed and what you checked.
 
+A **new feature people should notice** also gets a tour step: a mini tour for people who already saw the portal's tour
+(bump `TOUR_VERSION`, `since` = the new version, `major: false` unless it belongs in the full tour; handbook
+[13 Tours](13-design-system.md#tours)). A change to a **shared kit file** (`scripts/shared/`) ships like the icons and
+the tours: every portal's copy prepared and staged first, then V1 merged, then each portal at once, so no portal's
+compare stays red.
+
 ## Talking to the owner
 
 - Plain words, no jargon (explain it in a few words if you must).

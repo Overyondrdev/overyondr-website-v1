@@ -139,7 +139,7 @@ primary action and In progress / Won't change in the status chip's menu. Real-us
 browser, as every persona and as an owner of the library who is not an owner of the feedback tool. Second review (8 Dec
 2026): **review rounds** in a one-line header with a details drawer (reviewers and decisions, due date, rounds history),
 every tool on the toolbar, real zoom (Fit to screen / Fit width / 50–400 %), fine 2 px marks, the site's dropdowns, a
-five-step tutorial, Reply · Ask a question with "Waiting for answer", search, filters, groups and bulk actions in the
+tour (since 13 Dec 2026 the portal's one tour, replayed from *Tutorial* in the toolbar's ⋯ menu), Reply · Ask a question with "Waiting for answer", search, filters, groups and bulk actions in the
 panel, and **no downloads of anything unpublished, for anyone** (`canDownload`). **Everyone signed in sees all comments** (owner, 7 Dec
 2026: "for now … allow everyone to see everyones comments and feedback. We will create a hierarchy later"; the feedback
 tool's setting, `own` brings the hierarchy back). Comments are handled by people: assign, Open → In progress → Resolved,

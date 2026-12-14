@@ -127,7 +127,7 @@ Every write goes through the `editor()` guard in `src/index.ts`; people manageme
 | Re-render in the browser, review queue UI | `public/editor.js`, `public/render.js`, `public/app.js` |
 | Ad template | `generator/ad.html` |
 | Database | `migrations/` (new file per change; applied before the new code goes live) |
-| Help and tour | `public/help-content.js`, `public/tour.js` |
+| Help and tour | `public/help-content.js`; the tour's steps in `public/app.js` (`TOUR_VERSION`, on the kit's `yondr-tour.js`; handbook [13 Tours](../13-design-system.md#tours)) |
 
 ## How to change this process
 
@@ -139,7 +139,7 @@ Every write goes through the `editor()` guard in `src/index.ts`; people manageme
    `test/staging.test.mjs`) and the end-to-end tests on staging (`e2e/`, `npm run e2e:staging`; journeys for viewer,
    editors and admin, plus permissions). Add both for any new rule; deploy to staging first
    ([08](../08-how-we-work.md#every-change-goes-to-staging-first)).
-5. Update the help article in `public/help-content.js`, the tour step if it moved, the README and this map in the same PR.
+5. Update the help article in `public/help-content.js`, the tour step if it moved (a new feature: a mini tour, [13 Tours](../13-design-system.md#tours)), the README and this map in the same PR.
 
 ## Known gaps and friction
 
