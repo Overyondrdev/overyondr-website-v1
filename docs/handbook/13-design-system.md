@@ -192,6 +192,8 @@ Change them **here first**, then copy unchanged.
 
 ### The sidebar: behaviour and markup contract
 
+**Live since 13 Dec 2026** in every portal on the kit (with the tours).
+
 **Owner, 13 Dec 2026:** *"I don't think it should always be open unless people specifically want that. There is a reason
 to have it closed, and sometimes the user will want it open, but the logic can't be distracting or get in the way of
 the UI."*
@@ -367,6 +369,9 @@ outline to highlight. Shown on the first visit, tracked based on the user's logi
 want to go back to it, but we aren't forcing it on the user. If we add a new feature then we do a mini tutorial on the
 new feature for existing users and add that step to the main tutorial if it's a major feature."*
 
+**Live since 13 Dec 2026 in every portal** (shipped in one window with the sidebar below: V1 #143, then each portal's
+PR the same hour). Each tour is version 1 (`TOUR_VERSION = 1`).
+
 **One tour, in every portal:** `scripts/shared/yondr-tour.js` and `yondr-tour.css` (unchanged copies everywhere; each
 portal's CI compares them with main here; `scripts/check-shared-tour.mjs` runs in the build, and `npm run check:shell`
 drives it in a browser). The CSS uses the kit's tokens when present and its own brand values otherwise, so the Brand
@@ -389,10 +394,33 @@ Schedule and Christmas Cards (no UI kit) vendor the same two files rather than a
   be reached. The home uses the small D1 `yondr-home` (V1 binding `HOME_DB`). Staging resets empty the table, so test
   people start fresh. End-to-end tests that aren't about the tour set `localStorage['yondr-tour.off'] = '1'`.
 
-**Adding a feature to a tour:** add a step with `since: tourVersion + 1` and bump the portal's `tourVersion`. People who
-saw the tour get a **mini tour of only the new steps**, once ("New · 1 of 1"). A step is **major** by default and joins
-the full tour for new people; `major: false` keeps a minor step out of the full tour (its text then lives in the
-portal's Help or README). Steps can be limited to roles (`roles: ['admin']`).
+**Adding a mini tour for a new feature** (the owner's rule: existing users see the new feature once; a major feature
+also joins the main tour):
+
+1. In the portal's tour file (table below), add one step for the feature with `since: TOUR_VERSION + 1` (e.g.
+   `since: 2` while the tour is at 1): a real `target`, a short title and one line.
+2. Bump the portal's `TOUR_VERSION` by one (`const TOUR_VERSION = 2`). Never lower it, and never change the `since`
+   of an existing step.
+3. Decide **major or minor**: a step is **major** by default (it joins the full tour that new people see). Mark a
+   minor one `major: false`: it is shown only once as the mini tour, and its text lives in the portal's Help or README.
+4. Limit it to roles if only some people have the feature (`roles: ['admin']`).
+5. Update this section's table and the portal's README "Tour" in the same PR; the portal's tour end-to-end test
+   already covers a version bump (a mini tour "New · 1 of 1", once).
+
+People who saw the tour then get a **mini tour of only the new steps**, once ("New · 1 of 1"), on their next visit;
+people who never saw it get the full tour (with the step if it is major).
+
+| Portal | Tour file (on main) | CSRF header on `POST /api/tour` |
+| --- | --- | --- |
+| Home (V1) | `public/js/home.js` (`TOUR_STEPS`) | `X-Yondr-Home: 1` |
+| Marketing Requests | `public/js/app.js` (`TOUR_STEPS`) | `X-Requested-With: mrp` |
+| Yondr Tasks | `public/app.js` | `X-Yondr-Tasks: 1` |
+| Asset Library | `public/app.js` | `X-Yondr-Assets: 1` |
+| Ad Library | `public/app.js` | `X-Yondr-Ads: 1` |
+| Feedback admin | `public/admin.js` | `X-Yondr-Feedback: 1` |
+| Yondr Ops | `public/app.js` | `X-Yondr-Ops: 1` |
+| Brand Schedule | `public/js/tour.js` | `X-Yondr-Schedule: 1` |
+| Christmas Cards | `public/app.js` (`TOUR_STEPS`) | no extra header (the portal's usual CSRF rule) |
 
 ```js
 const tour = YondrTour.create({

@@ -192,8 +192,8 @@ icons, templates, video, product shots and documents coming.
   feedback closes (comments stay as history); *Reopen review* starts a new round. **Live since 8 Dec 2026** (reworked twice that day after the owner's
   reviews). **Every asset type** has it, drafts and published alike: pages, photos, logos, social, decks, a video's
   poster frame, a typeface's specimen, a colour's swatch sheet; the toolbar **floats** at the bottom of the window while
-  the asset is on screen. Comments left earlier with the site's feedback tab stay, as pins or as *General (no exact spot)*. A five-step tutorial shows
-  first-time users around (replay: *Tutorial* in the toolbar). **Nothing unpublished can be downloaded**, by anyone.
+  the asset is on screen. Comments left earlier with the site's feedback tab stay, as pins or as *General (no exact spot)*. The Asset Library's tour shows
+  first-time users around (13 Dec 2026: one tour for the whole portal; replay: *Tutorial* in the toolbar's ⋯ menu). **Nothing unpublished can be downloaded**, by anyone.
 - Feedback tab on every page except asset pages, where the review takes its place (*Feedback about this site* in the footer). Staging twin: https://staging-assets.overyondrdev.com (fictional data;
   [08](08-how-we-work.md#every-change-goes-to-staging-first)).
 - **Bulk import** (Contributor+): drag whole folders in, and the folder names become collections. Then review and
