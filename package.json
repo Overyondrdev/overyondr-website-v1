@@ -4,15 +4,16 @@
   "description": "overyondr.com V1 \u2014 Squarespace migration replica (Astro + Cloudflare Workers)",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && cp scripts/shared/yondr-type.css scripts/shared/yondr-ui.css scripts/shared/yondr-icons.css dist/css/ && cp scripts/shared/yondr-shell.js scripts/shared/yondr-avatar.js scripts/shared/yondr-icons.js dist/js/",
-    "postbuild": "node scripts/check-no-squarespace-cdn.mjs && node scripts/check-licensed-fonts.mjs && node scripts/check-shared-type.mjs && node scripts/check-shared-ui.mjs && npm test",
+    "build": "astro build && cp scripts/shared/yondr-type.css scripts/shared/yondr-ui.css scripts/shared/yondr-icons.css scripts/shared/yondr-tour.css dist/css/ && cp scripts/shared/yondr-shell.js scripts/shared/yondr-avatar.js scripts/shared/yondr-icons.js scripts/shared/yondr-tour.js dist/js/",
+    "postbuild": "node scripts/check-no-squarespace-cdn.mjs && node scripts/check-licensed-fonts.mjs && node scripts/check-shared-type.mjs && node scripts/check-shared-ui.mjs && node scripts/check-shared-tour.mjs && npm test",
     "preview": "npm run build && wrangler dev",
     "check:secrets": "node scripts/secret-scan.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:layout": "node scripts/check-portal-layout.mjs",
     "deploy": "npm run build && wrangler deploy",
     "test": "node --test --test-reporter=dot test/*.test.mjs",
-    "check:home": "node scripts/check-home.mjs"
+    "check:home": "node scripts/check-home.mjs",
+    "check:shell": "node scripts/check-shell.mjs"
   },
   "license": "UNLICENSED",
   "dependencies": {

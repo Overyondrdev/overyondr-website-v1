@@ -36,10 +36,10 @@ for (const [what, re] of [
 check(/\.y-sb-nav\s*>\s*\*\s*\{\s*flex:\s*none;?\s*\}/.test(body), 'yondr-ui.css: .y-sb-nav > * must be flex: none (labels and items never squash)');
 {
   const phone = (body.match(/@media \(max-width: 720px\) \{[\s\S]*?\n\}/g) || []).join('\n');
-  check(/:root\.y-rail \.y-sb-nav\s*\{[^}]*overflow-y:\s*auto/.test(phone), 'yondr-ui.css: in the phone drawer the list must scroll with the rail choice saved');
-  check(/:root\.y-rail \.y-sb-h\s*\{[^}]*overflow:\s*visible/.test(phone), 'yondr-ui.css: in the phone drawer the group labels must not be clipped with the rail choice saved');
+  check(/:root:not\(\.y-docked\):not\(\.y-peek\) \.y-sb-nav\s*\{[^}]*overflow-y:\s*auto/.test(phone), 'yondr-ui.css: in the phone drawer the list must scroll with the rail choice saved');
+  check(/:root:not\(\.y-docked\):not\(\.y-peek\) \.y-sb-h\s*\{[^}]*overflow:\s*visible/.test(phone), 'yondr-ui.css: in the phone drawer the group labels must not be clipped with the rail choice saved');
 }
-check(/:root\.y-rail \.y-sb\.y-sb-scroll \.y-sb-nav\s*\{[^}]*overflow-y:\s*auto/.test(body), 'yondr-ui.css: a tall rail (.y-sb-scroll) must scroll');
+check(/:root:not\(\.y-docked\):not\(\.y-peek\) \.y-sb\.y-sb-scroll \.y-sb-nav\s*\{[^}]*overflow-y:\s*auto/.test(body), 'yondr-ui.css: a tall rail (.y-sb-scroll) must scroll');
 // Every token used is defined.
 const defined = new Set([...body.matchAll(/(--y-[\w-]+)\s*:/g)].map((m) => m[1]));
 for (const m of body.matchAll(/var\((--y-[\w-]+)/g)) check(defined.has(m[1]), `yondr-ui.css: var(${m[1]}) is never defined`);
@@ -54,11 +54,20 @@ const PALETTE = new Set(`1C300B 2A4216 4F6B35 9DAE7E DAFF6B F4F9D1 D3D6C8 B9BDAA
 for (const m of body.matchAll(/#([0-9a-fA-F]{6})\b/g)) check(PALETTE.has(m[1].toUpperCase()), `yondr-ui.css: #${m[1]} is not in the brand palette list (scripts/check-shared-ui.mjs)`);
 for (const m of body.matchAll(/#([0-9a-fA-F]{3})\b(?![0-9a-fA-F])/g)) problems.push(`yondr-ui.css: write colours as six digits (#${m[1]})`);
 // The documented components and states (handbook 13 "UI kit").
-for (const cls of ['y-shell', 'y-sb', 'y-sb-i', 'y-sb-cnt', 'y-sb-toggle', 'y-sb-close', 'y-mbar', 'y-band', 'y-card', 'y-chip', 'y-chip--lichen', 'y-chip--sage',
+for (const cls of ['y-shell', 'y-sb', 'y-sb-i', 'y-sb-cnt', 'y-sb-pin', 'y-sb-close', 'y-mbar', 'y-band', 'y-card', 'y-chip', 'y-chip--lichen', 'y-chip--sage',
   'y-chip--stone', 'y-chip--warn', 'y-chip--bad', 'y-btn', 'y-btn--primary', 'y-btn--quiet', 'y-tabs', 'y-tab', 'y-seg', 'y-panel', 'y-scrim', 'y-tip', 'y-tour',
   'y-empty', 'y-av', 'y-av--xs', 'y-av--sm', 'y-av--md', 'y-av--lg', 'y-av-img', 'y-sq', 'y-edge', 'y-h1', 'y-h2', 'y-eyebrow', 'y-input', 'y-search'])
   check(new RegExp(`\\.${cls}(?![\\w-])`).test(body), `yondr-ui.css: .${cls} is missing`);
-check(/:root\.y-rail/.test(body) && /:root\.y-drawer-open/.test(body), 'yondr-ui.css: the rail and drawer states are missing');
+check(/:root:not\(\.y-docked\) \.y-shell \{ grid-template-columns: var\(--y-rail-w\)/.test(body) && /:root\.y-drawer-open/.test(body), 'yondr-ui.css: the rail (the default, unless docked) and drawer states are missing');
+// The sidebar (owner, 13 Dec 2026): the rail by default; a peek floats over the page (its grid track stays the rail's),
+// with a soft shadow; pinned = docked; motion 160–200 ms ease-out, off under reduced motion.
+const peekRule = (body.match(/:root\.y-peek:not\(\.y-docked\) \.y-sb \{[^}]*\}/) || [''])[0];
+check(/width: var\(--y-side-w\)/.test(peekRule) && /box-shadow/.test(peekRule) && /z-index/.test(peekRule), 'yondr-ui.css: the peek floats at full width with a shadow, above the page');
+check(!/:root\.y-peek[^{]*\.y-shell/.test(body), 'yondr-ui.css: a peek must never change the page grid (no layout shift)');
+check(/@media \(min-width: 721px\) \{\s*:root:not\(\.y-docked\) \.y-sb \{ width: var\(--y-rail-w\); \}\s*:root\.y-peek/.test(body), 'yondr-ui.css: the peek is desktop only (the phone drawer is unchanged)');
+check(/width \.18s cubic-bezier\(\.2, \.7, \.2, 1\)/.test(body), 'yondr-ui.css: the peek widens in 180 ms, ease-out');
+check(/:root:not\(\.y-docked\):not\(\.y-peek\) \.y-sb \[data-y-tip\]:is\(:hover, :focus-visible\)::after/.test(body), 'yondr-ui.css: rail tooltips only when not peeking');
+check(/:root\.y-rail-only \.y-sb-pin \{ display: none; \}/.test(body), 'yondr-ui.css: no pin where the page stays the rail');
 
 // ---------------------------------------------------------------- the scripts: CSP-clean, no outside hosts
 for (const [f, src] of [['yondr-shell.js', shellSrc], ['yondr-avatar.js', avatarSrc]]) {
@@ -137,8 +146,20 @@ check(sb.includes('Pouch &lt;3&gt;') && !sb.includes('<3>'), 'shell: labels are 
 check(sb.includes('class="y-sb-cnt" aria-hidden="true">2</span><span class="y-vh">, 2 to approve</span>'), 'shell: counts carry a spoken label');
 check(sb.includes('data-y-tip="Approvals · 2 to approve"'), 'shell: rail tooltips include the count');
 check(sb.includes('data-c="moss"') && !sb.includes('red;x'), 'shell: project colours from the palette only');
-check(/class="y-sb-toggle" aria-controls="y-sidebar" aria-expanded="true"/.test(sb), 'shell: the collapse button has aria-controls and aria-expanded');
-check(/class="y-sb-toggle"[^>]*aria-expanded="false"/.test(S.sidebarHTML(cfg, { rail: true })), 'shell: collapsed -> aria-expanded="false"');
+check(/class="y-sb-pin" aria-controls="y-sidebar" aria-pressed="false" aria-label="Keep the sidebar open"/.test(sb), 'shell: the pin button has aria-controls, aria-pressed and a name');
+check(/class="y-sb-pin"[^>]*aria-pressed="true"/.test(S.sidebarHTML(cfg, { pinned: true })), 'shell: pinned -> aria-pressed="true"');
+check(sb.indexOf('y-sb-pin') < sb.indexOf('y-sb-nav'), 'shell: the pin sits at the top of the sidebar');
+check(!sb.includes('y-sb-toggle'), 'shell: no bottom collapse button (the pin replaces it)');
+// The sidebar's states (pure): the rail unless pinned; never docked below 1024 px or where the page asks; phones: drawer.
+const L = S.layout;
+eq(JSON.stringify(L({})), JSON.stringify({ docked: false, canPeek: true }), 'layout: the rail by default, peek allowed');
+eq(L({ pinned: true }).docked, true, 'layout: pinned docks');
+eq(L({ pinned: true, narrow: true }).docked, false, 'layout: below 1024 px always the rail');
+eq(L({ pinned: true, railOnly: true }).docked, false, 'layout: data-sidebar="rail" keeps the rail even when pinned');
+eq(L({ pinned: true, railOnly: true }).canPeek, true, 'layout: a rail-only page can still peek');
+eq(JSON.stringify(L({ phone: true, pinned: true })), JSON.stringify({ docked: false, canPeek: false }), 'layout: phones: the drawer, no peek');
+eq(S.PEEK_DELAY, 500, 'the peek delay (owner: half a second), one constant');
+check(/root\.localStorage\.getItem\(LAST\) === '1'/.test(shellSrc) && /classList\.add\('y-docked'\)/.test(shellSrc), 'shell: a pinned sidebar is applied before first paint (no open-then-close)');
 check(sb.includes('data-y-av="sam.rivers@overyondr.com"'), 'shell: the signed-in person gets an avatar');
 check(sb.includes('aria-label="Yondr Dev Portal — all portals"'), 'shell: the logo goes to all portals');
 check(/<nav class="y-sb-nav" aria-label="Requests sections">/.test(sb), 'shell: the nav is labelled');

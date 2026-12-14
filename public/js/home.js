@@ -37,7 +37,24 @@
     { id: 'status', label: 'Platform status', url: 'https://ops.overyondrdev.com/status', icon: 'status', group: 'more' },
   ];
 
-  const state = { me: null, inbox: null, shell: null, failed: false };
+  const state = { me: null, inbox: null, shell: null, failed: false, tour: null };
+
+  // ---------------------------------------------------------------- the tour (yondr-tour.js; handbook 13 "Tours")
+  // Shown once on a first visit, tracked by login (D1 yondr-home via /api/tour); "Tour" in the sidebar replays it.
+  // A new step: add it with since: TOUR_VERSION + 1 and bump TOUR_VERSION (major: false keeps it out of the full tour).
+  const TOUR_VERSION = 1;
+  const TOUR_STEPS = [
+    { id: 'next', target: '[data-hn-next]', title: 'Your next thing', body: 'Each day we pick the one thing that needs you most. Start here.', since: 1 },
+    { id: 'do-later', target: '[data-hn-do], [data-hn-next]', title: 'Do it, or Later', body: 'Do it opens it where it lives. Later moves it to the back for today.', since: 1 },
+    { id: 'everything', target: '[data-hn-open]', title: 'See everything', body: 'Everything you have going on, across every portal, in one list.', since: 1 },
+    { id: 'search', target: '.hn-top [data-hn-search], .y-mbar-end [data-hn-search]', title: 'Search everything', body: `Press ${MAC ? '⌘K' : 'Ctrl K'} to find requests, tasks, assets, ads and people.`, since: 1 },
+    { id: 'apps', target: '#y-sidebar .y-sb-nav, .y-mbar-menu', title: 'Every app, one click', body: 'The sidebar takes you to each portal. A number means something is waiting.', since: 1 },
+  ];
+  function startTour() {
+    if (!state.tour) return;
+    if (state.shell) state.shell.closeDrawer();
+    state.tour.start();
+  }
 
   // ---------------------------------------------------------------- small helpers
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
@@ -102,6 +119,7 @@
         { label: 'Apps', items: apps.filter((a) => a.group === 'apps').map(item) },
         { label: 'More', items: apps.filter((a) => a.group !== 'apps').map(item) },
       ],
+      foot: [{ id: 'tour', label: 'Tour', icon: 'help', onClick: startTour }],
       me: me ? { email: me.email, name: me.name, role: me.title || (me.simple ? '' : 'Marketing') } : null,
       active: 'home', user: me ? me.email : '',
     };
@@ -447,7 +465,14 @@
     const tz = encodeURIComponent(TZ);
     const me = getJSON(`/api/hub/me?tz=${tz}`).then((m) => { state.me = m; renderSidebar(); renderGreeting(); renderStrip(); renderNext(false); }).catch(() => {});
     const ib = getJSON(`/api/hub/inbox?tz=${tz}`).then((i) => { state.inbox = i; }).catch(() => { state.failed = true; });
-    Promise.all([me, ib]).then(() => { renderNext(false); renderStrip(); if (sheetOpen) renderSheet(); });
+    Promise.all([me, ib]).then(() => {
+      renderNext(false); renderStrip(); if (sheetOpen) renderSheet();
+      // The tour waits for the page to be drawn, and for the person (the progress is theirs).
+      if (!state.tour && window.YondrTour && state.me) {
+        state.tour = window.YondrTour.create({ id: 'home', version: TOUR_VERSION, steps: TOUR_STEPS, user: state.me.email, api: '/api/tour', headers: { 'X-Yondr-Home': '1' } });
+        if (!sheetOpen && !findOpen) state.tour.auto();
+      }
+    });
   }
   doc.querySelectorAll('[data-hn-kbd]').forEach((k) => { k.textContent = MAC ? '⌘K' : 'Ctrl K'; });
   renderGreeting();

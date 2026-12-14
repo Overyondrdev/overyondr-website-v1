@@ -77,6 +77,7 @@ The page itself: [04](04-portals-guide.md#the-yondr-home-overyondrdevcom) and
 | D1 `yondr-ops`, R2 `yondr-ops-backups` | Ops | Checks, incidents, alerts, issues, audit log, auto-fix log, keys calendar; nightly backups | Staff emails |
 | R2 `yondr-backups-offsite` (**second** Cloudflare account `daaee4f6…348c`) | Ops | Weekly **encrypted** copies of the latest backups (8 weekly + 12 monthly), in case the main account is lost | Yes, encrypted (incl. card addresses) |
 | D1 `yondr-ops-restore-drill` | Ops | Scratch copy for the monthly restore test, emptied afterwards | Briefly |
+| D1 `yondr-home` | Website V1 (the Yondr home, binding `HOME_DB`) | Only `tour_progress`: which version of the home tour each person has seen (13 Dec 2026; handbook [13](13-design-system.md#tours)). Every portal keeps the same additive table for its own tour | Staff emails (the key only) |
 | D1 `yondr-marketing-requests-db`, R2 `yondr-marketing-requests-files` | Marketing Requests | Requests, briefs, approvals, files | Staff |
 | D1 `yondr-marketing-requests-staging`, R2 `yondr-marketing-requests-staging-files` | Marketing Requests staging | Fictional people and requests, the staging Outbox; emptied by every test run; not backed up | No (fictional only) |
 | D1 `yondr-tasks`, R2 `yondr-tasks` (private) | Yondr Tasks (created 10 Dec 2026; in use since 11 Dec 2026) | Workspaces, projects, tasks, comments, Inbox, attachments, roles | Task content and comments by staff; no client data expected |

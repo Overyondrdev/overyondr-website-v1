@@ -27,6 +27,9 @@
   // yondr_session and nothing else, so each portal answers only what that person may open. Read only.
   // OPS: Yondr Ops' staff status (GET /api/status/public). AUTH: the people directory (yondr-auth GET /api/people).
   // V1 has no staging twin: these are the production Workers.
+  // The Yondr home's own small database (13 Dec 2026): only tour_progress (who has seen which version of the home tour,
+  // by login; src/worker/tour.js applies the schema). Backed up nightly by Yondr Ops. Handbook 13 "Tours".
+  "d1_databases": [{ "binding": "HOME_DB", "database_name": "yondr-home", "database_id": "76d18e79-7941-4df1-9c94-a55fb2dc0701" }],
   "services": [
     { "binding": "HUB_REQUESTS", "service": "yondr-marketing-requests", "entrypoint": "Hub" },
     { "binding": "HUB_TASKS", "service": "yondr-tasks", "entrypoint": "Hub" },

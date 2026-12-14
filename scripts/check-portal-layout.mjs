@@ -116,6 +116,8 @@ try {
       // The Yondr home's hub API answers from the fictional fixture (scripts/hub-fixture.mjs), so the home (/) is checked full.
       await page.route(`${PORTAL}/**`, (r) => {
         const p = new URL(r.request().url()).pathname;
+        // The home tour has been seen (the current version), so the page itself is checked; the tour has its own pass below.
+        if (p === '/api/tour') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ seen_version: r.request().method() === 'GET' ? 1000 : null, ok: true }) });
         return p.startsWith('/api/hub/') ? hubRoute('busy')(r) : r.fulfill(portalResponse(p));
       });
       await page.route(`${AUTH}/**`, (r) => {
@@ -143,6 +145,43 @@ try {
       }
       await ctx.close();
     }
+  }
+  // The home tour (yondr-tour.js) on a first visit: the card stays inside the window, nothing scrolls sideways, every
+  // step can be reached; at 720 px and below it is a bottom card. With --shots, the first and a middle step.
+  for (const width of [375, 768, 1280, 1440]) {
+    const ctx = await browser.newContext({ viewport: { width, height: width < 700 ? 800 : 900 }, deviceScaleFactor: SHOTS ? 2 : 1 });
+    await ctx.addCookies([{ name: 'yfb_tour', value: 'done', domain: '.overyondrdev.com', path: '/', secure: true, sameSite: 'Lax' }]);
+    const page = await ctx.newPage();
+    await page.route(`${PORTAL}/**`, (r) => {
+      const p = new URL(r.request().url()).pathname;
+      if (p === '/api/tour') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(r.request().method() === 'GET' ? { tour: 'home', seen_version: null } : { ok: true }) });
+      return p.startsWith('/api/hub/') ? hubRoute('busy')(r) : r.fulfill(portalResponse(p));
+    });
+    await page.route(`${AUTH}/**`, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+    await quietFeedback(page);
+    const label = `home tour at ${width}px`;
+    try {
+      await page.goto(PORTAL + '/');
+      await page.waitForSelector('.yt-card', { timeout: 8000 });
+      await page.evaluate(() => document.fonts.ready);
+      for (let step = 1; ; step++) {
+        await page.waitForTimeout(350);
+        const r = await page.evaluate(() => {
+          const c = document.querySelector('.yt-card').getBoundingClientRect();
+          return { l: c.left, t: c.top, r: c.right, b: c.bottom, vw: document.documentElement.clientWidth, vh: innerHeight, sw: document.documentElement.scrollWidth,
+            count: document.querySelector('.yt-count').textContent, last: document.querySelector('[data-yt-next]').textContent !== 'Next' };
+        });
+        if (r.l < 0 || r.t < 0 || r.r > r.vw || r.b > r.vh) problems.push(`${label}: step ${r.count} card outside the window`);
+        if (r.sw > r.vw) problems.push(`${label}: step ${r.count} scrolls sideways`);
+        if (width <= 720 && r.b < r.vh - 40 && r.t > 40) problems.push(`${label}: step ${r.count} is not a bottom (or top) card`);
+        if (SHOTS && (step === 1 || step === 3)) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `home-tour-step${step}-${width}.png`) }); }
+        if (r.last || step > 10) break;
+        await page.click('[data-yt-next]');
+      }
+    } catch (e) {
+      problems.push(`${label}: could not check (${e.message.split('\n')[0]})`);
+    }
+    await ctx.close();
   }
 } finally {
   await browser.close();
