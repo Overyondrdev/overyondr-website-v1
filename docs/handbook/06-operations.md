@@ -136,8 +136,9 @@ notifications.
 **Limits**
 
 - Never an email about your own action.
-- At most **one email per item per person per hour**: later updates in that hour wait for the next email or the
-  summary. The same ask is never sent twice.
+- At most **one email per item per person per hour**: later mentions and updates in that hour wait for the next
+  email or the summary. **Asks are never held back**: they go right away even if something about the same item went
+  out in the last hour (anything waiting may ride along with them). The same ask is never sent twice.
 - **Reminders only for asks, at most two**: after 2 working days, then after 5. After that the item shows as overdue
   in the app and the person who asked gets one bell note.
 - At most **10 mention emails per person per portal per day**; beyond that they wait for the next daily summary (or
