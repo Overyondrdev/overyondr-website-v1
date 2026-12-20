@@ -80,11 +80,18 @@ in its own column or cell, and the rest keeps working. Every change is logged in
 audit log (`roles.set`). Safety: no changing your own role from Ops; settings owners (`OWNER_EMAILS`) are read-only;
 every portal keeps its last owner or admin. Details: `yondr-ops` README "People & roles". Admins don't see this page.
 
-## The daily report and the weekly hygiene report
+## The daily report, the daily code review and the weekly hygiene report
 
 - **Daily status report** (07:47 New York): a Claude scheduled task writes *where we are, where we need to go, what
   needs to happen*, with numbered items. The owner replies with numbers ("do 2 and 5") in that session, and the agent
   does them, still asking first for the protected list.
+- **Daily code review** (03:13 New York, a fresh session each night; owner, 20 Dec 2026): runs every repository's
+  checks and tests, compares production with main, and has one reviewer agent per repository read the whole codebase
+  for bugs, security and privacy gaps, data-safety and platform-rule breaks and stale docs. Every finding is verified
+  before acting. **Obvious bugs are fixed** (branch, test, staging where required, PR, merge, deploy, checked live);
+  anything that might be intended, touches a protected area (sign-in, security, schema, config) or needs a choice is
+  **sent to the owner as a numbered decision** with a recommendation (phone notification). The owner replies with
+  numbers in that session. Scheduled task "overyondrdev.com daily code review".
 - **Weekly hygiene report** (Mondays): old branches, dependency updates, CI health, docs drift, idle sessions, risk
   register.
 - Ops also emails a **daily digest** to subscribed admins (alerts, issues, directory joiners/leavers).
