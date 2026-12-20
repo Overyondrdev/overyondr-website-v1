@@ -274,14 +274,19 @@ Branded pitch decks for sales (repo `Overyondrdev/builder`; live since 20 Dec 20
   PowerPoint all save one; a PDF can't be made editable). The tool finds the **areas to customise** (`[School]`,
   `[State Name]`, `INSERT XX: …`, photo boxes), marks rep-only slides (`DO NOT PRESENT`) and optional (hidden) slides;
   the manager reviews them and publishes.
-- **Decks**: start from a template, fill the areas by hand or from a **profile** (each person's saved district,
-  schools, logos), then edit: text in place, move and resize content, add slides from the same template, pictures from
-  the **Asset Library**, tables, charts, speaker notes. The template's design is locked (the Worker enforces it).
+- **Decks**: start from a template; the start asks only "Who is this deck for?" (the details used across the deck, or
+  **Skip for now**, or a saved **profile**). Other details are yellow marks on their slides: click one to fill it there,
+  or **Leave this slide out**; the **Details** panel lists the slides that still need something. Click any text to type;
+  template content keeps its place and style (the Worker enforces it) and text too long for its space is flagged, never
+  drawn over the design. **Add slide** offers slides from the template or **blank off-white / off-black** slides in the
+  deck's look, where people add text boxes, the deck's own text styles, pictures from the **Asset Library**, tables and
+  charts. **Brand check** corrects what people add to the brand (type, sizes, colours, margins, overlaps), with Undo.
+  Speaker notes export with the deck.
 - **Brand voice**: checks the wording people write or change against the Yondr Brand Messaging Guide (October 2026),
   with suggestions and an AI rewrite (an "AI draft" to review; cached and capped daily).
 - **Share** with colleagues to edit or view; viewers **make a copy**. **Present** on this screen, in presenter view
   with an audience window, or with a phone for notes; the audience never sees notes. **Export** to PowerPoint or PDF
-  (with notes pages): every slide becomes one locked picture. Export and present are refused until every area is filled.
+  (with notes pages): every slide becomes one locked picture. Before export or presenting, slides still missing details are listed with **Fill in** or **Leave out**.
 - **Insights** (template managers): edits, slides kept/skipped/added, time presented, people, and once reps record
   outcomes (won/lost, CRM opportunity ID) the win rate per slide; a CSV per deck to join with sales data.
 
