@@ -40,7 +40,8 @@ the docs.
     - no horizontal scroll at 375 px;
     - Yondr Brand Guidelines (Fraunces + Inter Tight, Dark Green / Lichen / Off-White), with the exact values and
       components in [Yondr UI](13-design-system.md): every portal's header, buttons, filters, dialogs and toasts match.
-11. **Ask before adding a dependency.**
+11. **Ask before adding a dependency.** Emails to people follow one rule: only when they're asked to act or
+    mentioned, everything else in the bell ([Emails to people](06-operations.md#emails-to-people-one-rule-for-every-portal)).
 12. **Never invent statistics, quotes or legal facts** in content. Attribute claims to a real source.
 13. **Work every time: a brief hiccup never becomes an error page.** In every Worker and page:
     - essential reads (D1, KV, R2, role lookups, Google) retry briefly (3 tries, short backoff); writes are never
