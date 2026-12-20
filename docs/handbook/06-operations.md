@@ -117,6 +117,47 @@ DNS for email (don't change without the owner): Resend DKIM `resend._domainkey`,
 `rsend`, DMARC `p=reject`. If work inboxes don't receive alerts, the company's Google Workspace spam settings need
 `overyondrdev.com` on an approved-senders list (IT, Admin console → Gmail → Spam).
 
+### Emails to people: one rule for every portal
+
+**An email has to need the person.** Everything else goes to the portal's bell. Owner's decision, 20 Dec 2026: "I
+want to ensure that people aren't receiving too many emails. We need to follow best practices." Applies to Marketing
+Requests, Tasks, the Asset Library, the feedback tool and the Ad Library. Ops alerts follow
+[Alerts](#alerts-who-gets-what); Christmas cards to clients and the Schedule's guest confirmation are not team
+notifications.
+
+**Which emails go out**
+
+| Kind | Examples | When | Can a person switch it off? |
+| --- | --- | --- | --- |
+| **Asked to act** | approve or review something; answer a question put to you; upload something required; "delivered, please review"; "changes requested" | Right away | No: work would stall. Shown locked in settings, with the reason |
+| **Mentioned** | someone @mentions you | After 10 minutes; three or more become one email | Yes (on by default) |
+| **Everything else** | status changes, comments on things you follow, new items, assignments that need no reply | Bell only | Optional **daily summary**, off by default, at a time the person picks |
+
+**Limits**
+
+- Never an email about your own action.
+- At most **one email per item per person per hour**: later updates in that hour wait for the next email or the
+  summary. The same ask is never sent twice.
+- **Reminders only for asks, at most two**: after 2 working days, then after 5. After that the item shows as overdue
+  in the app and the person who asked gets one bell note.
+- At most **10 mention emails per person per portal per day**; beyond that they wait for the next daily summary (or
+  stay in the bell).
+- Reminders and summaries go out on **working days, 8:00–18:00 Eastern**; asks and mentions go out when they happen.
+- Empty summaries are never sent.
+
+**Every email**
+
+- A subject that names the item and what is needed ("Approve: Spring webinar brief").
+- One clear button to the item, and a plain-text part.
+- A line saying why it was sent ("You're getting this because Dana asked you to approve it").
+- A footer link to the portal's **Email settings**, plus `List-Unsubscribe` and `List-Unsubscribe-Post` headers that
+  turn off that kind of optional email in one click (asks can't be turned off; the link opens settings instead).
+- From the portal's own address; Reply-To the person who acted.
+
+**Settings:** every portal has the same **Email settings** panel: *Mentions* (on/off), *Daily summary* (off or a
+time), *Asked to act* (always on, locked). Staging never sends: emails go to the staging Outbox. Each portal has tests
+for these rules.
+
 ## When something breaks
 
 1. Check **Ops → Overview** and the incident: which site, since when, what the check saw.
