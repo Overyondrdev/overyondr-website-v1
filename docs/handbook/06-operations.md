@@ -155,9 +155,25 @@ notifications.
   turn off that kind of optional email in one click (asks can't be turned off; the link opens settings instead).
 - From the portal's own address; Reply-To the person who acted.
 
-**Settings:** every portal has the same **Email settings** panel: *Mentions* (on/off), *Daily summary* (off or a
-time), *Asked to act* (always on, locked). Staging never sends: emails go to the staging Outbox. Each portal has tests
-for these rules.
+**Email settings: each person chooses (owner, 20 Dec 2026: "give them options in their profile for how they want to
+receive emails and how frequently so that it's not a one size fits all").** Every portal has the same **Email
+settings** on the person's own profile or settings page (reachable from their avatar, and linked from every email).
+The defaults are the rule above; each person can change them:
+
+| Kind | Choices (default first) |
+| --- | --- |
+| **Asked to act** | Email right away · Email twice a day (9:00 and 14:00 Eastern, working days). Never off: work would stall |
+| **Mentioned** | Email right away (after 10 minutes, bundled) · Hourly roundup · Daily roundup · Weekly roundup · Off (bell only) |
+| **Everything else** | Off (bell only) · Daily roundup · Weekly roundup |
+
+- **Roundups**: daily at an hour the person picks (8:00–18:00 Eastern, default 9:00); weekly on a day and hour they pick
+  (default Monday 9:00); **Only on working days** (default on). A roundup is one email listing everything since the
+  last one; it is never sent empty. A person on a roundup gets no separate emails for that kind.
+- **Subscribe** is turning a kind on (or a roundup on) here; the one-click **unsubscribe** in an email sets that kind to
+  Off (asks can't be turned off; their link opens Email settings). Changes take effect for the next email.
+- The limits above still apply to "right away" emails (own actions never, one per item per hour except asks, ten
+  mention emails a day). The one-click unsubscribe link is the only path a portal serves without sign-in (owner's OK,
+  20 Dec 2026): a signed token that can only turn one optional kind off for the person it names.
 
 ## When something breaks
 
