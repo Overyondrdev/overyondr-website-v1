@@ -460,15 +460,18 @@ solid **pin** dot in every glyph (the lock pin of the Yondr pouch, the family's 
   - the line glyph, in `currentColor`: `YondrIcons.line(name)`;
   - a coloured tile on the portal's brand tint, `YondrIcons.tile(name, { size: 'xs' | 'sm' | 'md' | 'lg' })`, sized
     24, 28, 40 or 52 px.
-- **Names:** home, requests, tasks, library, ads, website, feedback, schedule, cards, status, ops.
+- **Names:** home, requests, tasks, library, ads, website, builder, feedback, schedule, cards, status, ops.
 - **Home is the closed pouch**, its pin the flap's stud (r 1.75, as designed). Its tile draws a filled, two-tone pouch
   (the icon's `art`) instead of the line glyph. It is a drawn abstraction of the pouch, **not official brand art**,
   pending the brand team: no official pouch icon exists in the brand files.
 - **Requests is the brief**: a page with a plus and a spark (chosen over a raised hand and an order stub).
+- **Deck Builder is a slide on an easel** with a rising line, the pin at its peak (20 Dec 2026, owner: "deck builder
+  needs an icon"); its tile is olive-lichen `#C5D58A` with a forest glyph. Before it, the hub named an icon that didn't
+  exist (`art`), so the Deck Builder's tile was blank.
 - **Where the map lives:** `scripts/shared/yondr-icons.js` holds the paths and `yondr-icons.css` the tile colours, with
   no inline styles. Both are copied into `dist/` at build.
 - **Using it:** the Yondr home (the app switcher) and **every portal on the UI kit** (Requests, Tasks, Asset Library,
-  Ad Library, Feedback admin, Ops): each copies both files unchanged (its CI compares them) and shows its tile beside
+  Ad Library, Feedback admin, Ops, Deck Builder): each copies both files unchanged (its CI compares them) and shows its tile beside
   its name in the sidebar header and the phone menu bar, with `toolIcon: '<name>'` in `YondrShell.mount` (a portal
   with its own sidebar markup puts `YondrIcons.tile(name, { size: 'xs' })` and the name in a `span` inside
   `a.y-sb-tool.y-sb-tool--ic`, as Tasks does). Load `yondr-icons.js` and `.css` before the shell. To swap an icon,
