@@ -16,6 +16,8 @@ const SITES = [
   { host: /^requests\./, name: 'Marketing requests', about: 'where you ask marketing for work and follow it to delivery' },
   { host: /^cards\./, name: 'Christmas cards', about: 'where you add the clients who should receive a Yondr card' },
   { host: /^tasks\./, name: 'Yondr Tasks', about: 'where the marketing team plans projects and runs its day' },
+  { host: /^builder\./, name: 'Deck Builder', about: 'where you make a branded Yondr pitch deck for your audience, present it and export it' },
+  { host: /^staging-builder\./, name: 'Deck Builder (staging)', about: 'the test copy of the Deck Builder, with fictional people and data' },
   { host: /^staging-tasks\./, name: 'Yondr Tasks (staging)', about: 'the test copy of Yondr Tasks, with fictional people and data' },
   { host: /^schedule\./, name: 'Brand Schedule', about: 'the brand team’s asset delivery schedule, shared with a few people' },
   { host: /^staging-schedule\./, name: 'Brand Schedule (staging)', about: 'the test copy of the Brand Schedule, with fictional people and data' },

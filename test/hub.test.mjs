@@ -158,14 +158,14 @@ test('me: the name from the directory, apps with counts, status; a requester get
   assert.equal(lee.name, 'Lee Lead');
   assert.equal(lee.first, 'Lee');
   assert.equal(lee.simple, false);
-  assert.deepEqual(lee.apps.map((a) => a.id), ['requests', 'tasks', 'assets', 'ads', 'website', 'feedback', 'schedule', 'cards', 'status']);
+  assert.deepEqual(lee.apps.map((a) => a.id), ['requests', 'tasks', 'assets', 'ads', 'website', 'builder', 'feedback', 'schedule', 'cards', 'status']);
   assert.equal(lee.apps.find((a) => a.id === 'requests').count, 2);
   assert.equal(lee.status.all_up, false);
   assert.equal(lee.needs_you, 7);
 
   const sam = await hubMe(env, await asPerson(SAM), SAM, 'UTC');
   assert.equal(sam.simple, true);
-  assert.deepEqual(sam.apps.map((a) => a.id), ['requests', 'assets', 'website', 'cards', 'status']); // no Tasks, Ads, Feedback or Schedule
+  assert.deepEqual(sam.apps.map((a) => a.id), ['requests', 'assets', 'website', 'builder', 'cards', 'status']); // no Tasks, Ads, Feedback or Schedule
   assert.equal(sam.roles.tasks, null);
 });
 

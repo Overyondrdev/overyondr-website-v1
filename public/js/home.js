@@ -33,6 +33,7 @@
     { id: 'requests', label: 'Requests', url: 'https://requests.overyondrdev.com/', icon: 'requests', group: 'apps' },
     { id: 'assets', label: 'Asset Library', url: 'https://assets.overyondrdev.com/', icon: 'library', group: 'apps' },
     { id: 'website', label: 'Website review', url: '/website', icon: 'website', group: 'apps' },
+    { id: 'builder', label: 'Deck Builder', url: 'https://builder.overyondrdev.com/', icon: 'art', group: 'apps' },
     { id: 'cards', label: 'Christmas cards', url: 'https://cards.overyondrdev.com/', icon: 'cards', group: 'more' },
     { id: 'status', label: 'Platform status', url: 'https://ops.overyondrdev.com/status', icon: 'status', group: 'more' },
   ];

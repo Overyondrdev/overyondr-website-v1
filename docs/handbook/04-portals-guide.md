@@ -267,6 +267,24 @@ screens, and the warm A look of the UI kit (collapsible sidebar, Google avatars 
   carries the connection to Tasks) goes live, or the Requests deploy fails on its link to Tasks. Both done 11 Dec 2026:
   Tasks first, then the Requests redesign.
 
+## Yondr Deck Builder (builder.overyondrdev.com)
+
+Branded pitch decks for sales (repo `Overyondrdev/builder`; live since 20 Dec 2026; README has every feature).
+- **Templates** (template managers and owners): upload a master deck as PowerPoint (.pptx; Google Slides, Keynote and
+  PowerPoint all save one; a PDF can't be made editable). The tool finds the **areas to customise** (`[School]`,
+  `[State Name]`, `INSERT XX: …`, photo boxes), marks rep-only slides (`DO NOT PRESENT`) and optional (hidden) slides;
+  the manager reviews them and publishes.
+- **Decks**: start from a template, fill the areas by hand or from a **profile** (each person's saved district,
+  schools, logos), then edit: text in place, move and resize content, add slides from the same template, pictures from
+  the **Asset Library**, tables, charts, speaker notes. The template's design is locked (the Worker enforces it).
+- **Brand voice**: checks the wording people write or change against the Yondr Brand Messaging Guide (October 2026),
+  with suggestions and an AI rewrite (an "AI draft" to review; cached and capped daily).
+- **Share** with colleagues to edit or view; viewers **make a copy**. **Present** on this screen, in presenter view
+  with an audience window, or with a phone for notes; the audience never sees notes. **Export** to PowerPoint or PDF
+  (with notes pages): every slide becomes one locked picture. Export and present are refused until every area is filled.
+- **Insights** (template managers): edits, slides kept/skipped/added, time presented, people, and once reps record
+  outcomes (won/lost, CRM opportunity ID) the win rate per slide; a CSV per deck to join with sales data.
+
 ## Christmas Card Request (cards.overyondrdev.com), seasonal
 
 ![Christmas cards admin](images/cards-admin.png)
