@@ -35,7 +35,7 @@ export const PORTALS = [
   { id: 'assets', label: 'Asset Library', binding: 'HUB_ASSETS', host: 'assets.overyondrdev.com', url: 'https://assets.overyondrdev.com/', icon: 'library', group: 'apps', show: 'always' },
   { id: 'ads', label: 'Ad Library', binding: 'HUB_ADS', host: 'ads.overyondrdev.com', url: 'https://ads.overyondrdev.com/', icon: 'ads', group: 'apps', show: 'role', roles: ['editor', 'admin'] },
   { id: 'website', label: 'Website review', url: '/website', icon: 'website', group: 'apps', show: 'always' },
-  { id: 'builder', label: 'Deck Builder', url: 'https://builder.overyondrdev.com/', icon: 'art', group: 'apps', show: 'always' },
+  { id: 'builder', label: 'Deck Builder', url: 'https://builder.overyondrdev.com/', icon: 'builder', group: 'apps', show: 'always' },
   { id: 'feedback', label: 'Feedback', binding: 'HUB_FEEDBACK', host: 'feedback.overyondrdev.com', url: 'https://feedback.overyondrdev.com/admin', icon: 'feedback', group: 'apps', show: 'role' },
   { id: 'schedule', label: 'Brand Schedule', binding: 'HUB_SCHEDULE', host: 'schedule.overyondrdev.com', url: 'https://schedule.overyondrdev.com/', icon: 'schedule', group: 'more', show: 'role' },
   { id: 'cards', label: 'Christmas cards', url: 'https://cards.overyondrdev.com/', icon: 'cards', group: 'more', show: 'always' },
