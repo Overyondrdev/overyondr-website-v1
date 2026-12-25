@@ -24,6 +24,16 @@
 
 Ops alerts **on change** (and again when resolved). Critical problems re-alert hourly until fixed.
 
+### Found before it matters (25 Dec 2026)
+
+- **Security and speed posture** (Ops, hourly): the Cloudflare security settings (Always Use HTTPS, TLS 1.2+, HSTS),
+  every site's security headers and HTTPS redirect, every site's response time (≤ 1.5 s) and the feedback widget's
+  weight (≤ 250 KB). A weakening raises `config_drift`. Details: PLATFORM.md §5 "Cloudflare security settings".
+- **One name, one meaning** (every repository's `npm run check`): a CSS class may not get two different layouts in one
+  stylesheet, and a browser script may not declare the same top-level function twice. Both caused real bugs on
+  25 Dec 2026 (the Asset Library's comments laid out side by side; Ops' *Approve more spend* opening the wrong dialog).
+  `scripts/css-conflicts.mjs` is identical in every portal.
+
 ## Alerts: who gets what
 
 - Admins add people on **Alerts** and choose per person: alert types, **email** (Resend) and/or **Slack**, minimum

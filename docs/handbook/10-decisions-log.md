@@ -70,6 +70,7 @@ changes how the platform works or how we work.** Each entry gives the date, the 
 | 27 Nov 2026 | **Feedback tool is its own pluggable product**; on the website (portal, V1, V2) with the preview toolbar; other tools add it only when the owner decides | Reusable across tools | [04](04-portals-guide.md) |
 | 27 Nov 2026 | **Daily status report** that the owner can reply to by number to get things done; weekly hygiene report | Proactive management; no dashboards to chase | [06](06-operations.md#the-daily-report-and-the-weekly-hygiene-report) |
 | 27 Nov 2026 | **No Google Workspace test user**; HubSpot wiring for V2 forms **parked** | Not needed now | [11](11-status-and-roadmap.md) |
+| 25 Dec 2026 | **Cloudflare security settings: Always Use HTTPS, TLS 1.2 minimum, HSTS 6 months with subdomains**; watched hourly by Ops | Owner: "secure, fast, reliable … issues found preemptively" | [PLATFORM §5](../PLATFORM.md) |
 | 27 Nov 2026 | **Sessions merge and deploy when ready** unless told otherwise | Momentum; the owner reviews outcomes, not PRs | [08](08-how-we-work.md) |
 | 27 Nov 2026 | **Repositories stay public** (GitHub free plan) | Cost; so never commit secrets or personal data | [08](08-how-we-work.md) |
 | 27 Nov 2026 | **Workers Paid plan** in use | Crons, limits | — |
