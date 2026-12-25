@@ -136,6 +136,19 @@ removed in November 2026, risk R8).
   for now (decision: GitHub free plan). So treat every commit as published: no secrets, no personal email addresses,
   no client data, no internal-only notes; IDs and public keys are fine.
 
+### Cloudflare security settings (zone overyondrdev.com; set 25 Dec 2026)
+
+- **Always Use HTTPS: on.** `http://` addresses get a 301 to `https://` before any Worker runs.
+- **Minimum TLS version: 1.2.** TLS 1.0 and 1.1 are refused.
+- **HSTS: on**, max-age 6 months, include subdomains, nosniff (not preload: preload is hard to undo). Every response on
+  every host carries `Strict-Transport-Security` and `X-Content-Type-Options: nosniff`, the sign-in redirects included.
+- SSL mode Full; TLS 1.3, HTTP/3 and Brotli on.
+- Not yet on (needs an owner click; the connected token has no Transform Rules permission): **Rules → Settings → Managed
+  Transforms → "Add security headers"**, which adds the remaining browser headers to responses that don't set them.
+- Yondr Ops watches all of this hourly (`cf:posture:zone`, `web:posture:headers`, `web:posture:speed`; its README
+  "Security and speed posture") and raises `config_drift` if anything weakens. Don't change these settings without
+  updating this section and the Ops check.
+
 ## 6. Email
 
 **Rule (owner, 27 Nov 2026): all email sent from overyondrdev.com goes through Resend.** Each sending Worker has its own
