@@ -20,7 +20,7 @@
 
 import { decode, randomString, sha256b64u, signES256, verifySignature } from './jwt.js';
 import { AUTH_ORIGIN, SESSION_AUDIENCE, SESSION_COOKIE, SESSION_ISSUER, verifySession } from './session.js';
-import { messagePage, signInPage } from './pages.js';
+import { esc, messagePage, signInPage } from './pages.js';
 import { activePeople, KV_META, lookup, photosFor, recordPhoto, syncDirectory, teams } from './directory.js';
 
 const FLOW_COOKIE = 'yondr_auth_flow';
