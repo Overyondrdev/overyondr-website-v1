@@ -3,7 +3,7 @@
 // (access/login.html): forest background, a headline, the three steps, and a card with the sign-in button.
 // Self-contained: inline logo and styles; fonts from Google's font files (the page loads before anyone is signed in).
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // Where people are going: shown on the page so they know which Yondr site asked them to sign in.
 const SITES = [

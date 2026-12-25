@@ -109,3 +109,16 @@ test('/login shows the page to signed-out visitors and sends signed-in people st
   const evil = await worker.fetch(new Request('https://auth.overyondrdev.com/login?return=https%3A%2F%2Fevil.example%2F', { headers: { cookie: `yondr_session=${tok}` } }), env);
   assert.equal(evil.headers.get('location'), 'https://overyondrdev.com/');
 });
+
+test('the sign-in home: signed-in people see who they are (it threw before 25 Dec 2026: esc was never imported)', async () => {
+  const worker = (await import('../src/index.js')).default;
+  const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const priv = { ...(await crypto.subtle.exportKey('jwk', kp.privateKey)), kid: 'k9' };
+  const env = { SITE_DOMAIN: 'overyondrdev.com', ALLOWED_EMAIL_DOMAINS: 'overyondr.com', SESSION_PRIVATE_JWK: JSON.stringify(priv) };
+  const tok = await signES256(session(), priv);
+  const res = await worker.fetch(new Request('https://auth.overyondrdev.com/', { headers: { cookie: `yondr_session=${tok}` } }), env);
+  assert.equal(res.status, 200);
+  const body = await res.text();
+  assert.match(body, /signed in/);
+  assert.match(body, /Sign out/);
+});
