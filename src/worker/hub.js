@@ -40,6 +40,9 @@ export const PORTALS = [
   { id: 'schedule', label: 'Brand Schedule', binding: 'HUB_SCHEDULE', host: 'schedule.overyondrdev.com', url: 'https://schedule.overyondrdev.com/', icon: 'schedule', group: 'more', show: 'role' },
   { id: 'cards', label: 'Christmas cards', url: 'https://cards.overyondrdev.com/', icon: 'cards', group: 'more', show: 'always' },
   { id: 'status', label: 'Platform status', url: 'https://ops.overyondrdev.com/status', icon: 'status', group: 'more', show: 'always' },
+  // Yondr Ops for the owner only (owner, 26 Dec 2026: "just me"): Ops has no hub binding, so the role comes from the
+  // feedback tool (the one admin list Ops uses); only its owner role shows it. Ops itself still checks who may enter.
+  { id: 'ops', label: 'Yondr Ops', url: 'https://ops.overyondrdev.com/', icon: 'ops', group: 'more', show: 'role', roleFrom: 'feedback', roles: ['owner'] },
 ];
 const ASKED = PORTALS.filter((p) => p.binding);
 const LABEL = Object.fromEntries(PORTALS.map((p) => [p.id, p.label]));
@@ -133,13 +136,14 @@ export function nameFromEmail(email) {
 export function appsFor(sums, partial = []) {
   return PORTALS.filter((p) => {
     if (p.show === 'always') return true;
-    const s = sums[p.id];
+    const s = sums[p.roleFrom || p.id];
     if (!s) return false;
+    if (p.roleFrom) return (p.roles || []).includes(s.role); // a role borrowed from another portal: no counts of its own
     const n = (s.counts && s.counts.needs_you) || 0;
     if (p.roles) return p.roles.includes(s.role) || n > 0;
     return !!s.role || n > 0;
   }).map((p) => {
-    const s = sums[p.id];
+    const s = p.roleFrom ? null : sums[p.id];
     const n = s ? (s.counts && s.counts.needs_you) || 0 : 0;
     return { id: p.id, label: p.label, url: p.url, icon: p.icon, group: p.group, role: s ? s.role || null : null, count: n,
       countLabel: n ? `${n} need${n === 1 ? 's' : ''} you` : '', unavailable: partial.includes(p.id) };
