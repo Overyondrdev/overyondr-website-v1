@@ -294,3 +294,14 @@ test('the hub is only on the Dev Portal host, not on v1.', async () => {
   assert.equal(r.status, 404);
   assert.equal(r.headers.get('content-type'), 'text/plain');
 });
+
+test('Yondr Ops shows for the feedback tool\'s owner only (owner, 26 Dec 2026: "just me")', () => {
+  const ids = (sums) => appsFor(sums).map((a) => a.id);
+  assert.ok(ids({ feedback: { role: 'owner', counts: { needs_you: 0 } } }).includes('ops'));
+  assert.ok(!ids({ feedback: { role: 'admin', counts: { needs_you: 3 } } }).includes('ops'), 'admins do not see it');
+  assert.ok(!ids({ feedback: { role: null, counts: { needs_you: 2 } } }).includes('ops'), 'needs-you items in feedback do not show it');
+  assert.ok(!ids({}).includes('ops'), 'feedback unreachable: hidden');
+  const ops = appsFor({ feedback: { role: 'owner' } }).find((a) => a.id === 'ops');
+  assert.equal(ops.url, 'https://ops.overyondrdev.com/');
+  assert.equal(ops.count, 0);
+});

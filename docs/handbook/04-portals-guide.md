@@ -32,7 +32,8 @@ at <https://overyondrdev.com/classic> until 20 Dec 2026, then goes.
     list.
 - **The sidebar is the app switcher:** your apps with a count of what needs you in each. You only see the apps you can
   use. Someone who only asks for work sees Requests, the Asset Library and Website review; Tasks, the Ad Library,
-  Feedback and the Brand Schedule appear for people with a role there.
+  Feedback and the Brand Schedule appear for people with a role there. **Yondr Ops** appears only for the feedback tool's
+  owner (owner's decision, 26 Dec 2026: "just me"); Platform status (Ops' read-only status page) is there for everyone.
 - **Search everything:** Cmd K (Mac) or Ctrl K (or `/`) searches requests, tasks and projects, assets, campaigns and
   ads, feedback, the schedule's key dates and people, and returns only what you can open.
 - If a portal is slow, the home shows the rest and says which one didn't answer.
