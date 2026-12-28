@@ -103,6 +103,28 @@ flowchart LR
 (On hold and Question for requester return to the status they came from; the chart shows the most common one. Cancel
 is allowed from every open status.)
 
+## The marketing task framework
+
+Owner, 28 Dec 2026. Shareable page: **https://requests.overyondrdev.com/process** (every request type, its owner, steps,
+timeline and who is alerted, in the brand style of the education deck). One source: `public/js/shared/flows.js`.
+
+- **Owner per type**: Product Marketing (decks, one-pagers, sales kits, proposals, case studies, research), Growth
+  Marketing (ads, email, web, social, blog, webinars, events), Brand Marketing (copy, design, print and signage, brand
+  files, swag, video, photo, trade show kits, press, PR, internal comms). *Something else*: a lead triages it.
+- **Steps**: each type's steps go to the team best placed (message from Product before making; Brand checks everything
+  external; Growth sets up, tracks and reports anything that goes to a channel). Optional steps follow the brief's answers.
+- **Printing**: reps order their own printing in the print portal (Process → *Print portal address*); marketing puts the
+  print-ready file there. Merchandise and large pieces (booths, backdrops, banners, pull-ups, entrance signs, packaging)
+  stay with Brand.
+- **Who and when**: People & routing → Process → *Marketing teams* (members per team, a lead per team, hours a day).
+  At approval each team's steps go to its member with the most free time and are booked into that person's free hours
+  (`public/js/shared/schedule.js`); the brief shows the earliest date the team can deliver now. If the plan ends after the
+  requested date, the owner and the team lead are told.
+- **Yondr Tasks**: the project is the request's steps (assigned, dated, each waiting for the one before), not a template.
+  Finishing a step tells the next person (bell); a step a day late tells its person and the owner; 3 working days late,
+  its team's lead.
+- **First version**: steps, days and hours are for the marketing team to tune (flows.js).
+
 ## Who is told, and what needs action
 
 Every notification goes to the in-app bell. Email (Resend) goes out only when `EMAIL_ENABLED` is `on` and the

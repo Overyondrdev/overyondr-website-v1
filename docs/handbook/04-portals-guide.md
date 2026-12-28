@@ -56,6 +56,10 @@ at <https://overyondrdev.com/classic> until 20 Dec 2026, then goes.
 
 **The redesign is live** (11 Dec 2026, marketing-request-portal#21): what follows is what everyone sees now.
 
+**The marketing task framework** (28 Dec 2026): every request type has an owning team (Product, Growth or Brand
+Marketing), its own steps and a timeline from the team's real workload; reps order their own printing in the print
+portal. See it at **/process**; details in [14 Marketing Requests](14-processes/marketing-requests.md#the-marketing-task-framework).
+
 - **Ask marketing for work**: Home asks *What do you need from Marketing?* Type it in your own words (e.g. "flyer for
   back to school night") or pick a popular type, then fill the brief in six short steps (Goal → Details → Message →
   Timing → References → Summary), with a progress bar and "About n min left". *Describe it in your own words* can fill
