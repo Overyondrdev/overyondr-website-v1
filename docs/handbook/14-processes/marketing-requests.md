@@ -113,10 +113,15 @@ timeline and who is alerted, in the brand style of the education deck). One sour
   files, swag, video, photo, trade show kits, press, PR, internal comms). *Something else*: a lead triages it.
 - **Steps**: each type's steps go to the team best placed (message from Product before making; Brand checks everything
   external; Growth sets up, tracks and reports anything that goes to a channel). Optional steps follow the brief's answers.
-- **Printing**: reps order their own printing in the print portal (Process → *Print portal address*); marketing puts the
-  print-ready file there. Merchandise and large pieces (booths, backdrops, banners, pull-ups, entrance signs, packaging)
-  stay with Brand.
-- **Who and when**: People & routing → Process → *Marketing teams* (members per team, a lead per team, hours a day).
+- **Printing** (revised 28 Dec 2026): nothing is printed or ordered through the portal. Marketing designs to the print
+  specs and delivers print-ready files; the brief asks about printing only when it shapes the design (print size, booth
+  size, the exhibitor manual). Trade show kits are Brand's; Growth has no part in them.
+- **Working days**: Monday to Friday, except the US federal holidays (as observed) and 25 December to 1 January
+  (`public/js/shared/holidays.js`; Yondr Tasks keeps a copy for its late-step alerts).
+- **Who and when**: People & routing → Process → *Marketing teams*: a lead per team. A team's steps go to the people who
+  report to its lead (the reporting lines in People) and anyone added by hand; the lead oversees, is a member of each of
+  the team's projects in Yondr Tasks to take or hand off a step, and is assigned steps only when the team has nobody else
+  (owner, 28 Dec 2026: "it depends on the task and the lead can decide"); hours a day.
   At approval each team's steps go to its member with the most free time and are booked into that person's free hours
   (`public/js/shared/schedule.js`); the brief shows the earliest date the team can deliver now. If the plan ends after the
   requested date, the owner and the team lead are told.
