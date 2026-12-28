@@ -118,8 +118,10 @@ timeline and who is alerted, in the brand style of the education deck). One sour
   size, the exhibitor manual). Trade show kits are Brand's; Growth has no part in them.
 - **Working days**: Monday to Friday, except the US federal holidays (as observed) and 25 December to 1 January
   (`public/js/shared/holidays.js`; Yondr Tasks keeps a copy for its late-step alerts).
-- **Who and when**: People & routing → Process → *Marketing teams*: a lead per team; a team is its lead, the people who
-  report to the lead (the reporting lines in People) and anyone added by hand; hours a day.
+- **Who and when**: People & routing → Process → *Marketing teams*: a lead per team. A team's steps go to the people who
+  report to its lead (the reporting lines in People) and anyone added by hand; the lead oversees, is a member of each of
+  the team's projects in Yondr Tasks to take or hand off a step, and is assigned steps only when the team has nobody else
+  (owner, 28 Dec 2026: "it depends on the task and the lead can decide"); hours a day.
   At approval each team's steps go to its member with the most free time and are booked into that person's free hours
   (`public/js/shared/schedule.js`); the brief shows the earliest date the team can deliver now. If the plan ends after the
   requested date, the owner and the team lead are told.
