@@ -108,9 +108,12 @@ is allowed from every open status.)
 Owner, 28 Dec 2026. Shareable page: **https://requests.overyondrdev.com/process** (every request type, its owner, steps,
 timeline and who is alerted, in the brand style of the education deck). One source: `public/js/shared/flows.js`.
 
-- **Owner per type**: Product Marketing (decks, one-pagers, sales kits, proposals, case studies, research), Growth
-  Marketing (ads, email, web, social, blog, webinars, events), Brand Marketing (copy, design, print and signage, brand
-  files, swag, video, photo, trade show kits, press, PR, internal comms). *Something else*: a lead triages it.
+- **Owner per type** (revised 30 Dec 2026): Product Marketing (decks, one-pagers, sales kits, proposals, case studies,
+  research, **social posts**, **sponsorships**), Growth Marketing (ads, email, **landing pages**, **social campaigns**,
+  blog, webinars), Brand Marketing (the website, **events**, copy, design, print and signage, brand files, swag, video,
+  photo, trade show kits, press, PR, internal comms). The brief decides where one type splits (*What kind of event?*,
+  *A post, or a campaign?*). The request type *Website page or update* is now *Landing page*. Each discipline keeps its
+  own steps whoever owns the request. *Something else*: a lead triages it.
 - **Steps**: each type's steps go to the team best placed (message from Product before making; Brand checks everything
   external; Growth sets up, tracks and reports anything that goes to a channel). Optional steps follow the brief's answers.
 - **Printing** (revised 28 Dec 2026): nothing is printed or ordered through the portal. Marketing designs to the print
