@@ -29,9 +29,12 @@
     "node": ">=22.12"
   },
   "overrides": {
-    "ws": "8.23.1",
+    "ws": "8.23.4",
     "linkinator": {
-      "glob": "^14.0.6"
-    }
+      "glob": "^15.0.20"
+    },
+    "domutils": "4.1.2",
+    "css-what": "8.1.0",
+    "css-select": "7.0.0"
   }
 }
