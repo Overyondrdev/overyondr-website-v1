@@ -57,6 +57,24 @@ the docs.
     - no unhandled promise rejections in fetch or cron handlers.
     Each repository has a small `src/resilience.js` with these helpers and tests that fail without them.
 
+## Product rules for every portal (owner, 31 Dec 2026)
+
+These hold in every tool that plans or asks for work (Yondr Tasks and Marketing Requests today; any new portal too).
+
+1. **The expert sizes the work.** Whoever asks for help never says how big a job is or how long it takes: they aren't
+   doing it and aren't the expert. The person doing it says (in Marketing Requests, the marketing team's own step
+   estimates in the task framework). Managers see how estimates compare with how long work really takes, and adjust
+   sizes or capacity. Owner: "The expert will determine the effort and time. The managers will see the data and then
+   determine if that is correct and therefore adjust the system."
+2. **Dates come from workload, not from people.** Someone says when they need something; the system works out when it
+   will really be done from the person's work, capacity and working days, and finds a missed deadline before it
+   happens. "The user making the time decision means that the system broke."
+3. **Show what's on someone's plate, and why the dates matter**, rather than routing work around people: a small team
+   understands the load better than it reroutes it. Only the right people (the person's manager, the project's owners)
+   change it.
+4. **Hand off the baton, ask for help.** You give work only to people under you in your reporting line; everyone else
+   is asked, and can say yes, pass it on or say no with a reason.
+
 ## Docs move with code
 
 A pull request that changes behaviour updates, **in the same PR**:
