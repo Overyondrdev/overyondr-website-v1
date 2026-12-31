@@ -66,6 +66,11 @@ These hold in every tool that plans or asks for work (Yondr Tasks and Marketing 
    estimates in the task framework). Managers see how estimates compare with how long work really takes, and adjust
    sizes or capacity. Owner: "The expert will determine the effort and time. The managers will see the data and then
    determine if that is correct and therefore adjust the system."
+   **The system learns sizes and capacity** (owner, 31 Dec 2026): "we should already know the capacity and the size of
+   the task… learn their speed and workload based on turnaround times… most tasks are repeatable." Yondr Tasks sizes
+   new work from how long similar and repeat work really took (the person's own history first) and takes each
+   person's capacity from what they really finish in a week. People are asked for a size only when there's no history,
+   and a size they set always wins.
 2. **Dates come from workload, not from people.** Someone says when they need something; the system works out when it
    will really be done from the person's work, capacity and working days, and finds a missed deadline before it
    happens. "The user making the time decision means that the system broke."

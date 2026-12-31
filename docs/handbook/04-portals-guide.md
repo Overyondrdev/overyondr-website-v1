@@ -166,10 +166,18 @@ icons, templates, video, product shots and documents coming.
   not to**, which backgrounds it suits, colour codes, credits and **usage rights** (photos can carry an expiry date and a
   consent note, e.g. "Contains students") and related assets. **Brand guidelines** opens the guidelines for that
   asset in a window ("Coming soon" where there are none yet).
-- **Download it right**: one download panel with the choices that suit the asset and a plain summary of what you'll
+- **Download it right**: every download starts with **What's it for?** (professional printing, office printer, website,
+  email, slides, social, video, editing…): the answer picks the right file, format and size, says why, warns against the
+  usual mistake (a PNG or JPG sent to a printer, a web copy printed large) and links the asset's guidelines; the detailed
+  choices are under *Change the file* (owner, 31 Dec 2026). One download panel with the choices that suit the asset and a plain summary of what you'll
   get (e.g. "PNG · 2,000 × 472 px · transparent"): logos in PNG, JPG or SVG at a ready size on a transparent or brand
   background; photos at web, social, slide or your own size; decks and other files as they are, plus any approved
   alternate (EPS, PDF…); fonts as the family ZIP, a desktop or web font, or the embed code.
+- **Who sees what** (owner, 31 Dec 2026): access follows the asset's status at once. Viewers see published assets;
+  **Reviewers** (between Viewer and Contributor) and Contributors also see everything in review; **the person who
+  requested an asset reviews it** (added automatically when it's linked to their request; sidebar *To review*, an
+  email ask). Nothing unpublished downloads. Anything not live says so, why and who can see it; **Versions** shows live
+  versus earlier versions and **History** (Brand admins) the whole path to approval.
 - **Typography**: the brand type hierarchy (Exposure and Milling from 205TF, drawn in the fonts; licensed, so never
   downloadable), then the open-licence fonts (Fraunces, Inter Tight) with the live type tester, font ZIPs with the OFL
   licence and the web snippet. The whole Asset Library is set in Exposure and Milling (handbook 13 "Brand type").
