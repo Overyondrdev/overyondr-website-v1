@@ -51,6 +51,11 @@ aren't under them.
   really finish (their open work, capacity, working days and holidays) and who has room if they can't. Accepted work is
   due on that date. Nobody suggests dates or changes them on someone else's work. A daily workload check flags work
   that will miss its date to the person's manager before it's late.
+- **What's on someone's plate** (Workload, Hand-offs, and the check before work goes to anyone): their open work in the
+  order they'll do it, when each will really be done, and why each date matters (goes live, the Marketing Request and
+  who it's for, what waits on it, priority). Their manager and each project's owners can change those dates. The owner:
+  "allowing people to see the summary of what's on that person's plate is a better way to show the workload" (a small
+  team: understanding beats routing, so Tasks no longer suggests who else has room).
 - **Hand-offs** (sidebar, `/handoffs`): Asked of me, I asked, and **My team** for managers, who can answer for the people
   under them.
 - **Ask for help on a board card** turns it into an **open workflow** its owner runs (they can make the people they
