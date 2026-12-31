@@ -36,6 +36,26 @@ tasks") is its owner's alone. An assignee or collaborator must be able to see th
 4. People talk on the task: comments, @mentions, reactions. Commenting or being mentioned makes you a collaborator.
 5. Nothing is deleted: tasks and projects go to the workspace trash and can be restored; projects can be archived.
 
+## Hand off the baton, ask for help (31 Dec 2026)
+
+The owner's rule: people get what they need and work with who they want, but nobody mandates work for people who
+aren't under them.
+
+- **Your own work** is yours: My board is private; plan, date and track it as you like.
+- **People under you** (direct and indirect reports, from the reporting lines Marketing Requests keeps; the Who's who
+  page shows the same) get work and dates straight away. They can't decline it; **Can't make it?** asks for more time.
+- **Everyone else is asked for help**: picking them as the assignee sends a request. They say yes with their own date,
+  suggest another date, **pass it on** to someone better placed, or say no with a reason. Nothing is theirs until they
+  say yes. A new due date on someone else's task is a request too.
+- **Hand-offs** (sidebar, `/handoffs`): Asked of me, I asked, and **My team** for managers, who can answer for the people
+  under them.
+- **Ask for help on a board card** turns it into an **open workflow** its owner runs (they can make the people they
+  invite admins). Anyone in the workspace can join without asking; the owner can remove people.
+- **Projects from Marketing Requests** are managed by the lead of the request type's owning team, who can make other
+  marketing people admins. Their steps are still assigned automatically: the approved request is the go-ahead.
+- Scope: the marketing department for now (the owner: "we will expand once we have it working perfectly"). Out of
+  office comes later.
+
 ## Who is told what
 
 The Inbox is the only alert channel; one unread row per person and task; never about your own actions.
