@@ -108,6 +108,10 @@ is allowed from every open status.)
 Owner, 28 Dec 2026. Shareable page: **https://requests.overyondrdev.com/process** (every request type, its owner, steps,
 timeline and who is alerted, in the brand style of the education deck). One source: `public/js/shared/flows.js`.
 
+- **Who's who** (31 Dec 2026): https://requests.overyondrdev.com/team, for anyone signed in. A reporting map of the whole
+  company or one group (sales vertical or Inside Team department), each person's marketing approver on their box, a search
+  that finds people on the map, and Sales / Inside Team lists. The approver shown is worked out by the same rule a new
+  request follows, so the page can't disagree with what happens. Fix reporting lines in the Yondr Team Contact List.
 - **Owner per type** (revised 30 Dec 2026): Product Marketing (decks, one-pagers, sales kits, proposals, case studies,
   research, **social posts**, **sponsorships**), Growth Marketing (ads, email, **landing pages**, **social campaigns**,
   blog, webinars), Brand Marketing (the website, **events**, copy, design, print and signage, brand files, swag, video,
