@@ -43,10 +43,14 @@ aren't under them.
 
 - **Your own work** is yours: My board is private; plan, date and track it as you like.
 - **People under you** (direct and indirect reports, from the reporting lines Marketing Requests keeps; the Who's who
-  page shows the same) get work and dates straight away. They can't decline it; **Can't make it?** asks for more time.
-- **Everyone else is asked for help**: picking them as the assignee sends a request. They say yes with their own date,
-  suggest another date, **pass it on** to someone better placed, or say no with a reason. Nothing is theirs until they
-  say yes. A new due date on someone else's task is a request too.
+  page shows the same) get work straight away. They can't decline it.
+- **Everyone else is asked for help**: picking them as the assignee sends a request. They say yes, **pass it on** to
+  someone better placed, or say no with a reason. Nothing is theirs until they say yes.
+- **Dates come from workload, never from people** (the owner: "If something isn't going to make the deadline then the
+  system should have found that first"). You say how big it is and when it's needed; Tasks shows when the person can
+  really finish (their open work, capacity, working days and holidays) and who has room if they can't. Accepted work is
+  due on that date. Nobody suggests dates or changes them on someone else's work. A daily workload check flags work
+  that will miss its date to the person's manager before it's late.
 - **Hand-offs** (sidebar, `/handoffs`): Asked of me, I asked, and **My team** for managers, who can answer for the people
   under them.
 - **Ask for help on a board card** turns it into an **open workflow** its owner runs (they can make the people they
