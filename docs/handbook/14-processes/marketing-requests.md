@@ -108,14 +108,19 @@ is allowed from every open status.)
 Owner, 28 Dec 2026. Shareable page: **https://requests.overyondrdev.com/process** (every request type, its owner, steps,
 timeline and who is alerted, in the brand style of the education deck). One source: `public/js/shared/flows.js`.
 
-- **Owner per type**: Product Marketing (decks, one-pagers, sales kits, proposals, case studies, research), Growth
-  Marketing (ads, email, web, social, blog, webinars, events), Brand Marketing (copy, design, print and signage, brand
-  files, swag, video, photo, trade show kits, press, PR, internal comms). *Something else*: a lead triages it.
+- **Owner per type** (revised 30 Dec 2026): Product Marketing (decks, one-pagers, sales kits, proposals, case studies,
+  research, **social posts**, **sponsorships**), Growth Marketing (ads, email, **landing pages**, **social campaigns**,
+  blog, webinars), Brand Marketing (the website, **events**, copy, design, print and signage, brand files, swag, video,
+  photo, trade show kits, press, PR, internal comms). The brief decides where one type splits (*What kind of event?*,
+  *A post, or a campaign?*). The request type *Website page or update* is now *Landing page*. Each discipline keeps its
+  own steps whoever owns the request. *Something else*: a lead triages it.
 - **Steps**: each type's steps go to the team best placed (message from Product before making; Brand checks everything
   external; Growth sets up, tracks and reports anything that goes to a channel). Optional steps follow the brief's answers.
-- **Printing** (revised 28 Dec 2026): nothing is printed or ordered through the portal. Marketing designs to the print
-  specs and delivers print-ready files; the brief asks about printing only when it shapes the design (print size, booth
-  size, the exhibitor manual). Trade show kits are Brand's; Growth has no part in them.
+- **Printing** (revised 30 Dec 2026): nothing is printed or ordered through the portal; marketing designs to the print
+  specs and delivers print-ready files. **Most printing**: the requester orders it. **Trade show and large presentation
+  pieces** (booths, backdrops, banners, pull-ups, large signs): marketing is accountable, not responsible: in the loop,
+  with a say, and Brand approves the printer's proof before anything is printed. **Merchandise**: marketing is accountable
+  and responsible: Brand chooses, proofs, orders and ships it. The brief asks about printing only where it shapes the design.
 - **Working days**: Monday to Friday, except the US federal holidays (as observed) and 25 December to 1 January
   (`public/js/shared/holidays.js`; Yondr Tasks keeps a copy for its late-step alerts).
 - **Who and when**: People & routing → Process → *Marketing teams*: a lead per team. A team's steps go to the people who
