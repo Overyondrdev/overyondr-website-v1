@@ -117,7 +117,7 @@ timeline and who is alerted, in the brand style of the education deck). One sour
 - **Steps**: each type's steps go to the team best placed (message from Product before making; Brand checks everything
   external; Growth sets up, tracks and reports anything that goes to a channel). Optional steps follow the brief's answers.
 - **Printing** (revised 30 Dec 2026): nothing is printed or ordered through the portal; marketing designs to the print
-  specs and delivers print-ready files. **Most printing**: the requester orders it. **Trade show and large presentation
+  specs, supplies the print-ready files and recommends a vendor for every printed piece (31 Dec 2026). **Most printing**: the requester orders it. **Trade show and large presentation
   pieces** (booths, backdrops, banners, pull-ups, large signs): marketing is accountable, not responsible: in the loop,
   with a say, and Brand approves the printer's proof before anything is printed. **Merchandise**: marketing is accountable
   and responsible: Brand chooses, proofs, orders and ships it. The brief asks about printing only where it shapes the design.
