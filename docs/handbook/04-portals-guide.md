@@ -181,6 +181,9 @@ icons, templates, video, product shots and documents coming.
   Brand admins and owners also find drafts and assets in review in Browse and search (marked with their status), and
   *Review & manage* opens on All unless something is waiting; sending an asset back to draft keeps it open for feedback
   if it was (1 Jan 2027, after a draft deck went missing).
+- **Decks and PDFs build themselves**: uploading a PDF (a new asset or *Upload a new version*) turns every page into a
+  slide or page image for the review in your browser (pdf.js); pick the PowerPoint file with it and the speaker notes go
+  on the matching slides. No extra step (owner, 1 Jan 2027).
 - **Typography**: the brand type hierarchy (Exposure and Milling from 205TF, drawn in the fonts; licensed, so never
   downloadable), then the open-licence fonts (Fraunces, Inter Tight) with the live type tester, font ZIPs with the OFL
   licence and the web snippet. The whole Asset Library is set in Exposure and Milling (handbook 13 "Brand type").
