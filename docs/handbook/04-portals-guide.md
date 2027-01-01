@@ -178,6 +178,9 @@ icons, templates, video, product shots and documents coming.
   requested an asset reviews it** (added automatically when it's linked to their request; sidebar *To review*, an
   email ask). Nothing unpublished downloads. Anything not live says so, why and who can see it; **Versions** shows live
   versus earlier versions and **History** (Brand admins) the whole path to approval.
+  Brand admins and owners also find drafts and assets in review in Browse and search (marked with their status), and
+  *Review & manage* opens on All unless something is waiting; sending an asset back to draft keeps it open for feedback
+  if it was (1 Jan 2027, after a draft deck went missing).
 - **Typography**: the brand type hierarchy (Exposure and Milling from 205TF, drawn in the fonts; licensed, so never
   downloadable), then the open-licence fonts (Fraunces, Inter Tight) with the live type tester, font ZIPs with the OFL
   licence and the web snippet. The whole Asset Library is set in Exposure and Milling (handbook 13 "Brand type").
