@@ -105,6 +105,10 @@ removed in November 2026, risk R8).
 
 ## 4. Deploying: what we learned
 
+- **Serving your own static files: compare ETags weakly** (2 Jan 2027). Cloudflare turns a strong ETag into
+  `W/"…"` when it compresses a response, and the browser sends that back in `If-None-Match`. An exact string match
+  never matches, so the file downloads again on every visit. Use `etagMatches()` (strip `W/`, allow a list or `*`), as
+  every portal now does, and always send an ETag with `no-cache` files (without one the browser can't revalidate).
 - **The website repo's `main` is protected**: changes need a pull request and the **build** check. Merges deploy via
   Workers Builds. The **"Workers Builds: overyondr-website-v1"** check on pull requests always fails (branch preview
   upload: "name … must match the name of your Worker"); it isn't required and doesn't affect production.
