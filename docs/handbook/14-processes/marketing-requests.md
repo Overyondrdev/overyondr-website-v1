@@ -112,6 +112,16 @@ timeline and who is alerted, in the brand style of the education deck). One sour
   company or one group (sales vertical or Inside Team department), each person's marketing approver on their box, a search
   that finds people on the map, and Sales / Inside Team lists. The approver shown is worked out by the same rule a new
   request follows, so the page can't disagree with what happens. Fix reporting lines in the Yondr Team Contact List.
+- **The company org chart is in the system** (owner, 1 Jan 2027): the YONDR org chart (108 people, 5 levels) set each
+  person's manager, title, org-chart department and reporting level (People & routing → *Import reporting lines*, columns
+  *Org department* and *Level*). Who's who has a **Departments** tab: the whole company, one section per department
+  with its headcount, who leads it and its reporting lines. Yondr Tasks reads the same lines (within 10 minutes).
+  **Marketing approver rule**: where no approver had been decided, a person's approver is their department head (the
+  department's leader reporting to the President; departments without one roll up to their leader's: Edu Sales and
+  Partner Success → SVP Education, Entertainment Operations, Events and Tours & Talents → SVP Entertainment, Supply
+  Chain → EVP Operations). Decided ones stay (the vertical heads approved by the VP of Brand; the Entertainment and
+  Commercial vertical approvers). Department heads themselves keep the usual rule (their manager). Names are matched to
+  the people directory exactly; people not in the directory are left out until they are.
 - **Owner per type** (revised 30 Dec 2026): Product Marketing (decks, one-pagers, sales kits, proposals, case studies,
   research, **social posts**, **sponsorships**), Growth Marketing (ads, email, **landing pages**, **social campaigns**,
   blog, webinars), Brand Marketing (the website, **events**, copy, design, print and signage, brand files, swag, video,
