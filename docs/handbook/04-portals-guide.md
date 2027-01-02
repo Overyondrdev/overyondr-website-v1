@@ -256,8 +256,14 @@ screens, and the warm A look of the UI kit (collapsible sidebar, Google avatars 
   **Calendar** (month or week) or **Timeline**. **Drag** cards to move them (press and hold on a phone); with a
   keyboard: Space, arrows, Space. Start a project blank or from a template (Campaign launch, Event, Content calendar),
   or save your own.
-- **Open a task** for dates, assignee and collaborators (the people picker), priority, status, tags, a checklist,
-  subtasks, files, "waits for" other tasks, repeating, and comments with **@mentions** and reactions.
+- **Open a task** for dates, assignee, priority, status, tags, a checklist, subtasks, files, "waits for" other
+  tasks, repeating, and comments with **@mentions** and reactions.
+- **People on a task, by role** (owner, 2 Jan 2027): the **Requester** and **Approver(s)** (from the Marketing Request,
+  or whoever asked for the task), the **Contributors** (the assignee and the people helping do the work) and the
+  **Followers**. Adding a contributor follows the reporting-line rule: someone in your line joins straight away;
+  anyone else gets a request to help (accept, pass on, decline). Anyone on the task can add **followers** from anywhere
+  at Yondr (the people picker): they see that one task and its updates in their Inbox, read only, and never change the
+  work.
 - **Quick add**: press **Q** and type it as you'd say it ("Send the deck fri #sales !high"). **Ctrl/Cmd+K** finds
   anything or creates a task. Saved filters sit in the sidebar.
 - **Inbox**: only what needs you (assigned to you, @mentions, replies on tasks you follow, your due dates, work you
