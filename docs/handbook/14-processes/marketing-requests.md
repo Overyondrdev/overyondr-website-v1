@@ -112,6 +112,13 @@ timeline and who is alerted, in the brand style of the education deck). One sour
   company or one group (sales vertical or Inside Team department), each person's marketing approver on their box, a search
   that finds people on the map, and Sales / Inside Team lists. The approver shown is worked out by the same rule a new
   request follows, so the page can't disagree with what happens. Fix reporting lines in the Yondr Team Contact List.
+- **Who's who, redesigned** (owner, 2 Jan 2027): the **Org chart** opens first (the CEO and President at the top, then
+  one coloured card per leader reporting to the President with the whole team as a folding tree), **Find anyone** opens
+  the chart at a person with their card (reporting line, direct reports, marketing approver or *Auto-approved*), and
+  Departments, Sales and an A–Z Directory; a department filter everywhere. Test sign-ins are left out; people in the
+  directory but not on the org chart are listed as *Not on the org chart yet*.
+- **The Marketing team's requests are auto-approved** (owner, 2 Jan 2027): every member of the Marketing department has
+  *No approval needed*.
 - **The company org chart is in the system** (owner, 1 Jan 2027): the YONDR org chart (108 people, 5 levels) set each
   person's manager, title, org-chart department and reporting level (People & routing → *Import reporting lines*, columns
   *Org department* and *Level*). Who's who has a **Departments** tab: the whole company, one section per department
@@ -120,7 +127,7 @@ timeline and who is alerted, in the brand style of the education deck). One sour
   department's leader reporting to the President; departments without one roll up to their leader's: Edu Sales and
   Partner Success → SVP Education, Entertainment Operations, Events and Tours & Talents → SVP Entertainment, Supply
   Chain → EVP Operations). Decided ones stay (the vertical heads approved by the VP of Brand; the Entertainment and
-  Commercial vertical approvers). Department heads themselves keep the usual rule (their manager). Names are matched to
+  Commercial vertical approvers). Department heads, the CEO and the President need no approval. Names are matched to
   the people directory exactly; people not in the directory are left out until they are.
 - **Owner per type** (revised 30 Dec 2026): Product Marketing (decks, one-pagers, sales kits, proposals, case studies,
   research, **social posts**, **sponsorships**), Growth Marketing (ads, email, **landing pages**, **social campaigns**,
